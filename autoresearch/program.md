@@ -11,7 +11,9 @@ You are the worker in a controlled strategy-research loop. Profitability, stabil
 
 ## Phase 1 validation
 
-Every candidate is tested on 12 chronological monthly out-of-sample folds from August 2025 through July 2026 using one immutable BID/ASK dataset. Each fold records a 90-day historical context window, a two-day purge gap, the test month, and a one-day post-test embargo. The deterministic Wickless engine performs no model fitting inside those context windows.
+Each nightly batch uses a fixed snapshot of the search history. Start with the 12 monthly Dukascopy folds from August 2025 through July 2026 and extend them with complete Exness months. Keep the previous and current calendar months out of selection. Each fold records a 90-day historical context window, a two-day purge gap, the test month, and a one-day post-test embargo. The deterministic Wickless engine performs no model fitting inside those context windows.
+
+After selection, compare the chosen experiment and production defaults on the reserved Exness history after the embargo. Keep gold separate from FX. Never feed the diagnostic results back into that batch, the coach, the optimizer, or live signals.
 
 The original June and July minimums remain fixed at 10 trades each. Candidates must also pass annual trade, profit-factor, drawdown, concentration, fold-consistency, moving-block bootstrap, and parameter-neighbourhood robustness gates. Multiple-testing risk is recorded as a diagnostic and never used to weaken a gate.
 

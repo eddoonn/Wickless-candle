@@ -48,3 +48,14 @@ jobs:
             autoresearch scripts tests
           python -m unittest discover -s tests -v
           python scripts/system_health.py --output /tmp/system-health.json
+
+      - name: Check broker archive access on a manual validation run
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python - <<'PY'
+          from datetime import date
+          from pathlib import Path
+          from autoresearch.exness_history import build
+          build(["EURUSD"], date(2026, 8, 1), date(2026, 9, 1),
+                Path(".runtime-data/cache"), Path(".runtime-data/smoke"))
+          PY

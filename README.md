@@ -206,9 +206,11 @@ records its starting commit and may publish only allowlisted audit files. The
 editable candidate surface cannot change reward/risk, stop bounds, spread/cost
 limits, slippage, or one-position safeguards.
 
-The [nightly worker](autoresearch/program.md) evaluates new parameter sets
-across 12 monthly periods from August 2025 through July 2026. It uses the
-seven major FX pairs. The June/July production report is a separate, shorter
+The [nightly worker](autoresearch/README.md) evaluates new parameter sets
+across seven major FX pairs. It uses Dukascopy for August 2025 through July
+2026, then adds complete Exness months starting in August 2026. It reserves
+the previous and current months to check the selected settings against
+production defaults, reporting gold separately. The June/July production report is a separate, shorter
 comparison. The two-month gain of 7.50R did not persist across the year.
 The [baseline](autoresearch/runs/nightly-20261227T122148Z.json) lost 15.42R
 over 162 simulated trades and failed validation. One R is the original risk
