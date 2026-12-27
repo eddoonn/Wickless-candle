@@ -701,6 +701,7 @@ def run_no_wick_backtest(
     ask_bars: Sequence[Bar] | None = None,
     start: datetime | None = None,
     end: datetime | None = None,
+    research=None,
 ) -> NoWickResult:
     start = (start or datetime.min.replace(tzinfo=UTC)).astimezone(UTC)
     end = (end or datetime.max.replace(tzinfo=UTC)).astimezone(UTC)
@@ -726,6 +727,8 @@ def run_no_wick_backtest(
         right=config.pivot_right,
     )
     atr_values = atr_series(bars, config.atr_period)
+    if research is not None:
+        research.prepare(bars, atr_values)
     pending: list[PendingOrder] = []
     positions: list[tuple[PendingOrder, datetime]] = []
     fills: list[NoWickFill] = []
@@ -747,6 +750,14 @@ def run_no_wick_backtest(
         position_was_open = bool(positions)
         still_open: list[tuple[PendingOrder, datetime]] = []
         for order, entry_time in positions:
+            if research is not None and research.managed:
+                closed, ambiguous = research.exit(order, entry_time, bar, ask_bar)
+                if closed is None:
+                    still_open.append((order, entry_time))
+                else:
+                    trades.append(closed)
+                    ambiguous_exits += int(ambiguous)
+                continue
             stop_hit, target_hit = _exit_flags(order, bar, ask_bar)
             if not (stop_hit or target_hit):
                 still_open.append((order, entry_time))
@@ -929,6 +940,8 @@ def run_no_wick_backtest(
             continue
         if config.trend_filter == "none":
             signal_trend = required_trend
+        if research is not None and not research.allows(index, bar, signal_trend):
+            continue
         eligible_signals += 1
         order, rejection = _order_from_signal(
             bar=bar,

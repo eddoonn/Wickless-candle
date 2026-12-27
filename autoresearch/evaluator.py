@@ -12,12 +12,12 @@ import math
 import re
 import statistics
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from no_wick_research import NoWickConfig, run_no_wick_backtest
+from autoresearch.grid0657 import PROFILE, ResearchConfig, backtest
 from wickless_bot import Bar, FOREX_MAJORS, INSTRUMENTS
 
 
@@ -65,7 +65,27 @@ IMMUTABLE_SAFETY = {
 }
 
 
+STUDY_PARAMETERS = {
+    "research_track": (str, {"grid-0657"}, None),
+    "reward_risk": (float, 1.0, 3.0),
+    "stop_mode": (str, {"signal_range", "confirmed_pivot"}, None),
+    "stop_buffer_ticks": (int, 1, 5),
+    "confirm_tf": (str, {"off", "h1", "h4"}, None),
+    "session_filter": (str, {"union", "london", "new_york"}, None),
+    "volatility_filter": (str, {"off", "high", "low"}, None),
+    "min_efficiency": (float, 0.0, 0.50),
+    "exit_rule": (str, {"fixed", "breakeven", "half", "half_be"}, None),
+}
+
+
+def safety_for(parameters):
+    if parameters.get("research_track") == "grid-0657":
+        return {k: v for k, v in IMMUTABLE_SAFETY.items() if k not in STUDY_PARAMETERS}
+    return dict(IMMUTABLE_SAFETY)
+
+
 ALLOWED_PARAMETERS: dict[str, tuple[type, Any, Any]] = {
+    **STUDY_PARAMETERS,
     "tolerance_ticks": (float, 0.0, 2.0),
     "trend_filter": (str, {"ema_slope", "none"}, None),
     "ema_length": (int, 10, 200),
@@ -173,6 +193,11 @@ def _is_number(value: Any) -> bool:
 
 def validate_parameters(parameters: dict[str, Any]) -> dict[str, Any]:
     unknown = sorted(set(parameters) - set(ALLOWED_PARAMETERS))
+    study = parameters.get("research_track") == "grid-0657"
+    if not study:
+        unknown.extend(sorted(set(parameters).intersection(STUDY_PARAMETERS)))
+    elif set(parameters) - set(STUDY_PARAMETERS) - {"ema_slope_lookback", "tolerance_ticks"}:
+        raise CandidateError("The grid-0657 study requires the original signal-close setup")
     if unknown:
         raise CandidateError(
             "Candidate attempted to change protected or unknown fields: "
@@ -205,10 +230,12 @@ def validate_parameters(parameters: dict[str, Any]) -> dict[str, Any]:
             normalized[key] = _parse_clock(value)
         else:
             normalized[key] = value
-    candidate_config = replace(NoWickConfig(), **normalized)
+    candidate_config = ResearchConfig(**normalized)
+    if candidate_config.exit_rule != "fixed" and candidate_config.reward_risk <= 1:
+        raise CandidateError("Managed exits require a target above 1R")
     if candidate_config.session_start >= candidate_config.session_end:
         raise CandidateError("session_start must be before session_end")
-    for field, expected in IMMUTABLE_SAFETY.items():
+    for field, expected in safety_for(parameters).items():
         if getattr(candidate_config, field) != expected:
             raise CandidateError(f"Protected safety field changed: {field}")
     return normalized
@@ -369,6 +396,11 @@ def evaluate(
     policy: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     policy = policy or load_policy()
+    if "research_track" in candidate.parameters:
+        if policy.get("research_profile") != PROFILE:
+            raise CandidateError("The grid-0657 study requires the rolling policy")
+        validate_parameters(candidate.parameters)
+    safety = safety_for(candidate.parameters)
     fold_reports: dict[str, Any] = {}
     all_trades: list[dict[str, Any]] = []
     total_ambiguous = 0
@@ -377,15 +409,12 @@ def evaluate(
         fold_trades: list[dict[str, Any]] = []
         counters: Counter[str] = Counter()
         for instrument in FOREX_MAJORS:
-            config = replace(
-                NoWickConfig(instrument=instrument),
-                **candidate.parameters,
-            )
-            for field, expected in IMMUTABLE_SAFETY.items():
+            config = ResearchConfig(instrument=instrument, **candidate.parameters)
+            for field, expected in safety.items():
                 if getattr(config, field) != expected:
                     raise CandidateError(f"Protected safety field changed: {field}")
             bids, asks = data[instrument]
-            result = run_no_wick_backtest(
+            result = backtest(
                 bids,
                 ask_bars=asks,
                 config=config,
@@ -470,7 +499,7 @@ def evaluate(
             "parameters": _json_parameters(candidate.parameters),
             "source_sha256": candidate.source_sha256,
         },
-        "safety": dict(IMMUTABLE_SAFETY),
+        "safety": safety,
         "folds": fold_reports,
         "overall": overall,
         "objective": objective,
@@ -496,10 +525,18 @@ def acceptance_gates(
     checks: dict[str, bool] = {}
     for fold in _folds(policy):
         metrics = fold_reports[fold.name]["metrics"]
-        checks[f"{fold.name}_minimum_trades"] = metrics["trades"] >= fold.minimum_trades
+        if fold.minimum_trades or "minimum_active_month_fraction" not in acceptance:
+            checks[f"{fold.name}_minimum_trades"] = metrics["trades"] >= fold.minimum_trades
         checks[f"{fold.name}_positive_net_r"] = (
             metrics["net_r"] > acceptance["minimum_net_r_each_fold"]
         )
+    if "minimum_active_month_fraction" in acceptance:
+        active = sum(
+            fold_reports[f.name]["metrics"]["trades"] >= acceptance["minimum_trades_in_active_month"]
+            for f in _folds(policy)
+        )
+        required = math.ceil(len(policy["folds"]) * acceptance["minimum_active_month_fraction"])
+        checks["minimum_active_months"] = active >= required
     checks.update(
         {
             "minimum_total_trades": overall["trades"]

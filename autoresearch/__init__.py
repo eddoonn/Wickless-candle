@@ -3,8 +3,8 @@
 from production_session import install_production_session
 
 
-# Baselines, bootstrap searches, and every future candidate use the same
-# production London-or-New-York session union before evaluator import.
+# Apply the production union first. The rolling study can then narrow it
+# to either of the two existing sessions for a controlled comparison.
 install_production_session()
 
 # Phase 1 decorates the evaluator only when the separate walk-forward policy is

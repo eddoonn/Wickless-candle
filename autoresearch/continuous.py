@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import no_wick_research as engine
-from autoresearch import evaluator, nightly_batch, rolling
+from autoresearch import evaluator, grid0657, nightly_batch, rolling
 from autoresearch.phase1_validation import _cached_fold_loader
 from autoresearch.run_experiment import _read_ledger, _write_json_atomic
 
@@ -23,7 +23,7 @@ MAX_BATCHES = 4
 
 def available(root: Path):
     return nightly_batch.select_proposals(
-        root / "results.jsonl", BATCH_SIZE, root / "playbook.md"
+        root / "results.jsonl", BATCH_SIZE, root / "playbook.md", expanded=True
     )
 
 
@@ -59,12 +59,15 @@ def shared_inputs():
     """Cache pure indicators only in this single-process research worker."""
     names = ("trend_series", "confirmed_pivots", "atr_series")
     originals = {name: getattr(engine, name) for name in names}
+    higher = grid0657.higher_trends
     with _cached_fold_loader(evaluator):
         try:
+            grid0657.higher_trends = _reuse_indicator(higher)
             for name, func in originals.items():
                 setattr(engine, name, _reuse_indicator(func))
             yield lru_cache(maxsize=1)(rolling.load_forward)
         finally:
+            grid0657.higher_trends = higher
             for name, func in originals.items():
                 setattr(engine, name, func)
 
@@ -100,7 +103,7 @@ def run(root: Path, argv: list[str], run_id: str, batches: int) -> dict:
             raise RuntimeError(f"Report does not match the ledger for {row['run_id']}")
 
     remaining, pool = nightly_batch._eligible_candidate_points(
-        ledger, root / "playbook.md", BATCH_SIZE
+        ledger, root / "playbook.md", BATCH_SIZE, expanded=True
     )
     state = {
         "run_id": run_id,

@@ -34,11 +34,31 @@ CATEGORY_DIRECTIONS: dict[str, str] = {
     ),
 }
 
+STUDY_DIRECTIONS = {
+    "grid-control": "Replay grid-0657 using the rolling validation rules.",
+    "target": "Compare fixed reward-to-risk targets.",
+    "protective-stop": "Compare signal and confirmed pivot stops with tick buffers.",
+    "confirmation": "Require a completed higher timeframe to agree.",
+    "session-subset": "Evaluate each production session independently.",
+    "volatility": "Compare high and low pre-signal ATR.",
+    "consolidation": "Exclude choppy pre-signal price action.",
+    "trade-management": "Compare moving the stop and taking partial profit at 1R.",
+}
+CATEGORY_DIRECTIONS.update(STUDY_DIRECTIONS)
+
 # Historical rows remain readable, but locked production sessions are no longer
 # an active research category and cannot be selected by the coach.
 LEGACY_CATEGORIES = frozenset({"session-window"})
 
 PARAMETER_CATEGORIES = {
+    "reward_risk": "target",
+    "stop_mode": "protective-stop",
+    "stop_buffer_ticks": "protective-stop",
+    "confirm_tf": "confirmation",
+    "session_filter": "session-subset",
+    "volatility_filter": "volatility",
+    "min_efficiency": "consolidation",
+    "exit_rule": "trade-management",
     "minimum_body_ratio": "candle-quality",
     "minimum_range_atr": "candle-quality",
     "maximum_range_atr": "candle-quality",
@@ -83,9 +103,14 @@ def parameter_categories(parameters: dict[str, Any]) -> tuple[str, ...]:
 
     if not parameters:
         return ("baseline",)
+    keys = set(parameters)
+    if parameters.get("research_track") == "grid-0657":
+        keys -= {"research_track", "ema_slope_lookback", "tolerance_ticks"}
+        if not keys:
+            return ("grid-control",)
     categories = {
         PARAMETER_CATEGORIES.get(parameter, "uncategorized")
-        for parameter in parameters
+        for parameter in keys
     }
     order = {name: index for index, name in enumerate(CATEGORY_DIRECTIONS)}
     return tuple(sorted(categories, key=lambda name: (order.get(name, 999), name)))

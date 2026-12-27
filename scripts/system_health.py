@@ -74,7 +74,7 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         search = load_policy(search_path)
         extension = search["extension"]
         expected = extend(phase1_policy, date.fromisoformat(extension["end_exclusive"]),
-                          extension["minute_sha256"])
+                          extension["minute_sha256"], expanded="research_profile" in search)
         if search != expected:
             raise ValueError("Nightly policy changed protected settings or omitted a monthly fold")
         phase1_profile = policy_profile_sha256(search)

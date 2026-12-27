@@ -20,6 +20,9 @@ from typing import Any, Iterator
 
 HERE = Path(__file__).resolve().parent
 NEIGHBOUR_STEPS: dict[str, float] = {
+    "reward_risk": 0.25,
+    "stop_buffer_ticks": 1,
+    "min_efficiency": 0.05,
     "minimum_body_ratio": 0.02,
     "minimum_range_atr": 0.04,
     "maximum_range_atr": 0.10,
@@ -223,10 +226,11 @@ def _bounded_value(value: float, lower: float, upper: float, expected: type) -> 
 
 
 def neighbour_parameter_sets(evaluator: Any, candidate: Any, maximum: int) -> list[dict[str, Any]]:
-    defaults = evaluator.NoWickConfig()
+    defaults = evaluator.ResearchConfig()
     variants: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for key in sorted(candidate.parameters):
+    keys = set(candidate.parameters) - {"research_track"}
+    for key in sorted(keys, key=lambda name: (name not in evaluator.STUDY_PARAMETERS, name)):
         value = candidate.parameters[key]
         expected, lower_or_choices, upper = evaluator.ALLOWED_PARAMETERS[key]
         alternatives: list[Any] = []

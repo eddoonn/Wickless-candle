@@ -15,7 +15,9 @@ Each nightly batch uses a fixed snapshot of the search history. Start with the 1
 
 After selection, compare the chosen experiment and production defaults on the reserved Exness history after the embargo. Keep gold separate from FX. Never feed the diagnostic results back into that batch, the coach, the optimizer, or live signals.
 
-The original June and July minimums remain fixed at 10 trades each. Candidates must also pass annual trade, profit-factor, drawdown, concentration, fold-consistency, moving-block bootstrap, and parameter-neighbourhood robustness gates. Multiple-testing risk is recorded as a diagnostic and never used to weaken a gate.
+Rolling runs require at least 60 closed trades and at least two in two-thirds of the months, rounded up. June and July count equally with all other months. Keep the original two ten-trade minimums in the historical reference policy. Candidates must also pass profit-factor, drawdown, concentration, fold-consistency, moving-block bootstrap and parameter-neighbourhood gates. Multiple-testing risk remains diagnostic.
+
+Start the rolling grid-0657 study with a control and 19 single changes. Then prioritize untested pairs and triples of those changes within the bounded research grid. Use the same configuration for the selected candidate's forward check.
 
 ## Attempt loop
 

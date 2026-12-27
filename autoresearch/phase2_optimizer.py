@@ -16,10 +16,11 @@ from typing import Any, Iterable
 
 from autoresearch.evaluator import ALLOWED_PARAMETERS
 from autoresearch.phase1_validation import policy_profile_sha256
-from no_wick_research import NoWickConfig
+from autoresearch.grid0657 import ResearchConfig
 
 
 MODEL_VERSION = "phase2-constrained-kernel-v1"
+DEFAULTS = ResearchConfig()
 LOCKED_PARAMETERS = frozenset({"use_session", "session_start", "session_end"})
 
 
@@ -147,7 +148,7 @@ def _parameter_keys(
     return tuple(sorted(keys - LOCKED_PARAMETERS))
 
 
-def _value(parameters: dict[str, Any], key: str, defaults: NoWickConfig) -> Any:
+def _value(parameters: dict[str, Any], key: str, defaults: ResearchConfig) -> Any:
     return parameters[key] if key in parameters else getattr(defaults, key)
 
 
@@ -166,7 +167,7 @@ def parameter_distance(
     right: dict[str, Any],
     keys: Iterable[str],
 ) -> float:
-    defaults = NoWickConfig()
+    defaults = DEFAULTS
     components = [
         _component_distance(_value(left, key, defaults), _value(right, key, defaults), key)
         for key in keys
