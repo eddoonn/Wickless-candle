@@ -1,19 +1,20 @@
 {
   "challenger": {
-    "dataset_sha256": "93c256caaf4db1f86dceb69a9bff100cab0da4c807cbbfb208b9880e1be23a51",
+    "dataset_sha256": "51d3cc87fa8f5da434a595c1c82adf43f249618a879a385ff0a83c71acb13cce",
     "feature_schema": "wickless-meta-label-features-v2",
     "historical": {
       "gates": {
-        "brier_not_worse_than_constant": true,
+        "brier_not_worse_than_constant": false,
         "drawdown_not_worse": true,
         "expectancy_improves": false,
         "log_loss_not_worse_than_constant": true,
-        "maximum_abstention_rate": true,
-        "maximum_expected_calibration_error": true,
+        "maximum_abstention_rate": false,
+        "maximum_expected_calibration_error": false,
         "maximum_filter_coverage": true,
         "minimum_filter_coverage": false,
         "minimum_filtered_holdout_trades": false,
-        "profit_factor_not_worse": false
+        "profit_factor_not_worse": false,
+        "selection_threshold_validated": false
       },
       "holdout_baseline_classification": {
         "brier_score": 0.2850781524503307,
@@ -23,15 +24,15 @@
         "samples": 19
       },
       "holdout_classification": {
-        "brier_score": 0.2653920515574651,
-        "expected_calibration_error": 0.14586466165413534,
-        "log_loss": 0.7271979104010485,
+        "brier_score": 0.2865497076023392,
+        "expected_calibration_error": 0.1929824561403509,
+        "log_loss": 0.7702794136660304,
         "positive_rate": 0.47368421052631576,
         "samples": 19
       },
       "holdout_filtered": {
-        "abstained": 1,
-        "abstention_rate": 0.05263157894736842,
+        "abstained": 19,
+        "abstention_rate": 1.0,
         "coverage": 0.0,
         "expectancy_r": null,
         "losses": 0,
@@ -54,18 +55,18 @@
       "training_positive_rate": 0.2845528455284553
     },
     "historical_status": "REJECT",
-    "model_family": "gradient_boosted_stumps",
-    "model_id": "51a9c934c42d8f87",
-    "model_path": "models/51a9c934c42d8f87.json",
+    "model_family": "logistic_regression",
+    "model_id": "807931f04eece4be",
+    "model_path": "models/807931f04eece4be.json",
     "promotion_score": [
       -1000000000.3946356,
-      -0.2653920515574651,
-      -0.14586466165413534,
+      -0.2865497076023392,
+      -0.1929824561403509,
       0.0,
       -0.0
     ],
     "threshold": 0.5,
-    "trained_at_utc": "2026-12-21T07:30:33+00:00",
+    "trained_at_utc": "2026-12-27T12:32:16+00:00",
     "validation_profile_sha256": "f02bfcf78d0fa2799c68ef4a7129ec5f635ce27ec3fe3a5267a7d0cfa3ed7afb"
   },
   "champion": null,
@@ -195,6 +196,13 @@
       "historical_status": "REJECT",
       "model_family": "gradient_boosted_stumps",
       "model_id": "51a9c934c42d8f87"
+    },
+    {
+      "at_utc": "2026-12-27T12:32:16+00:00",
+      "event": "CHALLENGER_EVALUATED",
+      "historical_status": "REJECT",
+      "model_family": "logistic_regression",
+      "model_id": "807931f04eece4be"
     }
   ],
   "production_release_sha": "9ddd1b44aee10467247fda4627bc472ed1ff4132",
