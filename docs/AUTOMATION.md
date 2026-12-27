@@ -13,14 +13,16 @@ The two clocks use independent IANA time zones. Candidate parameters cannot shor
 
 ## Live scanning
 
-`Live Wickless 15m Discord signals` runs every five minutes.
+`Live Wickless 15m Discord signals` requests a scan every five minutes on weekdays. GitHub can delay or drop scheduled events.
 
-- Only one scan may run at a time. A newer scheduled run cancels overlapping work.
+- Scheduled, recovery and manual scans share one queue. A running scan saves its state before the next job starts.
+- At minutes 04, 19, 34 and 49 during London daytime, a watchdog checks the last candle against both trading sessions. It requests one recovery for an uncovered close unless a recent scan is pending or running. The daily heartbeat remains separate.
+- GitHub allows a maximum signal age of 900 seconds. The daemon uses 120 seconds. Both reject quotes older than 120 seconds.
 - Market-data downloads retry automatically.
 - Only finalized 15-minute candles and unseen validated entries are posted.
 - Signal state is restored and saved across runs.
 - Every run uploads a seven-day diagnostic artifact containing the scanner log and paired UTC/London metadata.
-- A failed run sends a best-effort Discord failure alert with the Actions URL.
+- If all markets fail, the run fails. The daily heartbeat reports data outages. Other failures send a best-effort Discord alert. The scanner can use [optional OANDA pricing](../README.md#choose-a-market-data-feed).
 
 A separate weekday `Wickless scanner health heartbeat` targets 18:45 London time. It evaluates the intended checkpoint rather than the possibly delayed Actions start time, reports `HEALTHY`, `DEGRADED`, or `UNHEALTHY`, and can dispatch one recovery scan when the live scanner is genuinely stale. The heartbeat is operational only; it never implies that a trade signal existed.
 

@@ -12,6 +12,8 @@ This directory runs controlled strategy experiments while protecting production 
 
 ## Scoring and operation
 
-June and July 2026 are evaluated independently. Candidates must pass every hard gate and beat the incumbent objective. Every attempt appends one tamper-evident ledger record and one append-only attempt row. After every 20 cumulative attempts, the deterministic coach may update only bounded search guidance.
+Nightly runs use the 12-month walk-forward policy from August 2025 through July 2026. The separate production report covers June and July 2026. Candidates must pass every hard gate and beat the incumbent objective. Every experiment appends one ledger record and one attempt row.
+
+After 20 worker attempts the coach reviews search priorities. If all categories would be blocked it rotates the three least explored. When guidance from the automatic coach leaves too few candidates, the planner can reopen untested combinations. It still honors manual exclusions and the ledger. The optimizer ranks up to 512 diversified candidates per batch. The audit records how many were eligible, deferred and reopened. An empty grid fails the job before publication.
 
 The scheduled workflow runs at 23:00 Europe/London, normally evaluates 12 diversified candidates, uploads a durable artifact, commits one validated audit-state update to `main`, and then sends Discord. The `main` branch and Actions artifacts are the source of truth.

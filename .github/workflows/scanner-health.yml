@@ -2,6 +2,8 @@ name: Wickless scanner health heartbeat
 
 on:
   schedule:
+    - cron: "4,19,34,49 8-19 * * 1-5"
+      timezone: "Europe/London"
     - cron: "45 18 * * 1-5"
       timezone: "Europe/London"
   workflow_dispatch:
@@ -16,6 +18,7 @@ concurrency:
 
 jobs:
   heartbeat:
+    if: vars.WICKLESS_SCANNER_MODE != 'docker'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,9 +33,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           REPOSITORY: ${{ github.repository }}
+          SCHEDULE: ${{ github.event.schedule }}
         shell: bash
         run: |
           mkdir -p .runtime-output
+          if [[ "$SCHEDULE" == "4,19,34,49 8-19 * * 1-5" ]]; then
+            python scripts/scanner_health.py --watch --repository "$REPOSITORY" \
+              --output .runtime-output/scanner-health.json
+            exit 0
+          fi
           python scripts/scanner_health.py \
             --repository "$REPOSITORY" \
             --workflow live-signals.yml \

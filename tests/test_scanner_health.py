@@ -83,16 +83,25 @@ class ScannerHealthTests(unittest.TestCase):
         self.assertEqual(report["state"], "HEALTHY")
         self.assertFalse(any("heartbeat started" in reason for reason in report["reasons"]))
 
-    def test_rebaselined_cadence_accepts_sparse_scheduler_days(self) -> None:
-        # GitHub's best-effort scheduler delivers roughly 5-12 runs/day for
-        # this workflow, so a fresh successful scan is healthy even far below
-        # the */5 nominal cadence of 288/day.
+    def test_recent_success_does_not_hide_hours_of_missed_closes(self) -> None:
         now = datetime(2026, 8, 5, 17, 50, tzinfo=UTC)
         checkpoint = datetime(2026, 8, 5, 17, 45, tzinfo=UTC)
         runs = [run(200 + index, now - timedelta(hours=4 * index)) for index in range(6)]
         report = evaluate_runs(runs, now=now, checkpoint=checkpoint)
-        self.assertEqual(report["state"], "HEALTHY")
+        self.assertEqual(report["state"], "DEGRADED")
         self.assertFalse(report["needs_recovery"])
+
+    def test_session_recovery_dispatches_once_per_uncovered_close(self):
+        now = datetime(2026, 8, 5, 7, 19, tzinfo=UTC)
+        stale = run(1, now - timedelta(minutes=10))
+        self.assertTrue(scanner_health.missed_close([stale], now))
+        self.assertFalse(scanner_health.missed_close([run(2, now)], now))
+        self.assertFalse(scanner_health.missed_close([run(3, now, event="workflow_dispatch",
+                                                           conclusion="failure")], now))
+        self.assertFalse(scanner_health.missed_close([run(4, now, status="in_progress",
+                                                           conclusion=None)], now))
+        self.assertFalse(scanner_health.missed_close([], now - timedelta(minutes=15)))
+        self.assertFalse(scanner_health.missed_close([], now + timedelta(days=3)))
 
     def test_cadence_below_rebaselined_floor_is_degraded(self) -> None:
         now = datetime(2026, 8, 5, 17, 50, tzinfo=UTC)
