@@ -158,4 +158,3 @@ def build(pairs, start, end, cache: Path, output: Path, archives: Path | None = 
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         return dict(pool.map(prepare, pairs))
-

@@ -122,4 +122,3 @@ class RollingResearchTests(unittest.TestCase):
         self.assertEqual([len(c.args[0]) for c in score.call_args_list], [7, 1, 7, 1])
         self.assertEqual([c.args[1] for c in score.call_args_list], [{}, {}, best["parameters"], best["parameters"]])
         self.assertEqual(json.dumps(summary), before)
-

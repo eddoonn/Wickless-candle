@@ -169,4 +169,3 @@ if __name__ == "__main__":
     parser.add_argument("--archives", type=Path)
     args = parser.parse_args()
     prepare(args.base, args.output, args.data_root, args.cache, args.as_of, args.archives)
-
