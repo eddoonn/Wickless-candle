@@ -162,6 +162,12 @@ def proposal_space() -> list[Proposal]:
                             **entry, "ema_length": length, "ema_slope_lookback": slope,
                             "minimum_range_atr": minimum, "close_location_fraction": close,
                         })
+    # Also compare entry rules at the default trend horizon. These remain
+    # available while the coach pauses changes to the trend filter.
+    for entry in CURATED_ENTRY_PROPOSALS:
+        for minimum in (0.4, 0.6, 0.8, 1.0):
+            for close in (0.05, 0.08, 0.12, 0.15):
+                raw.append({**entry, "minimum_range_atr": minimum, "close_location_fraction": close})
 
     proposals: list[Proposal] = []
     seen: set[str] = set()
@@ -173,10 +179,10 @@ def proposal_space() -> list[Proposal]:
             continue
         seen.add(signature)
         detail = ", ".join(f"{key}={value}" for key, value in parameters.items())
-        if "entry_model" in parameters and "ema_length" in parameters:
+        if "entry_model" in parameters and "minimum_range_atr" in parameters:
             detail = (
                 f"{parameters['entry_model']} with {parameters['expiry_bars']}-bar expiry, "
-                f"EMA({parameters['ema_length']}), slope {parameters['ema_slope_lookback']}, "
+                f"EMA({parameters.get('ema_length', 50)}), slope {parameters.get('ema_slope_lookback', 5)}, "
                 f"minimum range {parameters['minimum_range_atr']} ATR and "
                 f"close distance {parameters['close_location_fraction']}"
             )
@@ -832,6 +838,7 @@ def _run_batch(argv: list[str] | None) -> int:
         "generated_at_london": generated.astimezone(LONDON).isoformat(),
         "london_date": generated.astimezone(LONDON).date().isoformat(),
         "tested": len(outputs),
+        "distinct_trade_outcomes": len({row["outcome_sha256"] for row in outputs}),
         "trade_changed": trade_changed,
         "funnel_only": funnel_only,
         "no_effect": no_effect,

@@ -133,6 +133,23 @@ class Phase2OptimizerTests(unittest.TestCase):
         self.assertEqual(first_diagnostics["explore_count"], 1)
         self.assertEqual(first_diagnostics, second_diagnostics)
 
+    def test_selection_visits_different_controls_before_repeating_a_family(self):
+        records = [record(self.policy, i, 0.75 + i / 100, i < 5, 0.8) for i in range(8)]
+        candidates = [
+            CandidatePoint(str(i), params, "test", 0, i)
+            for i, params in enumerate([
+                {"tolerance_ticks": 1.5}, {"maximum_wick_ticks": 1.25},
+                {"minimum_body_ratio": 0.75}, {"minimum_body_ratio": 0.76},
+                {"ema_length": 100}, {"ema_length": 150},
+            ])
+        ]
+        selected, info = select_with_surrogate(
+            candidates, records, objective(0.5), self.policy, 3, self.optimizer
+        )
+        self.assertEqual(info["selected_families"], 3)
+        self.assertEqual(sum("ema_length" in r.candidate.parameters for r in selected), 1)
+        self.assertEqual(sum("minimum_body_ratio" in r.candidate.parameters for r in selected), 1)
+
     def test_exploitation_prefers_the_locally_feasible_region(self) -> None:
         records = [
             *[
