@@ -206,7 +206,9 @@ records its starting commit and may publish only allowlisted audit files. The
 editable candidate surface cannot change reward/risk, stop bounds, spread/cost
 limits, slippage, or one-position safeguards.
 
-The [nightly worker](autoresearch/README.md) evaluates new parameter sets
+The [research worker](autoresearch/README.md) can run back-to-back batches
+of 20 experiments on GitHub. The [latest checkpoint](autoresearch/runs/continuous.json)
+shows the number of untested settings and the last run. The worker evaluates new parameter sets
 across seven major FX pairs. It uses Dukascopy for August 2025 through July
 2026, then adds complete Exness months starting in August 2026. It reserves
 the previous and current months to check the selected settings against
