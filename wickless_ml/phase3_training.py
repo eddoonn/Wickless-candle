@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
@@ -11,7 +13,7 @@ from typing import Any, Sequence
 from autoresearch import evaluator
 from autoresearch.phase1_validation import policy_profile_sha256
 from production_session import PRODUCTION_RELEASE_SHA
-from wickless_ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION
+from wickless_ml.features import FEATURE_NAMES, FEATURE_SCHEMA_VERSION, parse_time
 from wickless_ml.model import (
     classification_metrics,
     finalize_model,
@@ -42,13 +44,20 @@ HERE = Path(__file__).resolve().parent
 LOGISTIC_FAMILY = "logistic_regression"
 
 
+MIN_THRESHOLD_TRADES = 5
+
+
 def calibration_subsplit(rows: Sequence[DatasetRow], fold_names: Sequence[str]):
-    if len(fold_names) != 2:
-        raise ValueError("Phase 3 requires exactly two chronological calibration folds")
-    return (
-        [row for row in rows if row.fold == fold_names[0]],
-        [row for row in rows if row.fold == fold_names[1]],
-    )
+    """Use a chronological midpoint without splitting simultaneous entries."""
+    if len(fold_names) != 2 or any(row.fold not in fold_names for row in rows):
+        raise ValueError("Expected only the two calibration folds")
+    if not rows:
+        return [], []
+    ordered = sorted(rows, key=lambda row: parse_time(row.timestamp_utc))
+    cutoff = parse_time(ordered[len(ordered) // 2].timestamp_utc)
+    fit = [row for row in ordered if parse_time(row.timestamp_utc) < cutoff
+           and (not row.exit_time_utc or parse_time(row.exit_time_utc) < cutoff)]
+    return fit, [row for row in ordered if parse_time(row.timestamp_utc) >= cutoff]
 
 
 def _raw(model: dict[str, Any], features: dict[str, float]) -> float:
@@ -83,6 +92,19 @@ def _filtered(scores, rows, threshold: float, settings: dict[str, Any]):
     }
 
 
+def market_breakdown(rows):
+    """Describe baseline outcomes without feeding a segment back into selection."""
+    groups = defaultdict(list)
+    ordered = sorted(rows, key=lambda r: (r.exit_time_utc or r.timestamp_utc, r.pair, r.order_id))
+    for row in ordered:
+        spread = "high" if row.features.get("cost_to_risk_ratio", 0) >= 0.075 else "low"
+        impulse = "large" if row.features.get("range_atr", 0) >= 1 else "small"
+        for group in ("all", f"pair/{row.pair}", f"month/{row.timestamp_utc[:7]}",
+                      f"cost/{spread}", f"impulse/{impulse}"):
+            groups[group].append(row.realized_r)
+    return {key: trade_metrics(values) for key, values in sorted(groups.items())}
+
+
 def _select_threshold(scores, rows, settings):
     candidates = []
     for threshold in (0.30, 0.35, 0.40, 0.43, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75):
@@ -92,10 +114,10 @@ def _select_threshold(scores, rows, settings):
             float(settings["minimum_filter_coverage"])
             <= coverage
             <= float(settings["maximum_filter_coverage"])
-        ) or int(metrics["trades"]) < 5:
+        ) or int(metrics["trades"]) < MIN_THRESHOLD_TRADES:
             continue
         rank = (
-            float(metrics["expectancy_r"] or -1e9),
+            float(metrics["expectancy_r"]),
             float(metrics["profit_factor"] or 0.0),
             -float(metrics["maximum_drawdown_r"]),
             -float(metrics["abstention_rate"]),
@@ -103,9 +125,9 @@ def _select_threshold(scores, rows, settings):
         )
         candidates.append((rank, threshold, metrics))
     if not candidates:
-        return 0.5, _filtered(scores, rows, 0.5, settings)
+        return 0.5, {**_filtered(scores, rows, 0.5, settings), "threshold_validated": False}
     _, threshold, metrics = max(candidates, key=lambda value: (value[0], -value[1]))
-    return threshold, metrics
+    return threshold, {**metrics, "threshold_validated": True}
 
 
 def _train_base(family: str, rows: Sequence[DatasetRow], settings: dict[str, Any]):
@@ -168,7 +190,8 @@ def _candidate(family, train, calibration_fit, selection, settings, metadata):
     classification = classification_metrics(probabilities, [row.label for row in selection])
     unfiltered = trade_metrics(row.realized_r for row in selection)
     ranking = (
-        float(filtered["expectancy_r"] or -1e9)
+        filtered["threshold_validated"],
+        float(filtered["expectancy_r"] if filtered["expectancy_r"] is not None else -1e9)
         - float(unfiltered["expectancy_r"] or 0.0),
         float(filtered["profit_factor"] or 0.0),
         -float(filtered["maximum_drawdown_r"]),
@@ -178,6 +201,7 @@ def _candidate(family, train, calibration_fit, selection, settings, metadata):
     return {
         "family": family,
         "base": base,
+        "calibrator": calibrator,
         "threshold": threshold,
         "filtered": filtered,
         "classification": classification,
@@ -191,30 +215,43 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
     generated = datetime.now(UTC).replace(microsecond=0)
     validation_policy = evaluator.load_policy(validation_policy_path)
     learning_policy = _read_json(learning_policy_path)
-    settings = learning_policy["training"]
     rows, qa = build_dataset(data_root, validation_policy)
     train, calibration, holdout, split_folds = chronological_split(rows, validation_policy)
     calibration_fit, selection = calibration_subsplit(
         calibration, split_folds["calibration"]
     )
+    report, model = evaluate_splits(
+        train, calibration_fit, selection, holdout, validation_policy=validation_policy,
+        learning_policy=learning_policy, qa=qa, generated=generated,
+    )
+    if model is None:
+        _write_json(reports_dir / "latest.json", report)
+        return report
+    return _register(report, model, generated, learning_policy, registry_path, models_dir, reports_dir)
+
+
+def evaluate_splits(train, calibration_fit, selection, holdout, *, validation_policy,
+                    learning_policy, qa, generated):
+    """Evaluate a chronological split in memory, without registry or file writes."""
+    settings = learning_policy["training"]
+    calibration = [*calibration_fit, *selection]
+    rows = [*train, *calibration, *holdout]
+    partitions = {"training": train, "calibration_fit": calibration_fit,
+                  "model_selection": selection, "holdout": holdout}
     sample_counts = {
         "total": len(rows), "training": len(train), "calibration": len(calibration),
         "calibration_fit": len(calibration_fit), "model_selection": len(selection),
         "holdout": len(holdout),
     }
-    # The model-selection fold is one fixed calendar month (May 2026 in the
-    # twelve-fold profile) that yields only two fills under the production
-    # strategy, so the policy floor for selection is deliberately 2 rather than
-    # 5. Threshold tuning already refuses to engage below five trades and falls
-    # back to the neutral 0.5 threshold, so a higher floor would only block
-    # training without changing the model. Promotion still requires the full
-    # holdout gate chain on the June/July folds.
     minimums = {
         "total": int(settings["minimum_total_samples"]),
         "training": int(settings["minimum_training_samples"]),
         "calibration": int(settings["minimum_calibration_samples"]),
         "calibration_fit": int(settings["minimum_calibration_fit_samples"]),
-        "model_selection": int(settings["minimum_model_selection_samples"]),
+        "model_selection": max(
+            int(settings["minimum_model_selection_samples"]),
+            math.ceil(MIN_THRESHOLD_TRADES / float(settings["maximum_filter_coverage"])),
+        ),
         "holdout": int(settings["minimum_holdout_samples"]),
     }
     report = {
@@ -226,10 +263,14 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
         "learning_profile": learning_policy["profile"],
         "dataset_sha256": _dataset_digest(rows, qa),
         "sample_counts": sample_counts,
+        "baseline_breakdown": market_breakdown(rows),
         "split_folds": {
-            **split_folds,
-            "calibration_fit": split_folds["calibration"][:1],
-            "model_selection": split_folds["calibration"][1:],
+            name: list(dict.fromkeys(row.fold for row in group))
+            for name, group in {**partitions, "calibration": calibration}.items()
+        },
+        "split_windows": {
+            name: [group[0].timestamp_utc, group[-1].timestamp_utc] if group else []
+            for name, group in partitions.items()
         },
         "data_qa": qa,
     }
@@ -238,8 +279,7 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
             "status": "INSUFFICIENT_DATA", "minimum_samples": minimums,
             "reason": "The chronological dataset does not yet meet Phase 3 minima.",
         })
-        _write_json(reports_dir / "latest.json", report)
-        return report
+        return report, None
 
     families = tuple(settings.get("model_families", [LOGISTIC_FAMILY, BOOSTED_FAMILY]))
     candidates = []
@@ -250,16 +290,12 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
         ))
     chosen = max(candidates, key=lambda row: (row["ranking"], row["family"] == LOGISTIC_FAMILY))
     base = chosen["base"]
-    calibrator = fit_isotonic_calibrator(
-        [_raw(base, row.features) for row in calibration],
-        [row.label for row in calibration],
-    )
     model = finalize_model(
         base,
-        calibrator=calibrator,
+        calibrator=chosen["calibrator"],
         threshold=float(chosen["threshold"]),
         metadata=_metadata(
-            chosen["family"], validation_policy, report, generated, len(calibration), settings
+            chosen["family"], validation_policy, report, generated, len(calibration_fit), settings
         ),
     )
     holdout_scores = [score_model(model, row.features) for row in holdout]
@@ -271,6 +307,7 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
     unfiltered = trade_metrics(row.realized_r for row in holdout)
     filtered = _filtered(holdout_scores, holdout, float(model["threshold"]), settings)
     gates = {
+        "selection_threshold_validated": chosen["filtered"]["threshold_validated"],
         "brier_not_worse_than_constant": classification["brier_score"] <= baseline["brier_score"],
         "log_loss_not_worse_than_constant": classification["log_loss"] <= baseline["log_loss"],
         "maximum_expected_calibration_error": classification["expected_calibration_error"] <= float(settings["maximum_expected_calibration_error"]),
@@ -278,7 +315,7 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
         "minimum_filter_coverage": float(filtered["coverage"]) >= float(settings["minimum_filter_coverage"]),
         "maximum_filter_coverage": float(filtered["coverage"]) <= float(settings["maximum_filter_coverage"]),
         "maximum_abstention_rate": float(filtered["abstention_rate"]) <= float(settings["maximum_abstention_rate"]),
-        "expectancy_improves": float(filtered["expectancy_r"] or -1e9) >= float(unfiltered["expectancy_r"] or 0.0) + float(settings["minimum_expectancy_improvement_r"]),
+        "expectancy_improves": filtered["expectancy_r"] is not None and float(filtered["expectancy_r"]) >= float(unfiltered["expectancy_r"] or 0.0) + float(settings["minimum_expectancy_improvement_r"]),
         "drawdown_not_worse": float(filtered["maximum_drawdown_r"]) <= float(unfiltered["maximum_drawdown_r"]),
         "profit_factor_not_worse": float(filtered["profit_factor"] or 0.0) >= float(unfiltered["profit_factor"] or 0.0),
     }
@@ -305,6 +342,11 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
             "gates": gates, "passed": passed,
         },
     })
+    return report, model
+
+
+def _register(report, model, generated, learning_policy, registry_path, models_dir, reports_dir):
+    passed = report["historical_validation"]["passed"]
     models_dir.mkdir(parents=True, exist_ok=True)
     model_path = models_dir / f"{model['model_id']}.json"
     _write_json(model_path, model)
@@ -312,7 +354,7 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
     if registry.get("production_release_sha") != PRODUCTION_RELEASE_SHA:
         registry = _initial_registry()
     record = {
-        "model_id": model["model_id"], "model_family": chosen["family"],
+        "model_id": model["model_id"], "model_family": report["model_family"],
         "model_path": str(model_path.resolve().relative_to(HERE.resolve())),
         "trained_at_utc": generated.isoformat(), "threshold": model["threshold"],
         "historical_status": report["status"], "historical": report["historical_validation"],
@@ -338,7 +380,7 @@ def train_and_register(*, data_root, validation_policy_path, learning_policy_pat
     history.append({
         "at_utc": generated.isoformat(),
         "event": "CHAMPION_PROMOTED" if promoted else "CHALLENGER_EVALUATED",
-        "model_id": model["model_id"], "model_family": chosen["family"],
+        "model_id": model["model_id"], "model_family": report["model_family"],
         "historical_status": report["status"],
     })
     registry["history"] = history[-100:]
