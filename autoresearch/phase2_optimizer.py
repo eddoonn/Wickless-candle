@@ -314,6 +314,14 @@ def _distance_to_selected(
     )
 
 
+def _family(score: CandidateScore) -> tuple[str, ...]:
+    """Group changes to the same controls, including equivalent wick limits."""
+    params = score.candidate.parameters
+    controls = {"opening_wick" if k in {"tolerance_ticks", "maximum_wick_ticks"} else k
+                for k in params}
+    return (params.get("entry_model", "signal_close"), *sorted(controls))
+
+
 def select_with_surrogate(
     candidates: list[CandidatePoint],
     records: list[dict[str, Any]],
@@ -397,9 +405,19 @@ def select_with_surrogate(
     remaining = list(scored)
     selected: list[CandidateScore] = []
 
+    def next_family():
+        # Rank within the least-represented families that still have options.
+        # With one family this recovers the original acquisition ordering.
+        counts = {}
+        for row in selected:
+            key = _family(row)
+            counts[key] = counts.get(key, 0) + 1
+        fewest = min(counts.get(_family(row), 0) for row in remaining)
+        return [row for row in remaining if counts.get(_family(row), 0) == fewest]
+
     for _ in range(exploit_count):
         chosen = max(
-            remaining,
+            next_family(),
             key=lambda row: (
                 row.acquisition
                 * (1.0 + diversity * _distance_to_selected(row, selected, keys)),
@@ -413,7 +431,7 @@ def select_with_surrogate(
 
     for _ in range(min(explore_count, len(remaining))):
         chosen = max(
-            remaining,
+            next_family(),
             key=lambda row: (
                 row.uncertainty
                 * (1.0 + diversity * _distance_to_selected(row, selected, keys)),
@@ -430,6 +448,7 @@ def select_with_surrogate(
             "mode": "constrained-surrogate",
             "reason": "exact-profile observation threshold reached",
             "feature_keys": list(keys),
+            "selected_families": len({_family(row) for row in selected}),
             "exploit_count": sum(row.selection == "exploit" for row in selected),
             "explore_count": sum(row.selection == "explore" for row in selected),
             "selected": [row.to_dict() for row in selected],
