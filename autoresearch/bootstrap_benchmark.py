@@ -104,6 +104,8 @@ def bootstrap_proposal_space() -> list[Proposal]:
     proposals: list[Proposal] = []
     seen: set[str] = set()
     for proposal in [*frequency_proposals(), *proposal_space()]:
+        if "research_track" in proposal.parameters:
+            continue  # rolling-only study, excluded from the static benchmark
         signature = parameter_signature(proposal.parameters)
         if signature in seen:
             continue

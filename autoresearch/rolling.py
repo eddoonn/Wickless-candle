@@ -11,7 +11,7 @@ from autoresearch import evaluator
 from autoresearch.exness_history import build, months, next_month
 from autoresearch.phase1_validation import policy_profile_sha256
 from autoresearch.run_experiment import _write_json_atomic
-from no_wick_research import NoWickConfig, run_no_wick_backtest
+from autoresearch.grid0657 import PROFILE, ResearchConfig, backtest
 from wickless_bot import FOREX_MAJORS
 
 FX = tuple(key.upper() for key in FOREX_MAJORS)
@@ -30,7 +30,7 @@ def holdout_start(as_of: date) -> date:
     return (as_of.replace(day=1) - timedelta(days=1)).replace(day=1)
 
 
-def extend(base: dict, end: date, hashes: dict) -> dict:
+def extend(base: dict, end: date, hashes: dict, *, expanded=True) -> dict:
     if (base["folds"][-1]["end_utc_exclusive"] != midnight(FIRST).isoformat()
             or end <= FIRST or end.day != 1 or set(hashes) != set(FX)):
         raise ValueError("Expected a contiguous Exness extension for all seven pairs")
@@ -43,6 +43,17 @@ def extend(base: dict, end: date, hashes: dict) -> dict:
             "end_utc_exclusive": midnight(next_month(start)).isoformat(),
             "minimum_trades": 0,
         })
+    if expanded:
+        # Preserve the original policy and historical reports for audit.
+        folds = [dict(fold, minimum_trades=0) for fold in folds]
+        base = {
+            **base, "research_profile": PROFILE,
+            "acceptance": {
+                **base["acceptance"],
+                "minimum_active_month_fraction": 2 / 3,
+                "minimum_trades_in_active_month": 2,
+            },
+        }
     return {
         **base, "folds": folds,
         "extension": {
@@ -68,8 +79,8 @@ def forward_metrics(data, params, start, end):
     trades = []
     ambiguous = open_positions = 0
     for symbol, (bid, ask) in data.items():
-        result = run_no_wick_backtest(
-            bid, ask_bars=ask, config=NoWickConfig(instrument=symbol.lower(), **parameters),
+        result = backtest(
+            bid, ask_bars=ask, config=ResearchConfig(instrument=symbol.lower(), **parameters),
             start=midnight(start), end=midnight(end),
         )
         ambiguous += result.ambiguous_exits

@@ -14,6 +14,17 @@ This directory runs controlled strategy experiments while protecting production 
 
 Nightly runs start with the 12 monthly Dukascopy folds in `walk_forward_policy.json`. The generated `runs/search-policy.json` adds monthly Exness folds from August 2026. A December 2026 run searches through October and reserves November and December. The boundary advances monthly. The separate production report and ML training keep their original data policies. Candidates must pass every hard gate and beat the incumbent objective. Every experiment appends one ledger record and one attempt row.
 
+## Grid-0657 study
+
+The rolling search replays grid-0657 once under a new validation profile. It keeps the 50-bar EMA, six-bar slope and half-tick wick tolerance. The next 19 experiments each change one setting. The optimizer then prioritizes the 802 remaining two- and three-setting combinations. Legacy IDs and results stay intact. The worker returns to the remaining eligible original grid once the study is exhausted.
+
+- The control uses 2R. Other targets are 1R, 1.25R, 1.5R, 2.5R and 3R. Stops use the signal candle or the most recent confirmed pivot with a one-, three- or five-tick buffer. All existing execution and stop-distance checks still apply.
+- H1 or H4 confirmation requires the same EMA direction on the latest completed UTC interval. Incomplete intervals are skipped. London and New York use their existing local clocks independently, so each may include the overlap.
+- High and low volatility compare the previous M15 ATR(14) with the mean of the 96 preceding ATR readings, using at least 120% or at most 80%. The consolidation filter requires absolute net movement over the prior 12 bars divided by total movement to reach 0.20 or 0.35.
+- At +1R, sell or cover half, move the stop to entry from the next bar, or do both. Partial exits count as one trade with a weighted exit and proportionate costs. A stop at entry still pays slippage. When a stop and profit fill compete on one bar, count the stop first and flag ambiguity. Managed exits require a target above 1R.
+
+For rolling runs, at least two-thirds of the months (rounded up) must each have at least two closed trades. With 15 months this means 10 active months, at least 60 total trades and at least 9 profitable months. June and July 2026 still count. Only the original static policies retain separate ten-trade minimums for those months. Profit factor, drawdown, consistency, bootstrap, neighbourhood and other gates stay in place. The live scanner keeps its original rules.
+
 ## Market history and forward check
 
 The importer converts [Exness ticks](https://get.exness.help/hc/en-us/articles/360021547851-Tick-history) to UTC bid and ask minutes. It uses May through July 2026 only for Exness indicator history. No candle combines providers. Missing prices stay missing. The evaluator requires all 15 minutes of each bar. A failed download, missing weekday outside the New Year and Christmas closures, or invalid price fails the run before publication. Completed months use the Actions cache. The active month downloads again on each run. Raw archives stay out of Git.

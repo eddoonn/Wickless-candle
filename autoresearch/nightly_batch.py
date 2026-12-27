@@ -20,7 +20,7 @@ from pprint import pformat
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
-from autoresearch import evaluator
+from autoresearch import evaluator, grid0657
 from autoresearch.attempts import idea_category, parameter_categories, read_attempts
 from autoresearch.behavior import behavior_digest
 from autoresearch.coach import COACH_MARKER, playbook_guidance, run_coach_if_due
@@ -194,6 +194,15 @@ def proposal_space() -> list[Proposal]:
                 parameters=parameters,
             )
         )
+    if proposals[656].parameters != grid0657.ANCHOR:
+        raise RuntimeError("grid-0657 no longer matches the reviewed control")
+    for i, parameters in enumerate(grid0657.study_parameters()):
+        changes = ", ".join(f"{k}={v}" for k, v in parameters.items() if k not in grid0657.SEED)
+        proposals.append(Proposal(
+            name=f"g0657-{i:04d}" if i else "grid-0657-replay",
+            description=f"Grid-0657 with {changes}." if i else "Replay grid-0657 unchanged.",
+            parameters=parameters,
+        ))
     return proposals
 
 
@@ -236,10 +245,11 @@ def select_proposals(
     ledger: Path,
     batch_size: int,
     playbook: Path = HERE / "playbook.md",
+    *, expanded: bool = False,
 ) -> list[Proposal]:
     """Select a diverse batch while respecting tried signatures and the playbook."""
 
-    eligible, _ = _eligible_candidate_points(ledger, playbook, batch_size)
+    eligible, _ = _eligible_candidate_points(ledger, playbook, batch_size, expanded=expanded)
     return _diversify(eligible, batch_size)
 
 
@@ -287,14 +297,18 @@ def _eligible_candidate_points(
     ledger: Path,
     playbook: Path,
     batch_size: int,
+    *, expanded: bool = False,
 ) -> tuple[list[tuple[Proposal, CandidatePoint]], dict[str, Any]]:
     tested = tested_signatures(ledger)
     priorities, blocked = playbook_guidance(playbook)
     priority_order = {category: index for index, category in enumerate(priorities)}
     eligible: list[tuple[Proposal, CandidatePoint]] = []
     deferred: list[tuple[Proposal, CandidatePoint]] = []
+    auto = playbook.exists() and COACH_MARKER in playbook.read_text(encoding="utf-8").splitlines()
     for original_index, proposal in enumerate(proposal_space()):
         params = proposal.parameters
+        if "research_track" in params and not expanded:
+            continue
         if parameter_signature(params) in tested:
             continue
         # Don't spend optimizer slots on inactive EMA settings or combinations
@@ -309,6 +323,8 @@ def _eligible_candidate_points(
         ranks = [priority_order[category] for category in categories if category in priority_order]
         priority_rank = min(ranks) if ranks else len(priority_order)
         paused = bool(blocked.intersection(categories))
+        if auto and "research_track" in params and len(params) <= len(grid0657.SEED) + 1:
+            paused = False  # finish the requested single-change comparisons first
         (deferred if paused else eligible).append(
             (
                 proposal,
@@ -324,12 +340,13 @@ def _eligible_candidate_points(
     # Only the automatic coach may release its own pauses. A hand-written
     # playbook remains a hard constraint even when nothing is left to test.
     recovered = 0
-    if (
-        len(eligible) < batch_size and deferred and playbook.exists()
-        and COACH_MARKER in playbook.read_text(encoding="utf-8").splitlines()
-    ):
+    if len(eligible) < batch_size and deferred and auto:
         recovered = len(deferred)
         eligible.extend(deferred)
+    elif expanded and auto and sum("research_track" in p.parameters for p, _ in eligible) < batch_size:
+        resumed = [row for row in deferred if "research_track" in row[0].parameters]
+        recovered = len(resumed)
+        eligible.extend(resumed)
     return eligible, {
         "untested": len(eligible) + len(deferred) - recovered,
         "deferred_by_coach_or_playbook": len(deferred),
@@ -348,7 +365,12 @@ def plan_proposals(
 ) -> BatchPlan:
     """Use Phase 2 when trained; otherwise preserve diversified selection."""
 
-    eligible, pool = _eligible_candidate_points(ledger, playbook, batch_size)
+    expanded = policy.get("research_profile") == grid0657.PROFILE
+    eligible, pool = _eligible_candidate_points(ledger, playbook, batch_size, expanded=expanded)
+    study = [(p, point) for p, point in eligible if "research_track" in p.parameters]
+    if study:
+        eligible = study
+    initial = [p for p, _ in study if len(p.parameters) <= len(grid0657.SEED) + 1]
     if not eligible:
         raise RuntimeError(
             "No eligible untested proposals. "
@@ -362,7 +384,16 @@ def plan_proposals(
     records, _ = _read_ledger(ledger)
     scored = []
     diagnostics: dict[str, Any]
-    if incumbent_objective is None:
+    if initial:
+        fallback = initial[:batch_size]
+        diagnostics = {
+            "schema_version": 1, "model_version": "phase2-constrained-kernel-v1",
+            "mode": "grid-0657-controls", "observations": 0,
+            "candidate_pool": len(initial), "exploit_count": 0,
+            "explore_count": len(fallback), "selected": [],
+            "reason": "Replay the control and isolate each change before combining settings.",
+        }
+    elif incumbent_objective is None:
         diagnostics = {
             "schema_version": 1,
             "model_version": "phase2-constrained-kernel-v1",
@@ -401,7 +432,7 @@ def plan_proposals(
                         for row in scored
                         if row.candidate.name == proposal.name
                     ),
-                    "diversified",
+                    "control" if initial else "diversified",
                 )
             ),
         }
@@ -533,6 +564,16 @@ def _parameter_line(result: dict[str, Any]) -> str:
 def _result_lines(label: str, result: dict[str, Any]) -> tuple[str, str, str, str]:
     folds = result["folds"]
     overall = result["overall"]
+    if "minimum_active_months" in result.get("acceptance_gates", {}).get("checks", {}):
+        active = sum(row["trades"] >= 2 for row in folds.values())
+        profitable = sum(row["net_r"] > 0 for row in folds.values())
+        return (
+            f"**{label} — {_name(result)}**",
+            f"{active}/{len(folds)} months with at least two trades",
+            f"{profitable}/{len(folds)} profitable months",
+            f"{overall['trades']} trades, {_metric(overall['net_r'])}, "
+            f"drawdown {overall['maximum_drawdown_r']:.2f}R",
+        )
     return (
         f"**{label} — {_name(result)}**",
         (
@@ -554,6 +595,8 @@ def _result_lines(label: str, result: dict[str, Any]) -> tuple[str, str, str, st
 def _delta_line(benchmark: dict[str, Any], best: dict[str, Any]) -> str:
     benchmark_folds = benchmark["folds"]
     best_folds = best["folds"]
+    if "minimum_active_months" in best.get("acceptance_gates", {}).get("checks", {}):
+        return f"Net change vs benchmark {_metric(best['overall']['net_r'] - benchmark['overall']['net_r'])}"
     return (
         "Δ vs benchmark: "
         f"June {_metric(best_folds['june_2026']['net_r'] - benchmark_folds['june_2026']['net_r'])} | "
@@ -593,9 +636,13 @@ def discord_summary(summary: dict[str, Any]) -> str:
     coverage = ", ".join(
         f"{name} {count}" for name, count in summary.get("category_counts", {}).items()
     ) or "none"
+    if len(coverage) > 280:
+        coverage = f"{len(summary['category_counts'])} combinations of research categories"
     optimizer = summary.get("optimizer", {})
     optimizer_mode = optimizer.get("mode", "unknown")
-    if optimizer_mode == "constrained-surrogate":
+    if optimizer_mode == "grid-0657-controls":
+        optimizer_line = "Grid-0657 replay and single-change experiments"
+    elif optimizer_mode == "constrained-surrogate":
         optimizer_line = (
             f"Optimizer: Phase 2 | exploit {optimizer.get('exploit_count', 0)} | "
             f"explore {optimizer.get('explore_count', 0)} | "

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from autoresearch.attempts import CATEGORY_DIRECTIONS, Attempt, read_attempts
+from autoresearch.attempts import CATEGORY_DIRECTIONS, STUDY_DIRECTIONS, Attempt, read_attempts
 
 
 UTC = timezone.utc
@@ -185,7 +185,11 @@ def run_coach_if_due(
         raise ValueError("attempts.log appears to have been truncated")
     due = force or len(worker_attempts) - last_coached >= interval
     counts, improvements = _category_statistics(worker_attempts)
-    untried = [name for name in CATEGORY_DIRECTIONS if counts[name] == 0]
+    # Keep the static search independent. The one-off replay is never a
+    # direction to rotate back into once combinations become eligible.
+    directions = [name for name in CATEGORY_DIRECTIONS if name != "grid-control"
+                  and (name not in STUDY_DIRECTIONS or counts.keys() & STUDY_DIRECTIONS.keys())]
+    untried = [name for name in directions if counts[name] == 0]
     existing_priorities, existing_blocked = playbook_guidance(playbook_path)
     if not due:
         return CoachResult(
@@ -223,11 +227,11 @@ def run_coach_if_due(
         }
         exhausted = {
             name
-            for name in CATEGORY_DIRECTIONS
+            for name in directions
             if counts[name] >= 5 and improvements[name] == 0
         }
         blocked.update(exhausted)
-        available = [name for name in CATEGORY_DIRECTIONS if name not in blocked]
+        available = [name for name in directions if name not in blocked]
         # A permanent ban on every category would prevent the next checkpoint.
         # Rotate the least explored directions, leaving tried settings retired.
         if not available:

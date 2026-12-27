@@ -203,8 +203,9 @@ unset DISCORD_WEBHOOK_URL
 The repository includes a constrained research loop under `autoresearch/`, adapted
 from `eddoonn/autoresearch`. The repository uses only `main`; each nightly run
 records its starting commit and may publish only allowlisted audit files. The
-editable candidate surface cannot change reward/risk, stop bounds, spread/cost
-limits, slippage, or one-position safeguards.
+rolling [grid-0657 study](autoresearch/README.md#grid-0657-study) varies targets,
+stop placement, filters and exit management in simulation. Stop-distance bounds,
+spread and cost limits, slippage and one-position safeguards stay fixed.
 
 The [research worker](autoresearch/README.md) can run back-to-back batches
 of 20 experiments on GitHub. The [latest checkpoint](autoresearch/runs/continuous.json)

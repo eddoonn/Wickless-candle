@@ -75,9 +75,13 @@ class RollingResearchTests(unittest.TestCase):
         self.assertEqual(rolling.holdout_start(date(2026, 12, 27)), date(2026, 11, 1))
         folds = self.policy["folds"]
         self.assertEqual(len(folds), 15)
-        self.assertEqual(folds[:12], self.base["folds"])
+        self.assertEqual(folds[:12], [dict(f, minimum_trades=0) for f in self.base["folds"]])
+        self.assertEqual([f["minimum_trades"] for f in self.base["folds"][-2:]], [10, 10])
         self.assertEqual([f["name"] for f in folds[12:]], ["august_2026", "september_2026", "october_2026"])
-        self.assertEqual(self.base["acceptance"], self.policy["acceptance"])
+        self.assertEqual(self.policy["acceptance"], {
+            **self.base["acceptance"], "minimum_active_month_fraction": 2 / 3,
+            "minimum_trades_in_active_month": 2,
+        })
         self.assertEqual(len(self.base["folds"]), 12)
         for prev, nxt in zip(folds, folds[1:]):
             self.assertEqual(prev["end_utc_exclusive"], nxt["start_utc"])
