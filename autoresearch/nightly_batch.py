@@ -20,11 +20,13 @@ from pprint import pformat
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
+from autoresearch import evaluator
 from autoresearch.attempts import idea_category, parameter_categories, read_attempts
 from autoresearch.behavior import behavior_digest
-from autoresearch.coach import playbook_guidance, run_coach_if_due
+from autoresearch.coach import COACH_MARKER, playbook_guidance, run_coach_if_due
 from autoresearch.evaluator import load_candidate, load_policy, objective_tuple
 from autoresearch.phase2_optimizer import CandidatePoint, select_with_surrogate
+from autoresearch.phase1_validation import _cached_fold_loader
 from autoresearch.run_experiment import (
     _read_ledger,
     _write_json_atomic,
@@ -148,6 +150,19 @@ def proposal_space() -> list[Proposal]:
                     raw.append({left_key: left_value, right_key: right_value})
     raw.extend(dict(parameters) for parameters in CURATED_ENTRY_PROPOSALS)
 
+    # Append new families so the historical grid IDs keep their meanings.
+    # Compare close strength and impulse size under shorter and longer trends,
+    # including the alternative entry models. Risk and session rules stay fixed.
+    for entry in ({}, *CURATED_ENTRY_PROPOSALS):
+        for length in (20, 35, 65, 100, 150, 200):
+            for slope in (2, 4, 8, 12, 16):
+                for minimum in (0.4, 0.6, 0.8, 1.0):
+                    for close in (0.05, 0.08, 0.12, 0.15):
+                        raw.append({
+                            **entry, "ema_length": length, "ema_slope_lookback": slope,
+                            "minimum_range_atr": minimum, "close_location_fraction": close,
+                        })
+
     proposals: list[Proposal] = []
     seen: set[str] = set()
     for parameters in raw:
@@ -158,6 +173,13 @@ def proposal_space() -> list[Proposal]:
             continue
         seen.add(signature)
         detail = ", ".join(f"{key}={value}" for key, value in parameters.items())
+        if "entry_model" in parameters and "ema_length" in parameters:
+            detail = (
+                f"{parameters['entry_model']} with {parameters['expiry_bars']}-bar expiry, "
+                f"EMA({parameters['ema_length']}), slope {parameters['ema_slope_lookback']}, "
+                f"minimum range {parameters['minimum_range_atr']} ATR and "
+                f"close distance {parameters['close_location_fraction']}"
+            )
         proposals.append(
             Proposal(
                 name=f"grid-{len(proposals) + 1:04d}",
@@ -210,21 +232,18 @@ def select_proposals(
 ) -> list[Proposal]:
     """Select a diverse batch while respecting tried signatures and the playbook."""
 
-    tested = tested_signatures(ledger)
-    priorities, blocked = playbook_guidance(playbook)
-    priority_order = {category: index for index, category in enumerate(priorities)}
+    eligible, _ = _eligible_candidate_points(ledger, playbook, batch_size)
+    return _diversify(eligible, batch_size)
+
+
+def _diversify(
+    eligible: list[tuple[Proposal, CandidatePoint]], batch_size: int,
+) -> list[Proposal]:
     category_rows: dict[str, list[tuple[int, int, Proposal]]] = defaultdict(list)
 
-    for original_index, proposal in enumerate(proposal_space()):
-        if parameter_signature(proposal.parameters) in tested:
-            continue
-        categories = parameter_categories(proposal.parameters)
-        if any(category in blocked for category in categories):
-            continue
-        ranks = [priority_order[category] for category in categories if category in priority_order]
-        rank = min(ranks) if ranks else len(priority_order)
-        category_rows[idea_category(proposal.parameters)].append(
-            (rank, original_index, proposal)
+    for proposal, point in eligible:
+        category_rows[point.category].append(
+            (point.priority_rank, point.original_index, proposal)
         )
 
     queues = {
@@ -260,32 +279,55 @@ def select_proposals(
 def _eligible_candidate_points(
     ledger: Path,
     playbook: Path,
-) -> list[tuple[Proposal, CandidatePoint]]:
+    batch_size: int,
+) -> tuple[list[tuple[Proposal, CandidatePoint]], dict[str, Any]]:
     tested = tested_signatures(ledger)
     priorities, blocked = playbook_guidance(playbook)
     priority_order = {category: index for index, category in enumerate(priorities)}
     eligible: list[tuple[Proposal, CandidatePoint]] = []
+    deferred: list[tuple[Proposal, CandidatePoint]] = []
     for original_index, proposal in enumerate(proposal_space()):
-        if parameter_signature(proposal.parameters) in tested:
+        params = proposal.parameters
+        if parameter_signature(params) in tested:
+            continue
+        # Don't spend optimizer slots on inactive EMA settings or combinations
+        # of two opening-wick limits. Retain historical IDs in the full grid.
+        if params.get("trend_filter") == "none" and (
+            "ema_length" in params or "ema_slope_lookback" in params
+        ):
+            continue
+        if "maximum_wick_ticks" in params and "tolerance_ticks" in params:
             continue
         categories = parameter_categories(proposal.parameters)
-        if any(category in blocked for category in categories):
-            continue
         ranks = [priority_order[category] for category in categories if category in priority_order]
         priority_rank = min(ranks) if ranks else len(priority_order)
-        eligible.append(
+        paused = bool(blocked.intersection(categories))
+        (deferred if paused else eligible).append(
             (
                 proposal,
                 CandidatePoint(
                     name=proposal.name,
                     parameters=proposal.parameters,
                     category=idea_category(proposal.parameters),
-                    priority_rank=priority_rank,
+                    priority_rank=len(priority_order) + 1 if paused else priority_rank,
                     original_index=original_index,
                 ),
             )
         )
-    return eligible
+    # Only the automatic coach may release its own pauses. A hand-written
+    # playbook remains a hard constraint even when nothing is left to test.
+    recovered = 0
+    if (
+        len(eligible) < batch_size and deferred and playbook.exists()
+        and COACH_MARKER in playbook.read_text(encoding="utf-8").splitlines()
+    ):
+        recovered = len(deferred)
+        eligible.extend(deferred)
+    return eligible, {
+        "untested": len(eligible) + len(deferred) - recovered,
+        "deferred_by_coach_or_playbook": len(deferred),
+        "reopened_by_coach": recovered,
+    }
 
 
 def plan_proposals(
@@ -299,9 +341,18 @@ def plan_proposals(
 ) -> BatchPlan:
     """Use Phase 2 when trained; otherwise preserve diversified selection."""
 
-    fallback = select_proposals(ledger, batch_size, playbook)
+    eligible, pool = _eligible_candidate_points(ledger, playbook, batch_size)
+    if not eligible:
+        raise RuntimeError(
+            "No eligible untested proposals. "
+            f"Untested: {pool['untested']}. Check the playbook or expand the reviewed grid."
+        )
+    # Bound the cost of ranking as the ledger grows. Sample across families
+    # first so groups at the end of the grid also reach the optimizer.
+    shortlist = _diversify(eligible, 512)
+    points = {proposal.name: point for proposal, point in eligible}
+    fallback = shortlist[:batch_size]
     records, _ = _read_ledger(ledger)
-    eligible = _eligible_candidate_points(ledger, playbook)
     scored = []
     diagnostics: dict[str, Any]
     if incumbent_objective is None:
@@ -310,7 +361,7 @@ def plan_proposals(
             "model_version": "phase2-constrained-kernel-v1",
             "mode": "diversified-fallback",
             "observations": 0,
-            "candidate_pool": len(eligible),
+            "candidate_pool": len(shortlist),
             "reason": "incumbent objective is unavailable",
             "exploit_count": 0,
             "explore_count": len(fallback),
@@ -318,7 +369,7 @@ def plan_proposals(
         }
     else:
         scored, diagnostics = select_with_surrogate(
-            [point for _, point in eligible],
+            [points[proposal.name] for proposal in shortlist],
             records,
             incumbent_objective,
             policy,
@@ -331,6 +382,7 @@ def plan_proposals(
     else:
         planned = fallback
     diagnostics = dict(diagnostics)
+    diagnostics.update(pool, eligible_before_shortlist=len(eligible))
     diagnostics["planned_candidates"] = [
         {
             "name": proposal.name,
@@ -623,7 +675,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--data-root", required=True, type=Path)
     parser.add_argument("--batch-size", type=int, default=12)
     parser.add_argument("--candidate", type=Path, default=HERE / "candidate.py")
-    parser.add_argument("--policy", type=Path, default=HERE / "policy.json")
+    parser.add_argument("--policy", type=Path, default=HERE / "walk_forward_policy.json")
     parser.add_argument("--ledger", type=Path, default=HERE / "results.jsonl")
     parser.add_argument("--incumbent", type=Path, default=HERE / "incumbent.json")
     parser.add_argument("--runs", type=Path, default=HERE / "runs")
@@ -647,6 +699,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Fold data are read-only. Reuse the same decoded archives across this
+    # batch only, including any neighbourhood checks.
+    with _cached_fold_loader(evaluator):
+        return _run_batch(argv)
+
+
+def _run_batch(argv: list[str] | None) -> int:
     args = build_parser().parse_args(argv)
     if not 1 <= args.batch_size <= 20:
         raise ValueError("--batch-size must be between 1 and 20")

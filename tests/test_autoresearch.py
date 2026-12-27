@@ -242,6 +242,21 @@ class CoachTests(unittest.TestCase):
         self.assertIn("candle-quality: 10 attempts and zero kept improvements", rendered)
         self.assertLessEqual(len(rendered.splitlines()), 40)
 
+    def test_coach_rotates_instead_of_blocking_every_category(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._write_attempts(
+                root / "attempts.log",
+                ["trend-filter", "entry-model", "wick-detection", "candle-quality"] * 5,
+            )
+            result = run_coach_if_due(
+                attempts_path=root / "attempts.log", playbook_path=root / "playbook.md",
+                state_path=root / "coach_state.json",
+            )
+            self.assertEqual(len(result.playbook_priorities), 3)
+            self.assertEqual(len(result.do_not_try), 1)
+            self.assertFalse(set(result.playbook_priorities).intersection(result.do_not_try))
+
     def test_baseline_record_does_not_count_toward_coach_interval(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
