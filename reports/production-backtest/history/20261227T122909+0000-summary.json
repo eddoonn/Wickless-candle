@@ -1,0 +1,151 @@
+{
+  "acceptance_gates": {
+    "checks": {
+      "july_2026_minimum_trades": true,
+      "july_2026_positive_net_r": true,
+      "june_2026_minimum_trades": false,
+      "june_2026_positive_net_r": true,
+      "maximum_ambiguous_exits": true,
+      "maximum_overall_drawdown_r": false,
+      "maximum_pair_trade_share": true,
+      "minimum_distinct_pairs": true,
+      "minimum_overall_profit_factor": true,
+      "minimum_total_trades": true
+    },
+    "passed": false
+  },
+  "display_timezone": "Europe/London",
+  "folds": {
+    "july_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 574,
+        "expired_orders": 0,
+        "filled_orders": 16,
+        "invalidated_setups": 1,
+        "pending_orders_created": 16,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 29,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 20,
+        "rejected_stop_too_wide": 17,
+        "rejected_wickless_quality": 491
+      },
+      "metrics": {
+        "distinct_pairs": 5,
+        "expectancy_r": 0.6615620625,
+        "losses": 7,
+        "maximum_drawdown_r": 3.0908049999999996,
+        "maximum_pair_trade_share": 0.5,
+        "net_r": 10.584993,
+        "profit_factor": 2.4712863373911302,
+        "trades": 16,
+        "trades_by_pair": {
+          "EURUSD": 8,
+          "GBPUSD": 2,
+          "USDCAD": 1,
+          "USDCHF": 1,
+          "USDJPY": 4
+        },
+        "win_rate": 0.5625,
+        "wins": 9
+      },
+      "minimum_trades": 10,
+      "window": {
+        "end_london_exclusive": "2026-08-01T01:00:00+01:00",
+        "end_utc_exclusive": "2026-08-01T00:00:00+00:00",
+        "start_london": "2026-07-01T01:00:00+01:00",
+        "start_utc": "2026-07-01T00:00:00+00:00"
+      }
+    },
+    "june_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 476,
+        "expired_orders": 0,
+        "filled_orders": 3,
+        "invalidated_setups": 0,
+        "pending_orders_created": 3,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 22,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 18,
+        "rejected_stop_too_wide": 11,
+        "rejected_wickless_quality": 422
+      },
+      "metrics": {
+        "distinct_pairs": 2,
+        "expectancy_r": -1.0289723333333334,
+        "losses": 3,
+        "maximum_drawdown_r": 3.0869169999999997,
+        "maximum_pair_trade_share": 0.6666666666666666,
+        "net_r": -3.086917,
+        "profit_factor": 0.0,
+        "trades": 3,
+        "trades_by_pair": {
+          "EURUSD": 1,
+          "USDJPY": 2
+        },
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "minimum_trades": 10,
+      "window": {
+        "end_london_exclusive": "2026-07-01T01:00:00+01:00",
+        "end_utc_exclusive": "2026-07-01T00:00:00+00:00",
+        "start_london": "2026-06-01T01:00:00+01:00",
+        "start_utc": "2026-06-01T00:00:00+00:00"
+      }
+    }
+  },
+  "generated_at_london": "2026-12-27T12:29:09+00:00",
+  "generated_at_utc": "2026-12-27T12:29:09+00:00",
+  "objective": {
+    "negative_overall_drawdown_r": -5.222238,
+    "overall_profit_factor": 1.7292928119866589,
+    "total_net_r": 7.498075999999999,
+    "total_trades": 19,
+    "worst_fold_net_r": -3.086917
+  },
+  "overall": {
+    "ambiguous_exits": 0,
+    "distinct_pairs": 5,
+    "expectancy_r": 0.3946355789473684,
+    "losses": 10,
+    "maximum_drawdown_r": 5.222238,
+    "maximum_pair_trade_share": 0.47368421052631576,
+    "net_r": 7.498075999999999,
+    "profit_factor": 1.7292928119866589,
+    "trades": 19,
+    "trades_by_pair": {
+      "EURUSD": 9,
+      "GBPUSD": 2,
+      "USDCAD": 1,
+      "USDCHF": 1,
+      "USDJPY": 6
+    },
+    "win_rate": 0.47368421052631576,
+    "wins": 9
+  },
+  "production_baseline_sha": "9ddd1b44aee10467247fda4627bc472ed1ff4132",
+  "production_release_sha": "9ddd1b44aee10467247fda4627bc472ed1ff4132",
+  "production_session": "08:00-17:00 Europe/London OR 05:00-13:30 America/New_York",
+  "schema_version": 1,
+  "strategy": {
+    "description": "Reviewed Wickless production defaults at 9ddd1b44 using 08:00-17:00 Europe/London OR 05:00-13:30 America/New_York.",
+    "name": "production-baseline",
+    "parameters": {},
+    "source_sha256": "857a757fddadb5695add31a86afe0e2695f77358969e63cdbe8d101690fa0a27"
+  },
+  "universe": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD",
+    "AUDUSD",
+    "NZDUSD"
+  ]
+}
