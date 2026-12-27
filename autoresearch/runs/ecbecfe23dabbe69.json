@@ -1,0 +1,1952 @@
+{
+  "acceptance_gates": {
+    "checks": {
+      "april_2026_positive_net_r": true,
+      "august_2025_positive_net_r": true,
+      "august_2026_positive_net_r": true,
+      "december_2025_positive_net_r": true,
+      "february_2026_positive_net_r": true,
+      "january_2026_positive_net_r": true,
+      "july_2026_positive_net_r": true,
+      "june_2026_positive_net_r": true,
+      "march_2026_positive_net_r": true,
+      "maximum_ambiguous_exits": true,
+      "maximum_overall_drawdown_r": true,
+      "maximum_pair_trade_share": false,
+      "maximum_single_fold_profit_share": false,
+      "may_2026_positive_net_r": true,
+      "minimum_active_months": false,
+      "minimum_bootstrap_mean_fold_net_r_lower": false,
+      "minimum_bootstrap_probability_mean_positive": false,
+      "minimum_distinct_pairs": false,
+      "minimum_overall_profit_factor": false,
+      "minimum_profitable_fold_ratio": false,
+      "minimum_total_trades": false,
+      "minimum_worst_rolling_three_fold_net_r": false,
+      "neighbourhood_robustness": false,
+      "november_2025_positive_net_r": true,
+      "october_2025_positive_net_r": true,
+      "october_2026_positive_net_r": true,
+      "september_2025_positive_net_r": true,
+      "september_2026_positive_net_r": true
+    },
+    "passed": false
+  },
+  "candidate": {
+    "description": "Grid-0657 with stop_mode=confirmed_pivot, confirm_tf=h4, session_filter=london.",
+    "name": "g0657-0576",
+    "parameters": {
+      "confirm_tf": "h4",
+      "ema_slope_lookback": 6,
+      "research_track": "grid-0657",
+      "session_filter": "london",
+      "stop_mode": "confirmed_pivot",
+      "tolerance_ticks": 0.5
+    },
+    "source_sha256": "3cb09bdea48b512185ca8a5ea11490296cffe716080a992a1af12a7f96aa2f01"
+  },
+  "folds": {
+    "april_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 84,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 13,
+        "rejected_wickless_quality": 71
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-05-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-05-01T00:00:00+00:00",
+        "test_start_utc": "2026-04-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-03-30T00:00:00+00:00",
+        "training_start_utc": "2025-12-30T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-05-01T00:00:00+00:00",
+        "start_utc": "2026-04-01T00:00:00+00:00"
+      }
+    },
+    "august_2025": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 69,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 9,
+        "rejected_wickless_quality": 59
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2025-09-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2025-09-01T00:00:00+00:00",
+        "test_start_utc": "2025-08-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2025-07-30T00:00:00+00:00",
+        "training_start_utc": "2025-05-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2025-09-01T00:00:00+00:00",
+        "start_utc": "2025-08-01T00:00:00+00:00"
+      }
+    },
+    "august_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 91,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 12,
+        "rejected_wickless_quality": 78
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 11845,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 718,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "d73a8d7a00f351d10dc610fb7bd2a609ac00940bd6e3df5d39ed8ab10ffeae0f"
+        },
+        {
+          "complete_m15_bars": 12076,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 488,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "805625276c702b255b32cb813824d0434f37516d8e878bf5a6c81ac95a080a55"
+        },
+        {
+          "complete_m15_bars": 11918,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 644,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "550cc49af2906e4fb82f6569d0abd86a39342b13a76c21f805ad96388dd47277"
+        },
+        {
+          "complete_m15_bars": 11603,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 961,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "c9c645ad6da11a34bbbb2ff14de4e50ace298ce03a90479183c03bb14c2986df"
+        },
+        {
+          "complete_m15_bars": 11292,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1272,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "ead0aaa1b9da4667eb20eadb8fbf75e04ff09bc28d93667b55a8d3f27f5c20d2"
+        },
+        {
+          "complete_m15_bars": 11667,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 897,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "758bdd72bf2ce8a032ca8a30cccc414cd7a7f4ec0e593a22f97a47b991fb81e7"
+        },
+        {
+          "complete_m15_bars": 11260,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1304,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "baad60467ee963b929530786be2a447775d5462cd84cc7a1308fea9a07f1421a"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-09-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-09-01T00:00:00+00:00",
+        "test_start_utc": "2026-08-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-07-30T00:00:00+00:00",
+        "training_start_utc": "2026-05-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-09-01T00:00:00+00:00",
+        "start_utc": "2026-08-01T00:00:00+00:00"
+      }
+    },
+    "december_2025": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 88,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 11,
+        "rejected_wickless_quality": 76
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-01-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-01-01T00:00:00+00:00",
+        "test_start_utc": "2025-12-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2025-11-29T00:00:00+00:00",
+        "training_start_utc": "2025-08-31T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-01-01T00:00:00+00:00",
+        "start_utc": "2025-12-01T00:00:00+00:00"
+      }
+    },
+    "february_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 62,
+        "expired_orders": 0,
+        "filled_orders": 1,
+        "invalidated_setups": 0,
+        "pending_orders_created": 1,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 14,
+        "rejected_wickless_quality": 46
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 1,
+        "expectancy_r": 1.985714,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 1.985714,
+        "profit_factor": null,
+        "trades": 1,
+        "trades_by_pair": {
+          "USDJPY": 1
+        },
+        "win_rate": 1.0,
+        "wins": 1
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-03-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-03-01T00:00:00+00:00",
+        "test_start_utc": "2026-02-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-01-30T00:00:00+00:00",
+        "training_start_utc": "2025-11-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-03-01T00:00:00+00:00",
+        "start_utc": "2026-02-01T00:00:00+00:00"
+      }
+    },
+    "january_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 87,
+        "expired_orders": 0,
+        "filled_orders": 1,
+        "invalidated_setups": 0,
+        "pending_orders_created": 1,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 18,
+        "rejected_wickless_quality": 67
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 1,
+        "expectancy_r": -1.019608,
+        "losses": 1,
+        "maximum_drawdown_r": 1.019608,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": -1.019608,
+        "profit_factor": 0.0,
+        "trades": 1,
+        "trades_by_pair": {
+          "USDJPY": 1
+        },
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-02-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-02-01T00:00:00+00:00",
+        "test_start_utc": "2026-01-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2025-12-30T00:00:00+00:00",
+        "training_start_utc": "2025-10-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-02-01T00:00:00+00:00",
+        "start_utc": "2026-01-01T00:00:00+00:00"
+      }
+    },
+    "july_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 95,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 1,
+        "rejected_stop_too_wide": 20,
+        "rejected_wickless_quality": 74
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-08-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-08-01T00:00:00+00:00",
+        "test_start_utc": "2026-07-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-06-29T00:00:00+00:00",
+        "training_start_utc": "2026-03-31T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-08-01T00:00:00+00:00",
+        "start_utc": "2026-07-01T00:00:00+00:00"
+      }
+    },
+    "june_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 70,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 9,
+        "rejected_wickless_quality": 61
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-07-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-07-01T00:00:00+00:00",
+        "test_start_utc": "2026-06-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-05-30T00:00:00+00:00",
+        "training_start_utc": "2026-03-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-07-01T00:00:00+00:00",
+        "start_utc": "2026-06-01T00:00:00+00:00"
+      }
+    },
+    "march_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 72,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 9,
+        "rejected_wickless_quality": 63
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-04-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-04-01T00:00:00+00:00",
+        "test_start_utc": "2026-03-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-02-27T00:00:00+00:00",
+        "training_start_utc": "2025-11-29T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-04-01T00:00:00+00:00",
+        "start_utc": "2026-03-01T00:00:00+00:00"
+      }
+    },
+    "may_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 88,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 18,
+        "rejected_wickless_quality": 69
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-06-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-06-01T00:00:00+00:00",
+        "test_start_utc": "2026-05-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-04-29T00:00:00+00:00",
+        "training_start_utc": "2026-01-29T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-06-01T00:00:00+00:00",
+        "start_utc": "2026-05-01T00:00:00+00:00"
+      }
+    },
+    "november_2025": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 82,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 14,
+        "rejected_wickless_quality": 67
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2025-12-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2025-12-01T00:00:00+00:00",
+        "test_start_utc": "2025-11-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2025-10-30T00:00:00+00:00",
+        "training_start_utc": "2025-08-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2025-12-01T00:00:00+00:00",
+        "start_utc": "2025-11-01T00:00:00+00:00"
+      }
+    },
+    "october_2025": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 92,
+        "expired_orders": 0,
+        "filled_orders": 2,
+        "invalidated_setups": 0,
+        "pending_orders_created": 2,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 19,
+        "rejected_wickless_quality": 71
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 2,
+        "expectancy_r": -1.0184525,
+        "losses": 2,
+        "maximum_drawdown_r": 2.036905,
+        "maximum_pair_trade_share": 0.5,
+        "net_r": -2.036905,
+        "profit_factor": 0.0,
+        "trades": 2,
+        "trades_by_pair": {
+          "GBPUSD": 1,
+          "USDJPY": 1
+        },
+        "win_rate": 0.0,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2025-11-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2025-11-01T00:00:00+00:00",
+        "test_start_utc": "2025-10-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2025-09-29T00:00:00+00:00",
+        "training_start_utc": "2025-07-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2025-11-01T00:00:00+00:00",
+        "start_utc": "2025-10-01T00:00:00+00:00"
+      }
+    },
+    "october_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 118,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 1,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 2,
+        "rejected_stop_too_wide": 23,
+        "rejected_wickless_quality": 92
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 11845,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 718,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "d73a8d7a00f351d10dc610fb7bd2a609ac00940bd6e3df5d39ed8ab10ffeae0f"
+        },
+        {
+          "complete_m15_bars": 12076,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 488,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "805625276c702b255b32cb813824d0434f37516d8e878bf5a6c81ac95a080a55"
+        },
+        {
+          "complete_m15_bars": 11918,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 644,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "550cc49af2906e4fb82f6569d0abd86a39342b13a76c21f805ad96388dd47277"
+        },
+        {
+          "complete_m15_bars": 11603,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 961,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "c9c645ad6da11a34bbbb2ff14de4e50ace298ce03a90479183c03bb14c2986df"
+        },
+        {
+          "complete_m15_bars": 11292,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1272,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "ead0aaa1b9da4667eb20eadb8fbf75e04ff09bc28d93667b55a8d3f27f5c20d2"
+        },
+        {
+          "complete_m15_bars": 11667,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 897,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "758bdd72bf2ce8a032ca8a30cccc414cd7a7f4ec0e593a22f97a47b991fb81e7"
+        },
+        {
+          "complete_m15_bars": 11260,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1304,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "baad60467ee963b929530786be2a447775d5462cd84cc7a1308fea9a07f1421a"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-11-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-11-01T00:00:00+00:00",
+        "test_start_utc": "2026-10-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-09-29T00:00:00+00:00",
+        "training_start_utc": "2026-07-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-11-01T00:00:00+00:00",
+        "start_utc": "2026-10-01T00:00:00+00:00"
+      }
+    },
+    "september_2025": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 93,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 1,
+        "rejected_stop_too_wide": 17,
+        "rejected_wickless_quality": 75
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 29237,
+          "first_bar_utc": "2025-05-01T01:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1074,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "d28d1ae7a19b84fc294b808f2665c52e66fe343c724592e7c92775d53ccb8f9c"
+        },
+        {
+          "complete_m15_bars": 28675,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1336,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "02b27efb4cb9def381abe312480485a60de2138504c8662eb402a5d4ecc3ae1f"
+        },
+        {
+          "complete_m15_bars": 28913,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 954,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "504b07d29461871928becdde0df7959f983ead50ee6ed34ee617aa8c452c81a8"
+        },
+        {
+          "complete_m15_bars": 28633,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1392,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "4bb5b4403a52945a206493dc35293549b002706d87ad1bf319452aa1ce51dedc"
+        },
+        {
+          "complete_m15_bars": 28860,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 972,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "c01cb4c485b1ffb64c4903d1822e4853bf4a41e1bb1d9b02865989964e4f26b2"
+        },
+        {
+          "complete_m15_bars": 28390,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1228,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "5ea0254604410cdd2cea787e5f41c89f6708af883ec35753c1e14c4fb2f12d5d"
+        },
+        {
+          "complete_m15_bars": 28128,
+          "first_bar_utc": "2025-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1454,
+          "last_bar_utc": "2026-07-31T20:45:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_2025-05-01_2026-07-31.csv.gz",
+          "source_sha256": "992182075efe49736a2da88e2332ca21ed5e0f4afdd6ce40b437f71da70540ac"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2025-10-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2025-10-01T00:00:00+00:00",
+        "test_start_utc": "2025-09-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2025-08-30T00:00:00+00:00",
+        "training_start_utc": "2025-06-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2025-10-01T00:00:00+00:00",
+        "start_utc": "2025-09-01T00:00:00+00:00"
+      }
+    },
+    "september_2026": {
+      "counters": {
+        "ambiguous_exits": 0,
+        "eligible_signals": 113,
+        "expired_orders": 0,
+        "filled_orders": 0,
+        "invalidated_setups": 0,
+        "pending_orders_created": 0,
+        "rejected_entry_displacement": 0,
+        "rejected_execution_cost": 0,
+        "rejected_no_directional_reclaim": 0,
+        "rejected_no_origin_touch": 0,
+        "rejected_stop_too_tight": 0,
+        "rejected_stop_too_wide": 22,
+        "rejected_wickless_quality": 91
+      },
+      "data_qa": [
+        {
+          "complete_m15_bars": 11845,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 718,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "EURUSD",
+          "source_file": "EURUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "d73a8d7a00f351d10dc610fb7bd2a609ac00940bd6e3df5d39ed8ab10ffeae0f"
+        },
+        {
+          "complete_m15_bars": 12076,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 488,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "GBPUSD",
+          "source_file": "GBPUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "805625276c702b255b32cb813824d0434f37516d8e878bf5a6c81ac95a080a55"
+        },
+        {
+          "complete_m15_bars": 11918,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 644,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDJPY",
+          "source_file": "USDJPY_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "550cc49af2906e4fb82f6569d0abd86a39342b13a76c21f805ad96388dd47277"
+        },
+        {
+          "complete_m15_bars": 11603,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 961,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDCHF",
+          "source_file": "USDCHF_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "c9c645ad6da11a34bbbb2ff14de4e50ace298ce03a90479183c03bb14c2986df"
+        },
+        {
+          "complete_m15_bars": 11292,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1272,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "USDCAD",
+          "source_file": "USDCAD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "ead0aaa1b9da4667eb20eadb8fbf75e04ff09bc28d93667b55a8d3f27f5c20d2"
+        },
+        {
+          "complete_m15_bars": 11667,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 897,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "AUDUSD",
+          "source_file": "AUDUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "758bdd72bf2ce8a032ca8a30cccc414cd7a7f4ec0e593a22f97a47b991fb81e7"
+        },
+        {
+          "complete_m15_bars": 11260,
+          "first_bar_utc": "2026-05-01T00:00:00+00:00",
+          "incomplete_m15_buckets_rejected": 1304,
+          "last_bar_utc": "2026-10-30T20:30:00+00:00",
+          "pair": "NZDUSD",
+          "source_file": "NZDUSD_M1_BIDASK_Exness.csv.gz",
+          "source_sha256": "baad60467ee963b929530786be2a447775d5462cd84cc7a1308fea9a07f1421a"
+        }
+      ],
+      "metrics": {
+        "distinct_pairs": 0,
+        "expectancy_r": null,
+        "losses": 0,
+        "maximum_drawdown_r": 0.0,
+        "maximum_pair_trade_share": 1.0,
+        "net_r": 0,
+        "profit_factor": null,
+        "trades": 0,
+        "trades_by_pair": {},
+        "win_rate": null,
+        "wins": 0
+      },
+      "minimum_trades": 0,
+      "walk_forward": {
+        "embargo_days": 1,
+        "embargo_end_utc_exclusive": "2026-10-02T00:00:00+00:00",
+        "fitting_performed": false,
+        "purge_days": 2,
+        "role": "chronological-out-of-sample-validation",
+        "test_end_utc_exclusive": "2026-10-01T00:00:00+00:00",
+        "test_start_utc": "2026-09-01T00:00:00+00:00",
+        "training_end_utc_exclusive": "2026-08-30T00:00:00+00:00",
+        "training_start_utc": "2026-06-01T00:00:00+00:00"
+      },
+      "window": {
+        "end_utc_exclusive": "2026-10-01T00:00:00+00:00",
+        "start_utc": "2026-09-01T00:00:00+00:00"
+      }
+    }
+  },
+  "objective": {
+    "negative_overall_drawdown_r": -3.056513,
+    "overall_profit_factor": 0.6496664663294415,
+    "total_net_r": -1.070799,
+    "total_trades": 4,
+    "worst_fold_net_r": -2.036905
+  },
+  "overall": {
+    "ambiguous_exits": 0,
+    "distinct_pairs": 2,
+    "expectancy_r": -0.26769975,
+    "losses": 3,
+    "maximum_drawdown_r": 3.056513,
+    "maximum_pair_trade_share": 0.75,
+    "net_r": -1.070799,
+    "profit_factor": 0.6496664663294415,
+    "trades": 4,
+    "trades_by_pair": {
+      "GBPUSD": 1,
+      "USDJPY": 3
+    },
+    "win_rate": 0.25,
+    "wins": 1
+  },
+  "production_baseline_sha": "9ddd1b44aee10467247fda4627bc472ed1ff4132",
+  "safety": {
+    "atr_period": 14,
+    "enforce_quality": true,
+    "maximum_cost_to_risk_ratio": 0.1,
+    "maximum_stop_atr_fraction": 1.5,
+    "minimum_spread_multiple": 3.0,
+    "minimum_stop_atr_fraction": 0.4,
+    "one_position_per_pair": true,
+    "pending_expiry": "bars",
+    "slippage_ticks": 1.0
+  },
+  "schema_version": 2,
+  "trades": [
+    {
+      "body_ratio": 1.0,
+      "close_location": 0.0,
+      "cost_to_risk_ratio": 0.05357142857144027,
+      "entry": 1.34219,
+      "entry_displacement_atr": 0.0,
+      "entry_time_utc": "2025-10-06T11:00:00+00:00",
+      "exit": 1.34387,
+      "exit_reason": "STOP",
+      "exit_time_utc": "2025-10-06T12:45:00+00:00",
+      "fold": "october_2025",
+      "gross_r": -1.0,
+      "instrument": "gbpusd",
+      "net_r_after_costs": -1.011905,
+      "order_id": "gbpusd-9992-bearish_wickless-confirmed_pivot",
+      "pair": "GBPUSD",
+      "pattern": "BEARISH_WICKLESS",
+      "range_atr": 1.1680473372780236,
+      "risk_pips": 16.799999999999038,
+      "side": "SELL",
+      "signal_time_utc": "2025-10-06T10:45:00+00:00",
+      "spread_pips": 0.700000000000145,
+      "stop": 1.34387,
+      "stop_distance_atr": 1.39171597633127,
+      "target": 1.33883
+    },
+    {
+      "body_ratio": 0.9183673469389767,
+      "close_location": 0.08163265306102326,
+      "cost_to_risk_ratio": 0.05000000000011155,
+      "entry": 152.979,
+      "entry_displacement_atr": 0.0,
+      "entry_time_utc": "2025-10-24T11:00:00+00:00",
+      "exit": 152.899,
+      "exit_reason": "STOP",
+      "exit_time_utc": "2025-10-24T12:00:00+00:00",
+      "fold": "october_2025",
+      "gross_r": -1.0,
+      "instrument": "usdjpy",
+      "net_r_after_costs": -1.025,
+      "order_id": "usdjpy-11359-bullish_wickless-confirmed_pivot",
+      "pair": "USDJPY",
+      "pattern": "BULLISH_WICKLESS",
+      "range_atr": 0.6583493282150589,
+      "risk_pips": 8.00000000000125,
+      "side": "BUY",
+      "signal_time_utc": "2025-10-24T10:45:00+00:00",
+      "spread_pips": 0.20000000000095497,
+      "stop": 152.899,
+      "stop_distance_atr": 1.0748560460654255,
+      "target": 153.139
+    },
+    {
+      "body_ratio": 0.9824561403507941,
+      "close_location": 0.01754385964920591,
+      "cost_to_risk_ratio": 0.06862745098034498,
+      "entry": 156.918,
+      "entry_displacement_atr": 0.0,
+      "entry_time_utc": "2026-01-02T10:00:00+00:00",
+      "exit": 156.816,
+      "exit_reason": "STOP",
+      "exit_time_utc": "2026-01-02T10:15:00+00:00",
+      "fold": "january_2026",
+      "gross_r": -1.0,
+      "instrument": "usdjpy",
+      "net_r_after_costs": -1.019608,
+      "order_id": "usdjpy-15576-bullish_wickless-confirmed_pivot",
+      "pair": "USDJPY",
+      "pattern": "BULLISH_WICKLESS",
+      "range_atr": 1.4860335195531513,
+      "risk_pips": 10.200000000000387,
+      "side": "BUY",
+      "signal_time_utc": "2026-01-02T09:45:00+00:00",
+      "spread_pips": 0.49999999999954525,
+      "stop": 156.816,
+      "stop_distance_atr": 1.3296089385475565,
+      "target": 157.122
+    },
+    {
+      "body_ratio": 0.9846153846153106,
+      "close_location": 0.015384615384689382,
+      "cost_to_risk_ratio": 0.04999999999997239,
+      "entry": 155.884,
+      "entry_displacement_atr": 0.0,
+      "entry_time_utc": "2026-02-24T12:00:00+00:00",
+      "exit": 156.164,
+      "exit_reason": "TARGET",
+      "exit_time_utc": "2026-02-24T14:15:00+00:00",
+      "fold": "february_2026",
+      "gross_r": 2.0,
+      "instrument": "usdjpy",
+      "net_r_after_costs": 1.985714,
+      "order_id": "usdjpy-18687-bullish_wickless-confirmed_pivot",
+      "pair": "USDJPY",
+      "pattern": "BULLISH_WICKLESS",
+      "range_atr": 1.04537622056285,
+      "risk_pips": 13.999999999998636,
+      "side": "BUY",
+      "signal_time_utc": "2026-02-24T11:45:00+00:00",
+      "spread_pips": 0.49999999999954525,
+      "stop": 155.744,
+      "stop_distance_atr": 1.1257897759906912,
+      "target": 156.164
+    }
+  ],
+  "validation": {
+    "dataset_by_fold": {
+      "april_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "august_2025": "dukascopy_m1_bidask_2025-05_2026-07",
+      "august_2026": "exness_search",
+      "december_2025": "dukascopy_m1_bidask_2025-05_2026-07",
+      "february_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "january_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "july_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "june_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "march_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "may_2026": "dukascopy_m1_bidask_2025-05_2026-07",
+      "november_2025": "dukascopy_m1_bidask_2025-05_2026-07",
+      "october_2025": "dukascopy_m1_bidask_2025-05_2026-07",
+      "october_2026": "exness_search",
+      "september_2025": "dukascopy_m1_bidask_2025-05_2026-07",
+      "september_2026": "exness_search"
+    },
+    "dataset_directory": "dukascopy_m1_bidask_2025-05_2026-07",
+    "diagnostics": {
+      "annualized_fold_sharpe": -0.30748382229928367,
+      "bootstrap": {
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.3397152666666667,
+        "mean_fold_net_r_upper": 0.196788,
+        "method": "deterministic-circular-moving-block",
+        "probability_mean_positive": 0.266,
+        "samples": 2000
+      },
+      "fold_count": 15,
+      "fold_net_r": [
+        0.0,
+        0.0,
+        -2.036905,
+        0.0,
+        0.0,
+        -1.019608,
+        1.985714,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "fold_net_r_stdev": 0.8042388523403267,
+      "largest_profitable_fold_share": 1.0,
+      "mean_fold_net_r": -0.07138660000000001,
+      "median_fold_net_r": 0.0,
+      "multiple_testing": {
+        "bonferroni_adjusted_confidence": 0.0,
+        "prior_candidate_trials": 2589,
+        "promotion_gate": false,
+        "raw_probability_mean_positive": 0.266,
+        "selection_bias_risk": "high",
+        "trials_including_current": 2590
+      },
+      "nonnegative_fold_ratio": 0.8666666666666667,
+      "one_sided_sign_test_p_value": 0.999969482421875,
+      "profitable_fold_count": 1,
+      "profitable_fold_ratio": 0.06666666666666667,
+      "worst_rolling_three_fold_net_r": -2.036905
+    },
+    "extension": {
+      "context_from": "2026-05-01",
+      "end_exclusive": "2026-11-01",
+      "minute_sha256": {
+        "AUDUSD": "b8e904ea8bea783d5057c36d2d420214adbcb996be800d8675a83b3b6803c071",
+        "EURUSD": "1a2620ac81f0989c6b8936778d1ccfd142cdf4ff6685244eef812243f8aac9d7",
+        "GBPUSD": "b002b8696a048e648b1d31ebd52eb223770f1a009aac3d09bd54ba50bf4a208f",
+        "NZDUSD": "7c2f3fa130e8d06350841594cff5391c0e9af8afa6071c12a0964cff34288ab6",
+        "USDCAD": "365707c0de6f19b90217dd9cd11eceda10d178100373d05138d7243176874e2d",
+        "USDCHF": "95cefc18ae3fe379b1121dd8eb322ebacdfe958a68cd1771df1cb823e718c031",
+        "USDJPY": "fe5a3a7dbd694d656ebcda2b4f60b7163d5fac64e94277b4019e784f38c8f37e"
+      },
+      "source": "Exness monthly tick archives"
+    },
+    "neighbourhood_robustness": {
+      "passed": false,
+      "status": "not-run-base-gates-failed"
+    },
+    "profile": "phase1-walk-forward-v1",
+    "profile_sha256": "9a378e78ed51199409ecd0f14438d20be0d990aa0567979ed421e05c879c12ee"
+  }
+}
