@@ -44,6 +44,7 @@ class DatasetRow:
     label: int
     realized_r: float
     features: dict[str, float]
+    exit_time_utc: str = ""
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -106,6 +107,7 @@ def build_dataset(data_root: Path, policy: dict[str, Any]) -> tuple[list[Dataset
                     label=int(trade.net_r_after_costs > 0),
                     realized_r=float(trade.net_r_after_costs),
                     features=features_from_setup(fill, instrument=instrument),
+                    exit_time_utc=trade.exit_time_utc,
                 )
             )
     rows.sort(key=lambda row: (row.timestamp_utc, row.pair, row.order_id))
@@ -121,8 +123,15 @@ def chronological_split(
     train_names = set(fold_names[:8])
     calibration_names = set(fold_names[8:10])
     holdout_names = set(fold_names[10:12])
-    train = [row for row in rows if row.fold in train_names]
-    calibration = [row for row in rows if row.fold in calibration_names]
+    # An entry's label becomes known only at exit. Purge trades whose outcomes
+    # cross into a later partition, even if their setups preceded the cut.
+    def resolved_before(row, end):
+        return not row.exit_time_utc or parse_time(row.exit_time_utc) < parse_time(end)
+
+    train = [row for row in rows if row.fold in train_names and
+             resolved_before(row, policy["folds"][8]["start_utc"])]
+    calibration = [row for row in rows if row.fold in calibration_names and
+                   resolved_before(row, policy["folds"][10]["start_utc"])]
     holdout = [row for row in rows if row.fold in holdout_names]
     return train, calibration, holdout, {
         "training": fold_names[:8],
@@ -199,6 +208,7 @@ def _dataset_digest(rows: Sequence[DatasetRow], qa: Sequence[dict[str, Any]]) ->
         "rows": [
             {
                 "timestamp_utc": row.timestamp_utc,
+                "exit_time_utc": row.exit_time_utc,
                 "pair": row.pair,
                 "order_id": row.order_id,
                 "label": row.label,
@@ -219,7 +229,8 @@ def _promotion_score(report: dict[str, Any]) -> list[float]:
     classification = historical["holdout_classification"]
     unfiltered = historical["holdout_unfiltered"]
     return [
-        float(filtered["expectancy_r"] or -1e9) - float(unfiltered["expectancy_r"] or 0.0),
+        float(filtered["expectancy_r"] if filtered["expectancy_r"] is not None else -1e9)
+        - float(unfiltered["expectancy_r"] or 0.0),
         -float(classification["brier_score"]),
         -float(classification["expected_calibration_error"]),
         float(filtered["profit_factor"] or 0.0),

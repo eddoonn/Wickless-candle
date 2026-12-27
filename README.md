@@ -126,6 +126,11 @@ open **Settings → Secrets and variables → Actions**.
    Avoid switching with active simulated positions. Provider candles differ.
    Research benchmarks continue to use Dukascopy data.
 
+Once OANDA is configured, **Rolling three-year OANDA validation** adds a
+separate monthly test of the seven FX majors. Its final three months are
+reserved for evaluation. The [ML documentation](docs/ML_LEARNING.md)
+explains the split, diagnostics and why this workflow cannot deploy a model.
+
 ## Always-on Docker deployment
 
 On any continuously running Linux host with Docker:

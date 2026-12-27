@@ -16,7 +16,7 @@ In this state the scanner behaves exactly like the deterministic production stra
 
 ## Phase 3: meta-label model
 
-The model estimates the probability that an already valid Wickless setup reaches its target before its stop. It is a deterministic, L2-regularised logistic model with monotonic isotonic probability calibration.
+The model estimates whether an already valid setup reaches its target before its stop. Training compares regularised logistic regression and gradient-boosted stumps with isotonic probability calibration.
 
 Only information available when the setup is accepted for execution is used:
 
@@ -32,8 +32,16 @@ Exit reason, realised R, future bars and other outcome information are excluded 
 The production-baseline trades from the Phase 1 twelve-fold BID/ASK dataset are divided chronologically:
 
 - August 2025 through March 2026: model fitting;
-- April and May 2026: probability calibration and threshold selection;
-- June and July 2026: untouched historical holdout.
+- April and May 2026 supply a chronological split at the median entry time for calibration and then threshold selection.
+- June and July 2026 are reserved for historical evaluation. These same months have been evaluated repeatedly, so fresh market evidence is still required.
+
+Entries sharing a timestamp stay together. Trades must resolve before the next partition starts. A threshold must retain at least five trades inside the permitted coverage range. With an 80% ceiling, selection requires at least seven examples. A fallback score can appear in a rejected report and cannot qualify for promotion.
+
+### Independent rolling validation
+
+With OANDA configured, **Rolling three-year OANDA validation** runs on the third day of each month and can also be dispatched on main. It requests 37 complete calendar months of paired M15 bars for the seven FX majors. One month warms the indicators. The next 27 months train the models, followed by three months each for calibration, threshold selection and evaluation. The newest three months are excluded from model fitting and selection for that run. Windows overlap across monthly runs.
+
+The read-only job publishes an Actions artifact and has no registry or deployment step. An incomplete archive fails the job. These results use a different feed from the Dukascopy reference. The report groups trades by pair, calendar month, cost below or above 7.5% of risk and candle range below or above one ATR. These descriptive comparisons do not select live trades.
 
 A challenger requires at least 60 total examples, 35 training examples, 10 calibration examples and 10 holdout examples. Historical promotion requires all configured gates, including probability quality no worse than a constant baseline, bounded calibration error, sufficient filtered coverage and trade count, improved expectancy, non-worse drawdown and non-worse profit factor on the untouched holdout.
 
