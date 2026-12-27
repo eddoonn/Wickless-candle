@@ -52,7 +52,9 @@ jobs:
       MAIN_BRANCH: main
       DATA_ROOT: .runtime-data/autoresearch-datasets
       BI5_CACHE: .runtime-data/duka-bi5
-      RESEARCH_POLICY: autoresearch/walk_forward_policy.json
+      BASE_POLICY: autoresearch/walk_forward_policy.json
+      RESEARCH_POLICY: autoresearch/runs/search-policy.json
+      EXNESS_CACHE: .runtime-data/exness-months
       BATCH_SIZE: ${{ github.event.inputs.batch_size || '12' }}
       REFRESH_INPUT: ${{ github.event.inputs.refresh_baseline || 'false' }}
       BOOTSTRAP_INPUT: ${{ github.event.inputs.bootstrap_benchmark || 'false' }}
@@ -75,6 +77,9 @@ jobs:
           git config user.name "wickless-autoresearch[bot]"
           git config user.email "wickless-autoresearch[bot]@users.noreply.github.com"
           echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          # Use one cutoff even if downloads cross UTC midnight. Allow archive publication time.
+          echo "AS_OF=$(date -u -d '3 hours ago' +%F)" >> "$GITHUB_ENV"
+          echo "MONTH_KEY=$(date -u -d '3 hours ago' +%Y-%m)" >> "$GITHUB_ENV"
 
       - name: Resolve requested mode
         shell: bash
@@ -156,6 +161,25 @@ jobs:
             .runtime-data/duka-bi5
           key: wickless-autoresearch-data-v2-walk-forward-partial-${{ github.run_id }}
 
+      - name: Restore closed Exness months
+        if: env.RUN_MODE != 'validate'
+        uses: actions/cache@v4
+        with:
+          path: .runtime-data/exness-months
+          key: wickless-exness-v1-${{ env.MONTH_KEY }}
+          restore-keys: |
+            wickless-exness-v1-
+
+      - name: Extend the search through the month before the holdout
+        if: env.RUN_MODE != 'validate'
+        run: >-
+          python -m autoresearch.rolling
+          --base "$BASE_POLICY"
+          --output "$RESEARCH_POLICY"
+          --data-root "$DATA_ROOT"
+          --cache "$EXNESS_CACHE"
+          --as-of "$AS_OF"
+
       - name: Ensure production reference benchmark — Phase 1
         if: env.RUN_MODE == 'nightly'
         shell: bash
@@ -206,6 +230,8 @@ jobs:
           python -m autoresearch.nightly_batch
           --data-root "$DATA_ROOT"
           --policy "$RESEARCH_POLICY"
+          --as-of "$AS_OF"
+          --exness-cache "$EXNESS_CACHE"
           --batch-size "$BATCH_SIZE"
           --coach-interval 20
           --no-discord

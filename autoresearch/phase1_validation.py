@@ -310,6 +310,11 @@ def _enhance_report(
         "dataset_directory": policy["folds"][0]["directory"],
         "diagnostics": diagnostics,
     }
+    if "extension" in policy:
+        report["validation"]["extension"] = policy["extension"]
+        report["validation"]["dataset_by_fold"] = {
+            row["name"]: row["directory"] for row in policy["folds"]
+        }
     acceptance = policy["acceptance"]
     checks = report["acceptance_gates"]["checks"]
     checks.update(

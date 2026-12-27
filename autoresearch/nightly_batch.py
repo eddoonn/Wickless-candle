@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from collections import defaultdict, deque
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from pprint import pformat
 from typing import Any, Iterable
@@ -27,6 +27,7 @@ from autoresearch.coach import COACH_MARKER, playbook_guidance, run_coach_if_due
 from autoresearch.evaluator import load_candidate, load_policy, objective_tuple
 from autoresearch.phase2_optimizer import CandidatePoint, select_with_surrogate
 from autoresearch.phase1_validation import _cached_fold_loader
+from autoresearch import rolling
 from autoresearch.run_experiment import (
     _read_ledger,
     _write_json_atomic,
@@ -636,6 +637,13 @@ def discord_summary(summary: dict[str, Any]) -> str:
                 _decision_line(best),
             )
         )
+    if check := summary.get("forward_check"):
+        if item := check["challenger"]:
+            lines.append(
+                f"Later Exness check from {check['start_utc']} · {item['name']} · "
+                f"FX {_metric(item['fx']['net_r'])} over {item['fx']['trades']} trades · "
+                f"gold {_metric(item['gold']['net_r'])} over {item['gold']['trades']} trades"
+            )
     lines.append(f"Results: {REPOSITORY_URL}/tree/{RESULTS_BRANCH}")
     message = "\n".join(lines)
     if len(message) > 2000:
@@ -699,6 +707,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--coach-state", type=Path, default=HERE / "coach_state.json")
     parser.add_argument("--coach-interval", type=int, default=20)
+    parser.add_argument("--as-of", type=date.fromisoformat)
+    parser.add_argument("--exness-cache", type=Path)
     parser.add_argument("--git-commits", action="store_true")
     parser.add_argument("--no-discord", action="store_true")
     return parser
@@ -717,6 +727,8 @@ def _run_batch(argv: list[str] | None) -> int:
         raise ValueError("--batch-size must be between 1 and 20")
 
     policy = load_policy(args.policy)
+    if "extension" in policy and not (args.as_of and args.exness_cache):
+        raise ValueError("Rolling research needs --as-of and --exness-cache for the forward check")
     benchmark = _incumbent_summary(args.incumbent) if args.incumbent.exists() else None
     outputs: list[dict[str, Any]] = []
     coach_outputs: list[dict[str, Any]] = []
@@ -857,6 +869,13 @@ def _run_batch(argv: list[str] | None) -> int:
         "best_experiment": best_experiment,
         "incumbent": incumbent,
     }
+    if "extension" in policy:
+        summary["forward_check"] = rolling.check(
+            summary, policy, args.data_root, args.exness_cache, args.as_of
+        )
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+                handle.write(rolling.markdown(summary))
     args.runs.mkdir(parents=True, exist_ok=True)
     summary_path = args.runs / f"nightly-{generated:%Y%m%dT%H%M%SZ}.json"
     summary_path.write_text(

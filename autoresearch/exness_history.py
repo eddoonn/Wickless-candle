@@ -17,6 +17,8 @@ from pathlib import Path
 from tempfile import TemporaryFile
 from zipfile import ZipFile
 
+from wickless_bot import INSTRUMENTS
+
 HEADER = b"timestamp_utc,bid_open,bid_high,bid_low,bid_close,ask_open,ask_high,ask_low,ask_close\n"
 SOURCE = "https://ticks.ex2archive.com/ticks"
 
@@ -68,13 +70,25 @@ def expected_days(start: date, end: date) -> set[date]:
             and (d.month, d.day) not in {(1, 1), (12, 25)}}
 
 
+def quoted_prices(prices, decimals):
+    # Some monthly files serialize a quote like 1.15376 as 1.1537600000000001.
+    # Remove only floating-point noise, never genuine off-tick prices.
+    clean = [round(price, decimals) for price in prices]
+    if any(abs(price - value) > 1e-10 for price, value in zip(prices, clean)):
+        raise ValueError("Exness price does not match instrument precision")
+    return clean
+
+
 def convert(archive, target: Path, pair: str, start: date, end: date) -> None:
     """Cache only verified, nonempty minutes. Never forward fill idle quotes."""
     tmp = target.with_suffix(".partial")
     days = set()
     count = 0
+    decimals = INSTRUMENTS[pair.lower()].price_decimals
     with ZipFile(archive) as z, z.open(f"Exness_{pair}_{start:%Y_%m}.csv") as raw:
-        with io.TextIOWrapper(raw, encoding="utf-8-sig") as ticks, gzip.open(tmp, "wt", encoding="ascii", newline="") as out:
+        with io.TextIOWrapper(raw, encoding="utf-8-sig") as ticks, gzip.open(
+            tmp, "wt", encoding="ascii", newline="", compresslevel=3
+        ) as out:
             writer = csv.writer(out, lineterminator="\n")
             for minute, *prices in minute_rows(ticks, pair, start):
                 stamp = datetime.fromisoformat(minute)
@@ -82,7 +96,7 @@ def convert(archive, target: Path, pair: str, start: date, end: date) -> None:
                     continue
                 count += 1
                 days.add(stamp.date())
-                writer.writerow([stamp.strftime("%Y-%m-%dT%H:%M:00+00:00"), *prices])
+                writer.writerow([stamp.strftime("%Y-%m-%dT%H:%M:00+00:00"), *quoted_prices(prices, decimals)])
     required = expected_days(start, end)
     if not days or required - days or count < 1050 * len(required):
         raise ValueError(f"Incomplete {pair} archive for {start:%Y-%m}: {count} minutes, missing {sorted(required - days)}")
@@ -123,7 +137,9 @@ def build(pairs, start, end, cache: Path, output: Path, archives: Path | None = 
     def prepare(pair):
         digest = hashlib.sha256()
         path = output / f"{pair}_M1_BIDASK_Exness.csv.gz"
-        with path.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as dest:
+        with path.open("wb") as raw, gzip.GzipFile(
+            filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=3
+        ) as dest:
             dest.write(HEADER)
             for month in months(start, end):
                 until = min(end, next_month(month))

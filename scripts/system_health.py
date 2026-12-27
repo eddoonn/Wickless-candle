@@ -7,7 +7,7 @@ import argparse
 import json
 import sys
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +22,7 @@ from autoresearch.nightly_batch import LOCKED_SESSION_PARAMETERS, proposal_space
 from autoresearch.phase1_validation import policy_profile_sha256
 from autoresearch.phase2_optimizer import MODEL_VERSION, phase2_settings
 from autoresearch.reference_benchmark import PRODUCTION_BASELINE_SHA
+from autoresearch.rolling import extend
 from production_session import PRODUCTION_RELEASE_SHA, SESSION_LABEL
 from wickless_ml.features import FEATURE_SCHEMA_VERSION
 from wickless_ml.model import MODEL_FORMAT_VERSION
@@ -68,6 +69,15 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
     policy_release = policy["production_baseline_sha"]
     phase1_release = phase1_policy["production_baseline_sha"]
     phase1_profile = policy_profile_sha256(phase1_policy)
+    search_path = root / "autoresearch/runs/search-policy.json"
+    if search_path.exists():
+        search = load_policy(search_path)
+        extension = search["extension"]
+        expected = extend(phase1_policy, date.fromisoformat(extension["end_exclusive"]),
+                          extension["minute_sha256"])
+        if search != expected:
+            raise ValueError("Nightly policy changed protected settings or omitted a monthly fold")
+        phase1_profile = policy_profile_sha256(search)
     phase1_folds = phase1_policy["folds"]
     phase1_by_name = {row["name"]: row for row in phase1_folds}
     candidate = load_candidate(root / "autoresearch" / "candidate.py")
@@ -223,8 +233,11 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             "autoresearch/walk_forward_policy.json" in nightly_workflow
             and "dukascopy_m1_bidask_2025-05_2026-07" in nightly_workflow
             and "--start 2025-05-01 --end 2026-07-31" in nightly_workflow
-            and "wickless-autoresearch-data-v2-walk-forward" in nightly_workflow,
-            "nightly uses one cached 15-month BID/ASK source for 12 test folds",
+            and "wickless-autoresearch-data-v2-walk-forward" in nightly_workflow
+            and "python -m autoresearch.rolling" in nightly_workflow
+            and "--exness-cache" in nightly_workflow
+            and "autoresearch/runs/search-policy.json" in nightly_workflow,
+            "nightly extends the fixed Dukascopy history with separate Exness months",
         ),
         _check(
             "single_flight_live_scans",
