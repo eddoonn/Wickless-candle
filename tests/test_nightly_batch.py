@@ -4,15 +4,19 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from autoresearch.attempts import idea_category
-from autoresearch.evaluator import load_candidate
+from autoresearch.evaluator import load_candidate, validate_parameters
+from autoresearch.coach import COACH_MARKER
+from autoresearch.attempts import CATEGORY_DIRECTIONS
 from autoresearch.nightly_batch import (
     LOCKED_SESSION_PARAMETERS,
     Proposal,
     discord_summary,
     parameter_signature,
+    plan_proposals,
     proposal_family,
     proposal_space,
     render_candidate,
@@ -25,6 +29,41 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ProposalTests(unittest.TestCase):
+    def test_recover_coach_deadlock_without_retesting_or_overriding_manual_blocks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "results.jsonl"
+            book = Path(directory) / "playbook.md"
+            blocked = "## Do not try\n" + "".join(
+                f"- {name}: paused.\n" for name in CATEGORY_DIRECTIONS
+            )
+            def plan():
+                return plan_proposals(
+                    ledger, 12, book, policy={}, incumbent_objective=None,
+                    optimizer_policy=None,
+                )
+
+            book.write_text(blocked, encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "No eligible untested"):
+                plan()
+            book.write_text(COACH_MARKER + "\n" + blocked, encoding="utf-8")
+            tried = parameter_signature(proposal_space()[0].parameters)
+            with patch("autoresearch.nightly_batch.tested_signatures", return_value={tried}):
+                result = plan()
+            self.assertGreater(result.optimizer["reopened_by_coach"], 0)
+            signatures = {parameter_signature(p.parameters) for p in result.proposals}
+            self.assertEqual(len(signatures), 12)
+            self.assertNotIn(tried, signatures)
+            with patch("autoresearch.nightly_batch.proposal_space", return_value=[]):
+                with self.assertRaisesRegex(RuntimeError, "Untested: 0"):
+                    plan()
+
+    def test_expanded_grid_respects_candidate_and_safety_contract(self):
+        grid = proposal_space()
+        self.assertGreater(len(grid), 4500)
+        for proposal in grid:
+            self.assertLessEqual(len(proposal.description), 240)
+            validate_parameters(proposal.parameters)
+
     def test_workflow_runs_at_eleven_pm_london_and_publishes_scoped_state_to_main(self) -> None:
         workflow = (ROOT / ".github/workflows/autoresearch-nightly.yml").read_text(
             encoding="utf-8"

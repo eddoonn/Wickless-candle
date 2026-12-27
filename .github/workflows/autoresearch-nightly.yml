@@ -14,6 +14,10 @@ on:
       timezone: "Europe/London"
   workflow_dispatch:
     inputs:
+      silent:
+        description: "Skip Discord notifications for this manual run"
+        type: boolean
+        default: false
       batch_size:
         description: "Number of diversified controlled experiments (1-20)"
         required: false
@@ -303,21 +307,21 @@ jobs:
           exit 1
 
       - name: Notify Discord of nightly benchmark and best test
-        if: env.RUN_MODE == 'nightly' && steps.publish.outcome == 'success'
+        if: env.RUN_MODE == 'nightly' && steps.publish.outcome == 'success' && !inputs.silent
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python -m autoresearch.notifications nightly --path autoresearch/runs
 
       - name: Notify Discord of bootstrap result
-        if: env.RUN_MODE == 'bootstrap' && steps.publish.outcome == 'success'
+        if: env.RUN_MODE == 'bootstrap' && steps.publish.outcome == 'success' && !inputs.silent
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python -m autoresearch.notifications bootstrap --path autoresearch/runs/bootstrap-summary.json
 
       - name: Notify Discord of refreshed reference
-        if: env.RUN_MODE == 'refresh' && steps.publish.outcome == 'success'
+        if: env.RUN_MODE == 'refresh' && steps.publish.outcome == 'success' && !inputs.silent
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -337,7 +341,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Alert Discord if the batch fails
-        if: failure()
+        if: failure() && !inputs.silent
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

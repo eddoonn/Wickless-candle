@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from autoresearch.bootstrap_benchmark import bootstrap_proposal_space
 from autoresearch.evaluator import load_candidate, load_policy
-from autoresearch.nightly_batch import LOCKED_SESSION_PARAMETERS, proposal_space
+from autoresearch.nightly_batch import LOCKED_SESSION_PARAMETERS, proposal_space, select_proposals
 from autoresearch.phase1_validation import policy_profile_sha256
 from autoresearch.phase2_optimizer import MODEL_VERSION, phase2_settings
 from autoresearch.reference_benchmark import PRODUCTION_BASELINE_SHA
@@ -43,6 +43,9 @@ def _check(name: str, passed: bool, detail: str, *, warning: bool = False) -> Ch
 
 def audit(root: Path = ROOT) -> dict[str, Any]:
     regular = proposal_space()
+    available = select_proposals(
+        root / "autoresearch/results.jsonl", 12, root / "autoresearch/playbook.md"
+    )
     bootstrap = bootstrap_proposal_space()
     all_proposals = [*regular, *bootstrap]
     locked_hits = [
@@ -128,6 +131,12 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             "neutral_candidate_surface",
             candidate.name == "production-baseline" and candidate.parameters == {},
             f"name={candidate.name} parameters={candidate.parameters}",
+        ),
+        _check(
+            "research_capacity",
+            len(available) == 12,
+            f"Next nightly batch has {len(available)} of 12 requested candidates",
+            warning=True,  # Allow the final nonempty batch to publish its ledger.
         ),
         _check(
             "nightly_never_pauses",
