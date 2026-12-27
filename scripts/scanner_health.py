@@ -17,14 +17,8 @@ from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
 LONDON = ZoneInfo("Europe/London")
-# GitHub Actions `schedule` events are best-effort: ticks are routinely
-# delayed or dropped, and this repository has never observed the nominal
-# cadence (288 runs/day for the */5 cron). Empirical working days here
-# deliver roughly 5-12 scheduled runs, so the cadence floor below is the
-# achievable "scanner is still running" threshold rather than the schedule
-# intent, which is kept for reference only.
-NOMINAL_RUNS_24H = 24 * 12  # one run every five minutes, as scheduled
-MINIMUM_HEALTHY_RUNS_24H = 5  # ~one successful scan per five hours
+NOMINAL_RUNS_24H = 24 * 12
+MINIMUM_HEALTHY_RUNS_24H = 42  # one success per M15 close in a typical session
 FRESHNESS_MINUTES = 20  # staleness after which a recovery scan is dispatched
 POLL_SECONDS = 10  # interval between recovery outcome polls
 
@@ -120,10 +114,16 @@ def evaluate_runs(
         reasons.append("no successful or active scan within the last 20 minutes")
     if not checkpoint_covered:
         reasons.append("no successful scan within 20 minutes of the intended checkpoint")
-    if len(recent) < minimum_runs_24h:
+    if successful_recent < minimum_runs_24h:
         reasons.append(
-            f"only {len(recent)} scanner runs in 24 hours; healthy minimum is {minimum_runs_24h}"
+            f"only {successful_recent} successful scans in 24 hours; minimum is {minimum_runs_24h}"
         )
+    if any(
+        parse_timestamp(newer["created_at"]) - parse_timestamp(older["created_at"]) > freshness
+        for newer, older in zip(successful, successful[1:])
+        if parse_timestamp(older["created_at"]) >= cutoff
+    ):
+        reasons.append("gap between successful scans exceeded the freshness window")
     if failed_recent:
         reasons.append(f"{failed_recent} scanner run(s) failed in the last 24 hours")
     if cancelled_recent:
@@ -344,12 +344,37 @@ def render_message(report: dict[str, Any]) -> str:
     return message
 
 
+def missed_close(runs: list[dict[str, Any]], now: datetime) -> bool:
+    """Request one recovery only for the current session's latest candle."""
+    close = now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
+    opened = close - timedelta(minutes=15)
+    london = opened.astimezone(LONDON)
+    ny = opened.astimezone(ZoneInfo("America/New_York"))
+    if london.weekday() >= 5 or not (
+        clock_time(8) <= london.time() < clock_time(17)
+        or clock_time(5) <= ny.time() < clock_time(13, 30)
+    ):
+        return False
+    for row in runs:
+        created = parse_timestamp(row["created_at"])
+        if created >= close and (
+            row.get("conclusion") == "success" or row.get("event") == "workflow_dispatch"
+        ):
+            return False
+        if row.get("status") in {"queued", "in_progress", "waiting", "pending"} and (
+            now - created < timedelta(minutes=12)
+        ):
+            return False
+    return True
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--workflow", default="live-signals.yml")
     parser.add_argument("--ref", default="main")
     parser.add_argument("--event-name", default="workflow_dispatch")
+    parser.add_argument("--watch", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--recovery-timeout-seconds", type=int, default=300)
     return parser
@@ -361,12 +386,18 @@ def main(argv: list[str] | None = None) -> int:
     webhook = os.environ.get("DISCORD_WEBHOOK_URL")
     if not token:
         raise SystemExit("GH_TOKEN is not configured")
-    if not webhook:
-        raise SystemExit("DISCORD_WEBHOOK_URL is not configured")
-
     now = datetime.now(UTC)
     checkpoint = latest_scheduled_checkpoint(now, event_name=args.event_name)
     runs = fetch_runs(args.repository, token, args.workflow)
+    if args.watch:
+        recover = missed_close(runs, now)
+        if recover:
+            dispatch_workflow(args.repository, token, args.workflow, args.ref)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps({
+            "checked_at": now.isoformat(), "recovery_dispatched": recover,
+        }) + "\n", encoding="utf-8")
+        return 0
     report = evaluate_runs(runs, now=now, checkpoint=checkpoint)
 
     if report["needs_recovery"]:
@@ -422,7 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     message = render_message(report)
     print(message)
-    post_discord(webhook, message)
+    if webhook:
+        post_discord(webhook, message)
     return 1 if report["state"] == "UNHEALTHY" else 0
 
 

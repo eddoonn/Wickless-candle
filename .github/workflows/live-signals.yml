@@ -3,7 +3,7 @@ name: Live Wickless 15m Discord signals
 on:
   schedule:
     # GitHub cron is UTC. The scanner accepts only finalized 15-minute candles.
-    - cron: "*/5 * * * *"
+    - cron: "1,6,11,16,21,26,31,36,41,46,51,56 * * * 1-5"
   workflow_dispatch:
     inputs:
       instruments:
@@ -15,14 +15,14 @@ permissions:
   contents: read
 
 concurrency:
-  # A recovery dispatch from the scanner heartbeat must not be cancelled by
-  # the next scheduled tick (and vice versa); overlapping scans of the same
-  # event type still cancel so scan state stays single-flight per event.
-  group: wickless-live-signals-${{ github.event_name }}
-  cancel-in-progress: true
+  # Recovery and scheduled runs share the same dedupe cache. Let the running
+  # scan save it before the next job is allowed to restore.
+  group: wickless-live-signals
+  cancel-in-progress: false
 
 jobs:
   scan:
+    if: vars.WICKLESS_SCANNER_MODE != 'docker'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -46,6 +46,12 @@ jobs:
             wickless-signal-state-
 
       - name: Download indicator warm-up and risk history
+        id: data
+        env:
+          WICKLESS_DATA_FEED: ${{ vars.WICKLESS_DATA_FEED || 'dukascopy' }}
+          OANDA_ENVIRONMENT: ${{ vars.OANDA_ENVIRONMENT || 'practice' }}
+          OANDA_ACCOUNT_ID: ${{ secrets.OANDA_ACCOUNT_ID }}
+          OANDA_API_TOKEN: ${{ secrets.OANDA_API_TOKEN }}
         shell: bash
         run: |
           mkdir -p .runtime-output
@@ -59,10 +65,10 @@ jobs:
               --data-dir .runtime-data \
               --status-output .runtime-output/live-data-status.json \
               --instruments "${configured_instruments[@]}" && exit 0
-            sleep $((attempt * 5))
+            if [[ "$attempt" != 3 ]]; then sleep $((attempt * 5)); fi
           done
-          echo "::warning::Live refresh produced no complete markets - market closed or feed outage, skipping scan"
-          exit 0
+          echo "::error::No fresh paired data from $WICKLESS_DATA_FEED. No markets were scanned."
+          exit 1
 
       - name: Select markets with complete live data
         shell: bash
@@ -80,9 +86,8 @@ jobs:
           PY
           )
           if [[ ${#scannable_instruments[@]} -eq 0 ]]; then
-            echo "No markets have complete BID/ASK data - market closed or feed outage, skipping scan." >&2
-            printf 'SCANNABLE_INSTRUMENTS=\n' >> "$GITHUB_ENV"
-            exit 0
+            echo "::error::No scannable instruments after refresh"
+            exit 1
           fi
           printf 'SCANNABLE_INSTRUMENTS=%s\n' "${scannable_instruments[*]}" >> "$GITHUB_ENV"
           printf 'Scanning markets: %s\n' "${scannable_instruments[*]}"
@@ -95,8 +100,8 @@ jobs:
           mkdir -p .runtime-output
           read -r -a scannable_instruments <<< "$SCANNABLE_INSTRUMENTS"
           if [[ ${#scannable_instruments[@]} -eq 0 ]]; then
-            echo "No scannable markets - skipping scan (market closed or feed outage)."
-            exit 0
+            echo "::error::No scannable markets available"
+            exit 1
           fi
           set -o pipefail
           python live_scan.py scan \
@@ -143,7 +148,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .signal-state
-          key: wickless-signal-state-${{ github.run_id }}
+          key: wickless-signal-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload live-scan diagnostics
         if: always()
@@ -156,7 +161,8 @@ jobs:
           retention-days: 7
 
       - name: Alert Discord if live scanning fails
-        if: failure()
+        # The daily heartbeat aggregates feed failures without per-tick spam.
+        if: failure() && steps.data.outcome != 'failure'
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

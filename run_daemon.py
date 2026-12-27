@@ -36,15 +36,14 @@ def seconds_until_next_scan(now: datetime, grace_seconds: int = 20) -> float:
     """Return seconds until the next candle close plus a feed grace period."""
 
     now = now.astimezone(UTC)
-    floored = now.replace(second=0, microsecond=0)
-    next_minute = (
-        (floored.minute // TIMEFRAME_MINUTES) + 1
-    ) * TIMEFRAME_MINUTES
-    if next_minute >= 60:
-        boundary = floored.replace(minute=0) + timedelta(hours=1)
-    else:
-        boundary = floored.replace(minute=next_minute)
-    target = boundary + timedelta(seconds=grace_seconds)
+    if not 0 <= grace_seconds < TIMEFRAME_MINUTES * 60:
+        raise ValueError("Grace period must fit within a candle")
+    boundary = now.replace(minute=now.minute // TIMEFRAME_MINUTES * TIMEFRAME_MINUTES,
+                           second=0, microsecond=0)
+    grace_end = boundary + timedelta(seconds=grace_seconds)
+    if now < grace_end:
+        return (grace_end - now).total_seconds()
+    target = grace_end + timedelta(minutes=TIMEFRAME_MINUTES)
     return max(1.0, (target - now).total_seconds())
 
 
@@ -56,12 +55,12 @@ def run_once(
     dry_run: bool,
     as_of: datetime | None = None,
 ) -> tuple[int, int]:
+    ready = refresh(data_dir, instruments=instruments, now=as_of)
     now = (as_of or datetime.now(UTC)).astimezone(UTC)
-    refresh(data_dir, instruments=instruments, now=now)
     return scan_markets(
         data_dir=data_dir,
-        instruments=instruments,
-        state_path=state_path,
+        instruments=list(ready),
+        state_path=state_path.with_suffix(".dry-run.json") if dry_run else state_path,
         as_of=now,
         max_signal_age_seconds=DEFAULT_MAX_SIGNAL_AGE_SECONDS,
         state_retention_days=14,

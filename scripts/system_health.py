@@ -228,8 +228,9 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         ),
         _check(
             "single_flight_live_scans",
-            "cancel-in-progress: true" in live_workflow,
-            "live scan concurrency cancels overlapping work",
+            "group: wickless-live-signals\n" in live_workflow
+            and "cancel-in-progress: false" in live_workflow,
+            "scheduled and recovery scans serialize state updates",
         ),
         _check(
             "scanner_health_self_recovery",

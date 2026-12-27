@@ -18,9 +18,8 @@ candles with no wick **from the opening price**, which makes the core rule:
 `≈` allows at most two minimum ticks. A doji is not classified. Signals use
 only finalized fifteen-minute candles, so the live detector does not repaint.
 The pattern becomes actionable only when it passes the impulse-quality gates,
-agrees with the EMA trend, and closes during the configured `05:00–13:30`
-`America/New_York` window. During June and July daylight saving, that maps to
-`10:00–18:30 Europe/London`; it does **not** include the London open. Discord
+agrees with the EMA trend, and opens within either production session. The
+London open is included. Discord
 receives the executable signal-close entry after every spread, stop-distance,
 execution-cost, freshness, and position safeguard passes.
 
@@ -38,8 +37,9 @@ execution-cost, freshness, and position safeguard passes.
   automatic GMT/BST daylight-saving conversion.
 - `no_wick_research.py` — the shared, no-lookahead engine used by both live
   Discord scanning and historical backtests.
-- `live_data.py` — account-free live Dukascopy BID and ASK candles, aggregated
-  from 1m to true 15m OHLC, plus a timestamped executable quote snapshot.
+- `live_data.py` and `oanda_feed.py` — Dukascopy one-minute BID/ASK data
+  aggregated into 15-minute bars, or OANDA v20 paired M15 candles and a
+  separate tradeable quote.
 - `run_daemon.py`, `Dockerfile`, and `docker-compose.yml` — an always-on,
   candle-aligned deployment.
 - GitHub Actions for CI, five-minute live scanning, monthly trailing 30-day
@@ -60,9 +60,9 @@ or a post-close fill model. Those are deliberately explicit here:
 1. Detect the pattern at the close of a finalized 15m bar.
 2. Require a BUY candle to close above a rising EMA(50), or a SELL candle to
    close below a falling EMA(50). EMA slope uses a five-bar lookback.
-3. Accept new setups from `05:00` through `13:30 America/New_York`. In June and
-   July this is `10:00–18:30 Europe/London`, covering the later London session
-   and New York overlap but excluding the London open and early London morning.
+3. The candle must open during 08:00–17:00 London time **or** 05:00–13:30 New
+   York time. Each clock follows local daylight saving. Start times are included
+   and end times excluded. The scanner waits for that candle to close.
 4. Require at least an 80% body, no more than a two-tick opening wick, a
    `0.50–2.00 × ATR(14)` range, and a close in the final 10% of the impulse.
 5. Enter at the finalized signal candle's ASK close for BUY or BID close for
@@ -78,7 +78,8 @@ or a post-close fill model. Those are deliberately explicit here:
     first.
 12. Validate the current BID/ASK quote and reject an entry if its stop or target
     already traded, its quote is stale, or price moved more than `0.25R`.
-13. Publish only signals no more than 120 seconds old.
+13. GitHub accepts signals up to 900 seconds old. The Docker daemon defaults
+    to 120 seconds. Both require quotes no more than 120 seconds old.
 14. Pre-claim a deterministic signal ID and persist the active position so a
     retry or service restart cannot repost or overlap it.
 
@@ -94,24 +95,36 @@ orders.
 
 ## Automatic Discord signals with GitHub Actions
 
-The workflow is scheduled every five minutes and reads the webhook only from
-the repository secret `DISCORD_WEBHOOK_URL`. The URL is never stored in source,
-Pine, workflow YAML, logs, Docker layers, or test fixtures.
+Store a fresh Discord webhook as the Actions secret `DISCORD_WEBHOOK_URL`.
+Rotate any previously shared webhook. Use **Actions → Live Wickless 15m Discord
+signals → Run workflow** during market hours and inspect the scanned symbols in
+the diagnostics. A successful scan can find zero setups. No fresh markets after
+three attempts fails the run.
 
-1. Revoke the webhook URL that was shared in chat and create a replacement.
-   A Discord webhook is a channel-writing credential.
-2. Open the repository's **Settings → Secrets and variables → Actions**.
-3. Choose **New repository secret**.
-4. Name it exactly `DISCORD_WEBHOOK_URL` and paste the rotated URL.
-5. Open **Actions → Live Wickless 15m Discord signals → Run workflow** once.
-6. Confirm the run is green. Scheduled runs then continue automatically.
+GitHub requests a scan every five minutes on weekdays, starting at minute 01.
+A separate watchdog checks for missed closes during the session. Both schedules
+can be delayed. The 45-minute audit window never extends the actionable age.
+The daily heartbeat reports feed outages and gaps. See [automation](docs/AUTOMATION.md).
 
-GitHub scheduled workflows can start late during platform load, and a private
-repository running every five minutes can exceed the included Actions minutes
-on some plans. The scanner audits fills from a 45-minute research window but
-fails closed after 120 seconds: a delayed run records the signal as expired
-instead of presenting an old entry as actionable.
-Use the Docker deployment below for reliable candle-close delivery.
+### Choose a market data feed
+
+Dukascopy is the default. If its public minute feed is unavailable, the scanner
+rejects the refresh. It never substitutes old prices or mixes feeds.
+
+For [OANDA v20 pricing](https://developer.oanda.com/rest-live-v20/pricing-ep/),
+open **Settings → Secrets and variables → Actions**.
+
+1. Add `OANDA_ACCOUNT_ID` and `OANDA_API_TOKEN` under **Secrets**. Use a practice
+   account to start. Keep the token private. Its permissions may extend beyond
+   the two market data GET requests this scanner makes.
+2. Under **Variables**, set `WICKLESS_DATA_FEED` to `oanda`. The variable
+   `OANDA_ENVIRONMENT` defaults to `practice`. Set it to `live` only for a
+   matching live account. Limit `WICKLESS_LIVE_INSTRUMENTS` to available symbols
+   using space-separated lowercase names, for example `eurusd gbpusd`.
+3. Run the live workflow during market hours and verify the feed and symbols in
+   `live-data-status.json`. Switch the variable back to `dukascopy` to revert.
+   Avoid switching with active simulated positions. Provider candles differ.
+   Research benchmarks continue to use Dukascopy data.
 
 ## Always-on Docker deployment
 
@@ -129,7 +142,11 @@ two-week BID/ASK reconstruction window for every market concurrently, rebuilds
 the EMA and risk state from finalized candles, and
 persists handled IDs plus active position state in a named volume. It shuts
 down cleanly on `SIGTERM`, runs as a non-root user, drops Linux capabilities,
-and has no broker credentials.
+and makes no order requests. To use OANDA, set the same feed and credential
+names in the local untracked `.env`. The daemon writes dry-run state separately.
+Before enabling Docker delivery, set the GitHub Actions variable
+`WICKLESS_SCANNER_MODE=docker` to pause both hosted scanner jobs. The local
+volume and GitHub cache are separate. Run only one publisher at a time.
 
 One immediate dry run, without Discord:
 
@@ -184,13 +201,18 @@ records its starting commit and may publish only allowlisted audit files. The
 editable candidate surface cannot change reward/risk, stop bounds, spread/cost
 limits, slippage, or one-position safeguards.
 
-Start with `autoresearch/README.md` and `autoresearch/program.md`. The fixed
-evaluator uses reusable Dukascopy M1 BID/ASK archives for June and July 2026,
-requires at least ten trades in **each** month, and prioritizes worst-fold
-profitability over raw frequency. Every experiment also appends one line to
-`attempts.log`; after every 20 cumulative attempts, a deterministic coach
-updates only the bounded `playbook.md` search guidance and never changes scoring
-or safety rules.
+The [nightly worker](autoresearch/program.md) evaluates new parameter sets
+across 12 monthly periods from August 2025 through July 2026. It uses the
+seven major FX pairs. The June/July production report is a separate, shorter
+comparison. The two-month gain of 7.50R did not persist across the year.
+The [baseline](autoresearch/runs/nightly-20261227T122148Z.json) lost 15.42R
+over 162 simulated trades and failed validation. One R is the original risk
+per trade. Historical returns do not establish future profitability.
+
+After every 20 worker attempts the coach reviews search priorities. Its
+automated pauses can reopen for untried settings. An empty eligible pool fails
+the job. See the [ML registry](wickless_ml/registry.json) for deployment status.
+Without a validated model the scanner applies only the strategy rules.
 
 ## Historical statistics and backtest
 
@@ -249,26 +271,16 @@ in both UTC and Europe/London.
 
 ### Session-window audit
 
-A forced production-reference refresh also compares four session definitions
-without modifying production parameters or candidate gates:
-
-- current `05:00–13:30 America/New_York`;
-- full `08:00–17:00 Europe/London`;
-- the union of those two windows;
-- a 24-hour diagnostic.
-
-The complete reports are stored only as research audit output under
-`autoresearch/runs/session-comparison/` on `main`. The August 5, 2026
-comparison found that London-inclusive windows increased trades but did not pass
-the existing June-frequency and drawdown gates, so they were not promoted to
-production.
+Earlier comparisons in `autoresearch/runs/session-comparison/` describe a
+historical experiment. The [production session](production_session.py) now
+combines both windows. The standalone comparison below retains the older
+New York window. Use the production runner above for a like-for-like check.
 
 ## Reproduce the seven-pair comparison
 
-The live strategy is the same trend-filtered signal-close model used by this
-comparison: EMA(50) with a five-bar slope, the signal candle's opposite edge
-plus one tick for the stop, the `05:00–13:30 America/New_York` signal window
-(`10:00–18:30 Europe/London` during June/July daylight saving), unchanged
+This standalone comparison uses EMA(50) with a five-bar slope, the signal
+candle's opposite edge plus one tick for the stop, the legacy New York
+05:00–13:30 signal window,
 impulse-quality gates, 2R targets, one active position per pair, and pair/ATR
 stop bounds. Python is the execution source of truth for BID/ASK spread and
 cost-to-risk validation because Pine historical bars do not provide equivalent
@@ -292,7 +304,7 @@ and one tick of slippage per side is deducted.
 
 ## Accuracy and risk notes
 
-- Live validation uses Dukascopy BID/ASK: BUY entries use ASK and exit on BID;
+- Both live feeds use BID/ASK. BUY entries use ASK and exit on BID.
   SELL entries use BID and exit on ASK. Bid-only historical files remain
   supported for legacy research and are explicitly reported as a limitation.
 - Historical 15m OHLC cannot reveal intrabar ordering. Same-bar stop/target

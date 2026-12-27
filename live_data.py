@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download Dukascopy minute candles and aggregate them to 15m OHLC."""
+"""Refresh paired 15m candles and quotes from one configured market data feed."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import argparse
 import csv
 import json
 import math
+import os
 import sys
 import time
 import urllib.error
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Sequence
 
 from wickless_bot import (
+    DEFAULT_MAX_QUOTE_AGE_SECONDS,
     DATA_TIMEFRAME,
     INSTRUMENTS,
     LIVE_INSTRUMENTS,
@@ -205,7 +207,11 @@ def refresh(
     machine-readable list that callers can pass directly to the scanner.
     """
 
+    fixed_clock = now is not None
     now = (now or datetime.now(UTC)).astimezone(UTC)
+    feed = os.environ.get("WICKLESS_DATA_FEED", "dukascopy").strip().lower()
+    if feed not in {"dukascopy", "oanda"}:
+        raise ValueError("WICKLESS_DATA_FEED must be dukascopy or oanda")
     instruments = tuple(dict.fromkeys(instruments))
     unknown = set(instruments) - set(INSTRUMENTS)
     if unknown:
@@ -217,22 +223,30 @@ def refresh(
     errors: dict[str, str] = {}
     market_rows: dict[str, dict[str, list[dict[str, float | int]]]] = {}
     observed_times: dict[str, dict[str, int]] = {}
+    quotes = {}
 
     side_count = 2 * len(instruments)
     with ThreadPoolExecutor(max_workers=max(1, min(workers, side_count))) as pool:
-        futures = {
-            pool.submit(
-                fetch_current_day,
-                INSTRUMENTS[key],
-                now=now,
-                side=side,
-            ): (key, side)
-            for key in instruments
-            for side in ("BID", "ASK")
-        }
+        if feed == "oanda":
+            from oanda_feed import fetch_market
+
+            futures = {
+                pool.submit(fetch_market, INSTRUMENTS[key], now, LIVE_LOOKBACK_MINUTES):
+                    (key, "market") for key in instruments
+            }
+        else:
+            futures = {
+                pool.submit(fetch_current_day, INSTRUMENTS[key], now=now, side=side):
+                    (key, side) for key in instruments for side in ("BID", "ASK")
+            }
         for future in as_completed(futures):
             key, side = futures[future]
             try:
+                if feed == "oanda":
+                    sides, observed, bid, ask = future.result()
+                    market_rows[key] = sides
+                    quotes[key] = (observed, bid, ask, "OANDA v20 BID/ASK")
+                    continue
                 minute_rows = future.result()
                 if not minute_rows:
                     raise RuntimeError("feed returned no minute candles")
@@ -244,10 +258,6 @@ def refresh(
                     raise RuntimeError(
                         f"aggregation returned no {TIMEFRAME_MINUTES}-minute candles"
                     )
-                output = data_dir / (
-                    f"{key}-{DATA_TIMEFRAME}-{side.lower()}-live.csv"
-                )
-                _write_csv(output, rows)
                 market_rows.setdefault(key, {})[side] = rows
                 newest = datetime.fromtimestamp(int(rows[-1]["timestamp"]) / 1000, UTC)
                 print(
@@ -266,30 +276,33 @@ def refresh(
             )
             continue
         try:
-            if observed_times[key]["BID"] != observed_times[key]["ASK"]:
-                raise RuntimeError(
-                    f"BID/ASK quote timestamps do not match for {INSTRUMENTS[key].symbol}"
-                )
-            bid = sides["BID"][-1]
-            ask = sides["ASK"][-1]
-            observed_ms = observed_times[key]["BID"]
-            bid_close = float(bid["close"])
-            ask_close = float(ask["close"])
-            if ask_close < bid_close:
-                raise RuntimeError(
-                    f"Invalid negative spread for {INSTRUMENTS[key].symbol}"
-                )
+            if feed == "oanda":
+                observed, bid_close, ask_close, source = quotes[key]
+            else:
+                if observed_times[key]["BID"] != observed_times[key]["ASK"]:
+                    raise RuntimeError("BID/ASK quote timestamps do not match")
+                observed = datetime.fromtimestamp(observed_times[key]["BID"] / 1000, UTC)
+                bid_close = float(sides["BID"][-1]["close"])
+                ask_close = float(sides["ASK"][-1]["close"])
+                source = "Dukascopy Jetta BID/ASK minute candles"
+            checked_at = now if fixed_clock else datetime.now(UTC)
+            if not 0 <= (checked_at - observed).total_seconds() <= DEFAULT_MAX_QUOTE_AGE_SECONDS:
+                raise RuntimeError("Stale or future BID/ASK quote")
+            if checked_at.timestamp() // 900 != now.timestamp() // 900:
+                raise RuntimeError("Candle closed during refresh, retry with fresh bars")
+            if not (0 < bid_close <= ask_close and math.isfinite(ask_close)):
+                raise RuntimeError("Invalid BID/ASK prices")
+            for side, rows in sides.items():
+                _write_csv(data_dir / f"{key}-{DATA_TIMEFRAME}-{side.lower()}-live.csv", rows)
             _write_json(
                 data_dir / f"{key}-quote-live.json",
                 {
                     "instrument": key,
-                    "observed_time_utc": datetime.fromtimestamp(
-                        observed_ms / 1000, UTC
-                    ).isoformat(),
+                    "observed_time_utc": observed.isoformat(),
                     "bid": bid_close,
                     "ask": ask_close,
                     "spread": ask_close - bid_close,
-                    "source": "Dukascopy Jetta BID/ASK minute candles",
+                    "source": source,
                 },
             )
             outputs[key] = data_dir / f"{key}-{DATA_TIMEFRAME}-bid-live.csv"
@@ -298,6 +311,7 @@ def refresh(
 
     grouped_errors = _group_refresh_errors(instruments, errors)
     status = {
+        "feed": feed,
         "schema_version": 1,
         "generated_at_utc": now.isoformat(),
         "requested_instruments": list(instruments),

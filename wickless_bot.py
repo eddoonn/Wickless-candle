@@ -285,6 +285,7 @@ class OriginLimitSignal:
     ml_ood_score: float = 0.0
     ml_decision: str = "UNAVAILABLE"
     ml_applied: bool = False
+    price_feed: str = "Dukascopy"
 
 
 @dataclass(frozen=True)
@@ -578,7 +579,7 @@ def _parse_timestamp(raw: str) -> datetime:
     return datetime.fromtimestamp(numeric, UTC)
 
 
-def load_bars(path: Path) -> list[Bar]:
+def load_bars(path: Path, *, keep_flat: bool = False) -> list[Bar]:
     """Read, validate, sort, and de-duplicate a Dukascopy-style OHLC CSV."""
 
     bars_by_time: dict[datetime, Bar] = {}
@@ -604,7 +605,7 @@ def load_bars(path: Path) -> list[Bar]:
                     f"{path}:{line_number}: timestamp is not aligned to "
                     f"{TIMEFRAME_MINUTES} minutes"
                 )
-            if bar.high == bar.low:
+            if bar.high == bar.low and not keep_flat:
                 continue
             bars_by_time[bar.timestamp] = bar
     return [bars_by_time[key] for key in sorted(bars_by_time)]
@@ -1158,6 +1159,7 @@ def validate_signal_actionability(
     return replace(
         signal,
         detected_time_utc=as_of.isoformat(),
+        price_feed="OANDA" if quote.source.startswith("OANDA ") else "Dukascopy",
         current_bid=_price(quote.bid, profile),
         current_ask=_price(quote.ask, profile),
         current_spread=_price(quote.spread, profile),
@@ -1369,7 +1371,7 @@ def discord_payload(signal: OriginLimitSignal) -> dict[str, object]:
                 ],
                 "footer": {
                     "text": (
-                        f"Dukascopy BID/ASK • finalized {signal.timeframe} candles • "
+                        f"{signal.price_feed} BID/ASK • finalized {signal.timeframe} candles • "
                         "finalized signal-close entry • research signal, not financial advice"
                     )
                 },
@@ -1663,8 +1665,9 @@ def scan_markets(
 
     found = posted = 0
     for instrument in instruments:
-        bid_bars = load_bars(_latest_csv(data_dir, instrument, side="bid"))
-        ask_bars = load_bars(_latest_csv(data_dir, instrument, side="ask"))
+        # A single-price interval on just one side must not shift the pair.
+        bid_bars = load_bars(_latest_csv(data_dir, instrument, side="bid"), keep_flat=True)
+        ask_bars = load_bars(_latest_csv(data_dir, instrument, side="ask"), keep_flat=True)
         quote = load_current_quote(
             data_dir / f"{instrument}-quote-live.json",
             instrument=instrument,
