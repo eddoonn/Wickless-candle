@@ -24,4 +24,12 @@ Run **Nightly Wickless autoresearch** on `main` with the normal batch mode. Use 
 
 After 20 worker attempts the coach reviews search priorities. If all categories would be blocked it rotates the three least explored. When guidance from the automatic coach leaves too few candidates, the planner can reopen untested combinations. It still honors manual exclusions and the ledger. The optimizer ranks up to 512 diversified candidates per batch. The audit records how many were eligible, deferred and reopened. An empty grid fails the job before publication.
 
-The scheduled workflow targets 23:00 Europe/London and normally evaluates 12 diversified candidates. It ranks the least represented parameter families first. The nightly report counts distinct trade outcomes, since different settings can produce identical trades. Each successful run uploads an artifact and commits one validated audit update to `main` before posting to Discord. A manual run can suppress notifications.
+## Continuous research
+
+The public repository can run sequential batches of 20 on a standard GitHub runner. Set the Actions repository variable `WICKLESS_CONTINUOUS_RESEARCH` to `true`, then dispatch **Nightly Wickless autoresearch** on `main` with `continuous` and `silent` checked. Leave `after_run` blank. A fresh start publishes one batch. Each successor runs up to four batches, updating the optimizer and coach between batches. The worker reuses read-only prices and indicator calculations. Each batch still checks its own selected settings on later prices.
+
+The workflow verifies the ledger, new report digests, tests and allowed file changes before publishing. A separate job can dispatch one successor after a successful publication. A stale handoff exits without starting research. The shared queue serializes the research and ML writers. The live scanner remains independent. Each Actions artifact contains the current run's reports. The complete history stays in Git. [The checkpoint](runs/continuous.json) shows published progress and the last run ID.
+
+Set the variable to `false` or remove it to return to a nightly batch of 12. Let the active run finish so it can save its work. To stop immediately, turn the variable off and cancel the active run. Unpublished work will be retried from the last checkpoint.
+
+The 23:00 Europe/London schedule supplies the daily Discord summary and restarts an interrupted chain while enabled. Automated handoffs are silent. Failures stop the immediate chain. The worker waits for new proposals once there are no permitted, untested settings. It never repeats a setting just to stay busy. The number of distinct trade outcomes can be smaller than the number of experiments.

@@ -14,6 +14,14 @@ on:
       timezone: "Europe/London"
   workflow_dispatch:
     inputs:
+      continuous:
+        description: "Start continuous research when WICKLESS_CONTINUOUS_RESEARCH is true"
+        type: boolean
+        default: false
+      after_run:
+        description: "Automatic handoff only. Leave blank for a new start."
+        type: string
+        required: false
       silent:
         description: "Skip Discord notifications for this manual run"
         type: boolean
@@ -43,11 +51,18 @@ permissions:
 concurrency:
   group: wickless-autoresearch-nightly
   cancel-in-progress: false
+  queue: max
 
 jobs:
   research:
+    if: >-
+      !inputs.continuous || (vars.WICKLESS_CONTINUOUS_RESEARCH == 'true' &&
+      github.ref == 'refs/heads/main' && !github.event.repository.private &&
+      !inputs.bootstrap_benchmark && !inputs.refresh_baseline)
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    outputs:
+      advance: ${{ steps.worker.outputs.advance }}
     env:
       MAIN_BRANCH: main
       DATA_ROOT: .runtime-data/autoresearch-datasets
@@ -55,6 +70,8 @@ jobs:
       BASE_POLICY: autoresearch/walk_forward_policy.json
       RESEARCH_POLICY: autoresearch/runs/search-policy.json
       EXNESS_CACHE: .runtime-data/exness-months
+      AFTER_RUN: ${{ inputs.after_run }}
+      CONTINUOUS: ${{ (inputs.continuous || github.event_name == 'schedule') && vars.WICKLESS_CONTINUOUS_RESEARCH == 'true' && !github.event.repository.private }}
       BATCH_SIZE: ${{ github.event.inputs.batch_size || '12' }}
       REFRESH_INPUT: ${{ github.event.inputs.refresh_baseline || 'false' }}
       BOOTSTRAP_INPUT: ${{ github.event.inputs.bootstrap_benchmark || 'false' }}
@@ -98,6 +115,8 @@ jobs:
             mode=bootstrap
           elif [[ "$REFRESH_INPUT" == "true" ]]; then
             mode=refresh
+          elif [[ "$CONTINUOUS" == "true" ]]; then
+            mode="$(python -m autoresearch.continuous ready)"
           fi
           echo "RUN_MODE=$mode" >> "$GITHUB_ENV"
           echo "Resolved autoresearch mode: $mode"
@@ -111,7 +130,7 @@ jobs:
         run: test -n "$DISCORD_WEBHOOK_URL"
 
       - name: Restore Phase 1 BID ASK research data
-        if: env.RUN_MODE != 'validate'
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         id: dataset-cache
         uses: actions/cache/restore@v4
         with:
@@ -123,7 +142,7 @@ jobs:
             wickless-autoresearch-data-v2-walk-forward-partial-
 
       - name: Build missing 15-month BID ASK dataset
-        if: env.RUN_MODE != 'validate'
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         shell: bash
         run: |
           pairs=(EURUSD GBPUSD USDJPY USDCHF USDCAD AUDUSD NZDUSD)
@@ -144,7 +163,7 @@ jobs:
           test "$(find "$dataset" -name '*.csv.gz' | wc -l)" -eq 7
 
       - name: Save complete research data
-        if: env.RUN_MODE != 'validate' && success() && steps.dataset-cache.outputs.cache-hit != 'true'
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle' && success() && steps.dataset-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
@@ -162,7 +181,7 @@ jobs:
           key: wickless-autoresearch-data-v2-walk-forward-partial-${{ github.run_id }}
 
       - name: Restore closed Exness months
-        if: env.RUN_MODE != 'validate'
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         uses: actions/cache@v4
         with:
           path: .runtime-data/exness-months
@@ -170,8 +189,15 @@ jobs:
           restore-keys: |
             wickless-exness-v1-
 
+      - name: Reuse the validated minute files for this UTC cutoff
+        if: env.RUN_MODE == 'continuous'
+        uses: actions/cache@v4
+        with:
+          path: .runtime-data/autoresearch-datasets/exness_check/partial
+          key: wickless-exness-partial-v1-${{ env.AS_OF }}
+
       - name: Extend the search through the month before the holdout
-        if: env.RUN_MODE != 'validate'
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         run: >-
           python -m autoresearch.rolling
           --base "$BASE_POLICY"
@@ -181,7 +207,7 @@ jobs:
           --as-of "$AS_OF"
 
       - name: Ensure production reference benchmark — Phase 1
-        if: env.RUN_MODE == 'nightly'
+        if: env.RUN_MODE == 'nightly' || env.RUN_MODE == 'continuous'
         shell: bash
         run: |
           python -m autoresearch.reference_benchmark \
@@ -225,18 +251,21 @@ jobs:
           fi
 
       - name: Run worker and coach experiment loop
-        if: env.RUN_MODE == 'nightly'
-        run: >-
-          python -m autoresearch.nightly_batch
-          --data-root "$DATA_ROOT"
-          --policy "$RESEARCH_POLICY"
-          --as-of "$AS_OF"
-          --exness-cache "$EXNESS_CACHE"
-          --batch-size "$BATCH_SIZE"
-          --coach-interval 20
-          --no-discord
+        id: worker
+        if: env.RUN_MODE == 'nightly' || env.RUN_MODE == 'continuous'
+        run: |
+          module=autoresearch.nightly_batch
+          if [[ "$RUN_MODE" == continuous ]]; then
+            module=autoresearch.continuous
+            BATCH_SIZE=20
+          fi
+          python -m "$module" \
+            --data-root "$DATA_ROOT" --policy "$RESEARCH_POLICY" \
+            --as-of "$AS_OF" --exness-cache "$EXNESS_CACHE" \
+            --batch-size "$BATCH_SIZE" --coach-interval 20 --no-discord
 
       - name: Restore neutral candidate surface
+        if: env.RUN_MODE != 'idle'
         shell: bash
         run: |
           cat > autoresearch/candidate.py <<'PY'
@@ -252,6 +281,7 @@ jobs:
           PY
 
       - name: Validate code, health, and changed-file scope
+        if: env.RUN_MODE != 'idle'
         shell: bash
         run: |
           python -m compileall -q \
@@ -289,25 +319,31 @@ jobs:
           if forbidden:
               raise SystemExit("Protected files changed during research: " + ", ".join(forbidden))
           print(f"Scope OK: {len(changed)} allowed changed file(s)")
+          # The full ledger is durable in git. Upload only this run's new reports.
+          import shutil
+          audit = Path(".runtime-output/audit")
+          audit.mkdir(exist_ok=True)
+          for path in changed:
+              if path.startswith("autoresearch/runs/") and Path(path).is_file():
+                  shutil.copy2(path, audit)
           PY
 
       - name: Upload durable autoresearch audit artifact
-        if: always()
+        if: always() && env.RUN_MODE != 'idle'
         uses: actions/upload-artifact@v4
         with:
           name: autoresearch-${{ env.RUN_MODE }}-${{ github.run_id }}
           path: |
-            autoresearch/runs
-            autoresearch/results.jsonl
-            autoresearch/attempts.log
+            .runtime-output/audit
             autoresearch/incumbent.json
             .runtime-reference.json
             .runtime-output/system-health.json
             .runtime-output/changed-files.txt
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: ${{ env.RUN_MODE == 'continuous' && 7 || 30 }}
 
       - name: Publish audit history to main
+        if: env.RUN_MODE != 'idle'
         id: publish
         shell: bash
         run: |
@@ -333,7 +369,7 @@ jobs:
           exit 1
 
       - name: Notify Discord of nightly benchmark and best test
-        if: env.RUN_MODE == 'nightly' && steps.publish.outcome == 'success' && !inputs.silent
+        if: (env.RUN_MODE == 'nightly' || (env.RUN_MODE == 'continuous' && github.event_name == 'schedule')) && steps.publish.outcome == 'success' && !inputs.silent
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -373,3 +409,21 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python -m autoresearch.notifications failure --run-url "$RUN_URL"
+
+  continue-research:
+    needs: research
+    if: >-
+      needs.research.result == 'success' && needs.research.outputs.advance == 'true' &&
+      vars.WICKLESS_CONTINUOUS_RESEARCH == 'true' && github.ref == 'refs/heads/main' &&
+      !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch one silent successor on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run autoresearch-nightly.yml --repo "$GITHUB_REPOSITORY" \
+            --ref main -f silent=true -f continuous=true -f after_run="$GITHUB_RUN_ID"

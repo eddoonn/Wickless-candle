@@ -105,8 +105,9 @@ def convert(archive, target: Path, pair: str, start: date, end: date) -> None:
 
 def fetch(pair: str, month: date, end: date, folder: Path, archives: Path | None) -> Path:
     name = f"Exness_{pair}_{month:%Y_%m}"
-    target = folder / (name + ".csv.gz")
-    if target.is_file() and end == next_month(month):
+    suffix = "" if end == next_month(month) else f"-before-{end.isoformat()}"
+    target = folder / (name + suffix + ".csv.gz")
+    if target.is_file():
         return target
     if archives:
         convert(archives / (name + ".zip"), target, pair, month, end)

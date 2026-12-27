@@ -721,7 +721,7 @@ def main(argv: list[str] | None = None) -> int:
         return _run_batch(argv)
 
 
-def _run_batch(argv: list[str] | None) -> int:
+def _run_batch(argv: list[str] | None, *, forward_loader=None) -> int:
     args = build_parser().parse_args(argv)
     if not 1 <= args.batch_size <= 20:
         raise ValueError("--batch-size must be between 1 and 20")
@@ -871,7 +871,7 @@ def _run_batch(argv: list[str] | None) -> int:
     }
     if "extension" in policy:
         summary["forward_check"] = rolling.check(
-            summary, policy, args.data_root, args.exness_cache, args.as_of
+            summary, policy, args.data_root, args.exness_cache, args.as_of, loader=forward_loader
         )
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:

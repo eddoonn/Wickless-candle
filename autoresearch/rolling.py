@@ -81,17 +81,8 @@ def forward_metrics(data, params, start, end):
     }
 
 
-def check(summary, policy, root, cache, as_of, archives=None):
-    """Use only the preselected candidate. Never rank or train on these results."""
-    winner = summary["best_experiment"]
-    cutoff = holdout_start(as_of)
-    profile = policy_profile_sha256(policy)
-    if (policy["folds"][-1]["end_utc_exclusive"] != midnight(cutoff).isoformat()
-            or summary["benchmark"]["validation"]["profile_sha256"] != profile
-            or winner and winner["validation_profile_sha256"] != profile):
-        raise ValueError("Forward check requires a matching search cutoff and validation profile")
-    warmup = holdout_start(cutoff)
-    start = cutoff + timedelta(days=policy["phase1_validation"]["embargo_days"])
+def load_forward(root, cache, as_of, start, archives):
+    warmup = holdout_start(holdout_start(as_of))
     directory = root / "exness_check"
     hashes = build((*FX, "XAUUSD"), warmup, as_of, cache, directory, archives)
     fx, gold, qa = {}, {}, {}
@@ -107,6 +98,20 @@ def check(summary, policy, root, cache, as_of, archives=None):
         }
         target = fx if pair in FX else gold
         target[pair] = (bids, asks)
+    return fx, gold, qa
+
+
+def check(summary, policy, root, cache, as_of, archives=None, *, loader=None):
+    """Use only the preselected candidate. Never rank or train on these results."""
+    winner = summary["best_experiment"]
+    cutoff = holdout_start(as_of)
+    profile = policy_profile_sha256(policy)
+    if (policy["folds"][-1]["end_utc_exclusive"] != midnight(cutoff).isoformat()
+            or summary["benchmark"]["validation"]["profile_sha256"] != profile
+            or winner and winner["validation_profile_sha256"] != profile):
+        raise ValueError("Forward check requires a matching search cutoff and validation profile")
+    start = cutoff + timedelta(days=policy["phase1_validation"]["embargo_days"])
+    fx, gold, qa = (loader or load_forward)(root, cache, as_of, start, archives)
 
     def score(name, parameters):
         return {
