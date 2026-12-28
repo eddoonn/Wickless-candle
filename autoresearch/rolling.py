@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from autoresearch import evaluator
+from autoresearch import evaluator, research_benchmark
 from autoresearch.exness_history import build, months, next_month
 from autoresearch.phase1_validation import policy_profile_sha256
 from autoresearch.run_experiment import _write_json_atomic
@@ -146,13 +146,19 @@ def markdown(summary):
     lines = [
         "## Strategy research", "",
         f"Tested {summary['tested']} settings over {count} months. "
-        f"{summary['kept']} cleared the research gates and beat the benchmark.",
+        f"{summary['kept']} passed strict validation and improved the validation incumbent.",
+    ]
+    if selection := summary.get("research_selection"):
+        pick = selection["batch_pick"] or "none"
+        lines.extend(["", f"Batch research pick **{pick}** · {selection['eligible']} eligible. "
+                      + research_benchmark.decision(summary)])
+    lines.extend([
         "", "The search used Dukascopy through July 2026 and Exness from August onward.",
         f"The separate Exness check starts {check['start_utc']} and uses complete candles before "
         f"{check['end_utc_exclusive']} UTC. It cannot change selection or live signals.", "",
         "| Period | Settings | Closed trades | Net R | Profit factor | Drawdown R |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
-    ]
+    ])
 
     def row(label, name, stats):
         pf = stats["profit_factor"]
@@ -161,7 +167,10 @@ def markdown(summary):
                      f"| {factor} | {stats['maximum_drawdown_r']:.2f} |")
 
     benchmark = summary["benchmark"]
-    row("Search · FX", benchmark["name"], benchmark["overall"])
+    row("Starting benchmark · FX", benchmark["name"], benchmark["overall"])
+    if selection and selection["batch_pick"] and (not best or selection["batch_pick"] != best["candidate"]):
+        picked = next(r for r in summary["experiments"] if r["candidate"] == selection["batch_pick"])
+        row("Research pick · FX", picked["candidate"], picked["overall"])
     if best:
         row("Search · FX", best["candidate"], best["overall"])
     for key, label in [("fx", "Later · FX"), ("gold", "Later · gold")]:
@@ -171,7 +180,7 @@ def markdown(summary):
     if not best:
         lines.extend(["", "No candidate changed trade outcomes. Only the production defaults were checked."])
     elif not best["acceptance_gates"]["passed"]:
-        lines.extend(["", "The diagnostic candidate failed at least one research gate."])
+        lines.extend(["", f"{best['candidate']} has not passed strict validation."])
     return "\n".join(lines) + "\n"
 
 

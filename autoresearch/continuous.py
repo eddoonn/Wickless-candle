@@ -165,6 +165,13 @@ def run(root: Path, argv: list[str], run_id: str, batches: int) -> dict:
         "continue": can_continue,
     }
     if active:
+        selection = checkpoint["summaries"][-1].get("research_selection")
+        if selection:
+            state["research_benchmark"] = selection["after"]
+            state["research_picks"] = [
+                s["research_selection"]["batch_pick"] for s in checkpoint["summaries"]
+                if s["research_selection"]["batch_pick"]
+            ]
         day = state["updated_at_utc"][:10]
         state["archive"] = f"batches/{day}/{run_id}.json.gz"
         history.store(runs / state["archive"], checkpoint)
@@ -192,8 +199,10 @@ if __name__ == "__main__":
             print("advance=" + str(state["continue"]).lower(), file=out)
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             print(f"\n**Continuous research** · {state['tested']} tested · "
-                  f"{state['generated']} generated · {state['kept']} kept · "
+                  f"{state['generated']} generated · {state['kept']} strict improvements · "
                   f"{state['untested']} remaining in the fixed grid", file=out)
+            if leader := state.get("research_benchmark"):
+                print(f"\nResearch benchmark **{leader['name']}**", file=out)
             if state["winner"]:
                 print(f"**Paused for review** · {state['winner']['candidate']} passed validation "
                       "and the later FX check. No live changes.", file=out)

@@ -20,9 +20,8 @@ from pprint import pformat
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
-from autoresearch import adaptive, evaluator, grid0657
+from autoresearch import adaptive, evaluator, grid0657, research_benchmark
 from autoresearch.attempts import idea_category, parameter_categories, read_attempts
-from autoresearch.behavior import behavior_digest
 from autoresearch.coach import COACH_MARKER, playbook_guidance, run_coach_if_due
 from autoresearch.evaluator import load_candidate, load_policy, objective_tuple
 from autoresearch.phase2_optimizer import CandidatePoint, select_with_surrogate
@@ -595,13 +594,17 @@ def _best_test_rank(
 def select_best_experiment(
     outputs: list[dict[str, Any]], policy: dict[str, Any]
 ) -> dict[str, Any] | None:
-    """Return the trade-changing test closest to full acceptance."""
+    """Prefer the rolling research pick, with a diagnostic fallback for weak batches."""
 
     trade_changed = [
         output for output in outputs if output.get("effect") == "trade-changed"
     ]
     if not trade_changed:
         return None
+    if policy.get("research_profile") == grid0657.PROFILE:
+        selected = research_benchmark.pick(trade_changed, policy)
+        if selected:
+            return selected
     return max(
         trade_changed,
         key=lambda output: _best_test_rank(output, policy),
@@ -679,6 +682,51 @@ def _decision_line(best: dict[str, Any]) -> str:
     return f"Decision: **{status}** — did not beat the benchmark objective"
 
 
+def _strict_review_line(row):
+    if row["status"] == "keep":
+        return "Passed strict search validation. Later FX results determine review eligibility."
+    metrics = row["overall"]
+    details = {
+        "maximum_ambiguous_exits": f"ambiguous exits {metrics['ambiguous_exits']}",
+        "maximum_overall_drawdown_r": f"drawdown {metrics['maximum_drawdown_r']:.4f}R",
+        "minimum_overall_profit_factor": f"profit factor {metrics['profit_factor']:.4f}"
+        if metrics["profit_factor"] is not None else "profit factor unavailable",
+    }
+    neighbours = row["validation"]["neighbourhood_robustness"]
+    if neighbours["status"].startswith("not-run"):
+        details["neighbourhood_robustness"] = "neighbour check pending"
+    issues = [details.get(name, name.replace("_", " "))
+              for name, ok in row["acceptance_gates"]["checks"].items() if not ok]
+    if not issues:
+        return "Passed strict checks but did not improve the validation incumbent."
+    return "Strict validation incomplete · " + ", ".join(issues[:5])
+
+
+def _research_lines(summary, optimizer_line):
+    result = summary["research_selection"]
+    benchmark = summary["benchmark"]
+    chosen = next((row for row in summary["experiments"]
+                   if row["candidate"] == result["batch_pick"]), None)
+    lines = [
+        f"🔬 **Wickless research — {summary['london_date']}**",
+        f"Tested {summary['tested']} · Eligible {result['eligible']} · "
+        f"Strict improvements {summary['kept']}",
+        optimizer_line,
+        *_result_lines("Starting research benchmark", benchmark),
+    ]
+    if result["before"]["score"] is not None:
+        lines.append(f"Starting score {result['before']['score']:.3f}")
+    if chosen:
+        lines.extend((*_result_lines("Batch research pick", chosen),
+                      f"Score {chosen['research_score']:.3f} · {_delta_line(benchmark, chosen)}",
+                      _parameter_line(chosen),
+                      _strict_review_line(chosen)))
+    else:
+        lines.append("No profitable trade change met the coverage requirements.")
+    lines.append(research_benchmark.decision(summary))
+    return lines
+
+
 def discord_summary(summary: dict[str, Any]) -> str:
     benchmark = summary.get("benchmark", summary["incumbent"])
     best = summary.get("best_experiment")
@@ -730,7 +778,9 @@ def discord_summary(summary: dict[str, Any]) -> str:
         coach_line,
         *_result_lines("Benchmark", benchmark),
     ]
-    if best is None:
+    if summary.get("research_selection"):
+        lines = _research_lines(summary, optimizer_line)
+    elif best is None:
         lines.append("**Best trade-changing test — none**")
         if summary.get("funnel_only"):
             lines.append(
@@ -780,19 +830,15 @@ def keep_message(output: dict[str, Any]) -> str:
 
 def _incumbent_summary(path: Path) -> dict[str, Any]:
     report = json.loads(path.read_text(encoding="utf-8"))["report"]
-    return {
-        "name": report["candidate"]["name"],
-        "description": report["candidate"]["description"],
-        "parameters": report["candidate"]["parameters"],
-        "behavior_sha256": behavior_digest(report),
-        "overall": report["overall"],
-        "folds": {
-            name: value["metrics"] for name, value in report["folds"].items()
-        },
-        "acceptance_gates": report["acceptance_gates"],
-        "objective": report["objective"],
-        "validation": report.get("validation"),
-    }
+    return research_benchmark.summary(report)
+
+
+def _research_snapshot(args, policy, checkpoint):
+    reference = json.loads(args.incumbent.read_bytes())["report"]
+    records, _ = _read_ledger(args.ledger)
+    saved = research_benchmark.snapshot(records, policy, args.runs, reference, checkpoint)
+    _write_json_atomic(args.runs / research_benchmark.FILE, saved)
+    return saved
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -841,7 +887,13 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
     adaptive_search = checkpoint is not None and policy.get("research_profile") == grid0657.PROFILE
     if "extension" in policy and not (args.as_of and args.exness_cache):
         raise ValueError("Rolling research needs --as-of and --exness-cache for the forward check")
-    benchmark = _incumbent_summary(args.incumbent) if args.incumbent.exists() else None
+    # Keep the strict review incumbent independent of the rolling research target.
+    comparing = policy.get("research_profile") == grid0657.PROFILE and args.incumbent.exists()
+    if comparing:
+        starting = _research_snapshot(args, policy, checkpoint)
+        benchmark = research_benchmark.summary(starting["report"])
+    else:
+        benchmark = _incumbent_summary(args.incumbent) if args.incumbent.exists() else None
     outputs: list[dict[str, Any]] = []
     coach_outputs: list[dict[str, Any]] = []
 
@@ -924,10 +976,14 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
     incumbent = _incumbent_summary(args.incumbent)
     if benchmark is None:
         benchmark = incumbent
+    if comparing:
+        # Freeze both decisions before rolling.check loads the reserved prices.
+        ending = _research_snapshot(args, policy, checkpoint)
+        selection = research_benchmark.selection(outputs, policy, starting, ending)
     # Preselect the best validated improvement before loading any later prices.
     kept = [row for row in outputs if row["status"] == "keep" and row["overall"]["net_r"] > 0]
     best_experiment = (max(kept, key=lambda row: objective_tuple(row, policy))
-                       if adaptive_search and kept else select_best_experiment(outputs, policy))
+                       if comparing and kept else select_best_experiment(outputs, policy))
     incumbent_proposal = Proposal(
         name=incumbent["name"],
         description=incumbent["description"],
@@ -989,6 +1045,8 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
         "incumbent": incumbent,
     }
     if "extension" in policy:
+        if comparing:
+            summary["research_selection"] = selection
         summary["forward_check"] = rolling.check(
             summary, policy, args.data_root, args.exness_cache, args.as_of, loader=forward_loader
         )
@@ -1007,7 +1065,7 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
     if args.git_commits:
         git_commit(
             f"autoresearch: complete nightly batch {summary['london_date']}",
-            [args.candidate, summary_path],
+            [args.candidate, summary_path] + ([args.runs / research_benchmark.FILE] if comparing else []),
         )
     if not args.no_discord:
         post_discord(discord_summary(summary))

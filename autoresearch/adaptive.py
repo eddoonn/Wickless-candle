@@ -8,7 +8,7 @@ import math
 import random
 from itertools import product
 
-from autoresearch import evaluator, grid0657
+from autoresearch import evaluator, grid0657, research_benchmark
 from autoresearch.attempts import PARAMETER_CATEGORIES, parameter_categories
 from autoresearch.coach import COACH_MARKER, playbook_guidance
 from autoresearch.phase1_validation import policy_profile_sha256
@@ -48,6 +48,8 @@ def fingerprint(parameters):
 
 def parents(records, policy, limit=12):
     """Rank only comparable search records. Never consult later quotes."""
+    if limit <= 0:
+        return []
     profile = policy_profile_sha256(policy)
     candidates = []
     for row in records:
@@ -66,14 +68,18 @@ def parents(records, policy, limit=12):
         score = (failures, -obj["total_net_r"] / max(1.0, dd),
                  -obj["worst_fold_net_r"], row["run_id"])
         candidates.append((score, row))
-    elite, outcomes = [], set()
+    # Reserve the first parent slot for the best supported research result.
+    # Other slots continue to favour candidates near strict validation.
+    leader = research_benchmark.pick((row for _, row in candidates), policy)
+    elite = [leader] if leader else []
+    outcomes = {leader["outcome_sha256"]} if leader else set()
     for _, row in sorted(candidates, key=lambda item: item[0]):
+        if len(elite) >= limit:
+            break
         outcome = row["outcome_sha256"]
         if outcome not in outcomes:
             outcomes.add(outcome)
             elite.append(row)
-            if len(elite) == limit:
-                break
     return elite
 
 
@@ -133,15 +139,20 @@ def generate(records, policy, playbook, count, *, reserved=()):
     # third attempt can inherit a subset of another parent's controls.
     local = count - math.ceil(count * 0.20)
     if elite:
+        # Give the leader a chance to produce a genuinely new trial even when
+        # its immediate one-control neighbours have already been tested.
+        priority = research_benchmark.rank(elite[0], policy) is not None
+        turn = 0
         for i in range(64 * count):
             if len(chosen) >= local:
                 break
-            first = elite[i % len(elite)]
+            retry_leader = priority and not chosen and i < 32
+            first = elite[turn % len(elite)]
             sources = [first]
             params = dict(first["candidate"]["parameters"])
             method = "mutation"
-            if i % 3 == 2 and len(elite) > 1:
-                other = elite[(i + rng.randrange(1, len(elite))) % len(elite)]
+            if turn % 3 == 2 and len(elite) > 1:
+                other = elite[(turn + rng.randrange(1, len(elite))) % len(elite)]
                 sources.append(other)
                 method = "crossover"
                 for key in rng.sample(list(AXES), 3):
@@ -154,6 +165,8 @@ def generate(records, policy, playbook, count, *, reserved=()):
                     values = values[max(0, pos - 2):pos + 3]
                 params[key] = rng.choice([v for v in values if v != current])
             offer(canonical(params), method, sources)
+            if chosen or not retry_leader:
+                turn += 1
     for params in _explore(rng, blocked):
         offer(params, "exploration", [])
         if len(chosen) == count:
