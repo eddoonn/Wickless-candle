@@ -181,10 +181,11 @@ def multiple_testing_diagnostic(
 
 
 def _ledger_trial_count(path: Path = HERE / "results.jsonl") -> int:
-    if not path.exists():
-        return 0
+    from autoresearch import history
+    if cache := history.cache_for(path):
+        return sum(row.get("category") != "baseline" for row in cache["rows"])
     count = 0
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in history.lines(path):
         if not line.strip():
             continue
         try:

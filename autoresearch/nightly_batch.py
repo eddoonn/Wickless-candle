@@ -20,7 +20,7 @@ from pprint import pformat
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
-from autoresearch import evaluator, grid0657
+from autoresearch import adaptive, evaluator, grid0657
 from autoresearch.attempts import idea_category, parameter_categories, read_attempts
 from autoresearch.behavior import behavior_digest
 from autoresearch.coach import COACH_MARKER, playbook_guidance, run_coach_if_due
@@ -380,6 +380,7 @@ def plan_proposals(
     policy: dict[str, Any],
     incumbent_objective: dict[str, Any] | None,
     optimizer_policy: dict[str, Any] | None,
+    adaptive_search: bool = False,
 ) -> BatchPlan:
     """Use Phase 2 when trained; otherwise preserve diversified selection."""
 
@@ -394,6 +395,41 @@ def plan_proposals(
             if stage in ("controls", "neighbours"):
                 initial = [p for p, _ in group]
             break
+    if expanded and adaptive_search:
+        # Keep sampling the existing queue alongside fresh descendants. A
+        # depleted static grid leaves all slots for adaptive generation.
+        records, _ = _read_ledger(ledger)
+        quota = min(len(eligible), batch_size // 5)
+        shortlist = _diversify(eligible, 48) if quota else []
+        by_name = {p.name: point for p, point in eligible}
+        scored, diagnostics = [], {}
+        if shortlist and incumbent_objective is not None:
+            scored, diagnostics = select_with_surrogate(
+                [by_name[p.name] for p in shortlist], records, incumbent_objective,
+                policy, quota, optimizer_policy,
+            )
+        fixed = {p.name: p for p in shortlist}
+        selected = [fixed[s.candidate.name] for s in scored] if scored else shortlist[:quota]
+        fresh = adaptive.generate(records, policy, playbook, batch_size - len(selected),
+                                  reserved=[p.parameters for p in selected])
+        planned = [
+            Proposal(row["name"], "Adaptive " + row["selection"] + " from "
+                     + (", ".join(row["parents"]) or "the bounded search space") + ".",
+                     row["parameters"])
+            for row in fresh
+        ] + selected
+        if not planned:
+            raise RuntimeError("No permitted untested adaptive proposals")
+        exploration = sum(not row["parents"] for row in fresh)
+        return BatchPlan(proposals=planned, optimizer={
+            **pool, "schema_version": 1, "mode": "adaptive", "grid_optimizer": diagnostics,
+            "generated": len(fresh), "from_grid": len(selected),
+            "explore_count": exploration, "exploit_count": len(fresh) - exploration,
+            "planned_candidates": fresh + [
+                {"name": p.name, "parameters": p.parameters, "selection": "grid",
+                 "parents": [], "parent_run_ids": []} for p in selected
+            ],
+        })
     if not eligible:
         raise RuntimeError(
             "No eligible untested proposals. "
@@ -663,7 +699,10 @@ def discord_summary(summary: dict[str, Any]) -> str:
         coverage = f"{len(summary['category_counts'])} combinations of research categories"
     optimizer = summary.get("optimizer", {})
     optimizer_mode = optimizer.get("mode", "unknown")
-    if optimizer_mode == "grid-0657-controls":
+    if optimizer_mode == "adaptive":
+        optimizer_line = (f"Adaptive search · {optimizer['exploit_count']} from parents · "
+                          f"{optimizer['explore_count']} exploratory · {optimizer['from_grid']} from grid")
+    elif optimizer_mode == "grid-0657-controls":
         optimizer_line = "Grid-0657 replay and single-change experiments"
     elif optimizer_mode == "grid-0657-neighbours":
         optimizer_line = "Single changes around g0657-0666"
@@ -793,12 +832,13 @@ def main(argv: list[str] | None = None) -> int:
         return _run_batch(argv)
 
 
-def _run_batch(argv: list[str] | None, *, forward_loader=None) -> int:
+def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) -> int:
     args = build_parser().parse_args(argv)
     if not 1 <= args.batch_size <= 20:
         raise ValueError("--batch-size must be between 1 and 20")
 
     policy = load_policy(args.policy)
+    adaptive_search = checkpoint is not None and policy.get("research_profile") == grid0657.PROFILE
     if "extension" in policy and not (args.as_of and args.exness_cache):
         raise ValueError("Rolling research needs --as-of and --exness-cache for the forward check")
     benchmark = _incumbent_summary(args.incumbent) if args.incumbent.exists() else None
@@ -830,6 +870,7 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None) -> int:
         policy=policy,
         incumbent_objective=(benchmark["objective"] if benchmark else None),
         optimizer_policy=optimizer_policy,
+        adaptive_search=adaptive_search,
     )
     planned = plan.proposals
     optimizer_diagnostics = plan.optimizer
@@ -860,7 +901,10 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None) -> int:
             command.extend(("--commit", commit))
         captured = io.StringIO()
         with contextlib.redirect_stdout(captured):
-            code = run_experiment(command)
+            if adaptive_search:
+                code = run_experiment(command, report_store=checkpoint["reports"])
+            else:
+                code = run_experiment(command)
         output = json.loads(captured.getvalue())
         outputs.append(output)
         if args.git_commits:
@@ -880,7 +924,10 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None) -> int:
     incumbent = _incumbent_summary(args.incumbent)
     if benchmark is None:
         benchmark = incumbent
-    best_experiment = select_best_experiment(outputs, policy)
+    # Preselect the best validated improvement before loading any later prices.
+    kept = [row for row in outputs if row["status"] == "keep" and row["overall"]["net_r"] > 0]
+    best_experiment = (max(kept, key=lambda row: objective_tuple(row, policy))
+                       if adaptive_search and kept else select_best_experiment(outputs, policy))
     incumbent_proposal = Proposal(
         name=incumbent["name"],
         description=incumbent["description"],
@@ -949,7 +996,10 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None) -> int:
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
                 handle.write(rolling.markdown(summary))
     args.runs.mkdir(parents=True, exist_ok=True)
-    summary_path = args.runs / f"nightly-{generated:%Y%m%dT%H%M%SZ}.json"
+    if adaptive_search:
+        checkpoint["summaries"].append(summary)
+    summary_path = (args.runs / "last-batch.json" if adaptive_search else
+                    args.runs / f"nightly-{generated:%Y%m%dT%H%M%SZ}.json")
     summary_path.write_text(
         json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",

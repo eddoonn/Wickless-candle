@@ -6,7 +6,7 @@ This directory runs controlled strategy experiments while protecting production 
 
 - The repository has one durable branch: `main`.
 - The nightly workflow records its starting commit and rejects worktree changes outside the audit allowlist.
-- Durable research state is limited to `candidate.py`, `incumbent.json`, `results.jsonl`, `attempts.log`, `playbook.md`, `coach_state.json`, and JSON reports under `runs/`.
+- Durable research state is limited to `candidate.py`, `incumbent.json`, `results.jsonl`, `attempts.log`, `playbook.md`, `coach_state.json`, JSON reports under `runs/` and compressed JSON archives under `runs/batches/` and `runs/history/`.
 - `candidate.py` is restored to the neutral production baseline before publication.
 - Production code, evaluator code, policy, scoring, tests, risk limits, and execution safeguards remain immutable during experiments.
 
@@ -31,7 +31,7 @@ The first 822 experiments produced no passing candidate. The highest search retu
 
 The follow-up keeps the signal-candle stop and half-tick tolerance. It tests slope lookbacks of 5, 6 and 7, efficiency from 0.05 to 0.30 in steps of 0.05, buffers of 1 to 5 ticks, all three session selections, targets from 1R to 3R in quarter-R steps, and all four exit rules where meaningful. Canonical defaults exclude 61 previously tested configurations. The 8,849 new settings start with 20 one-change comparisons. They use the existing gates, optimizer and diagnostic forward check. Thousands of related tests imply considerable selection bias. A high backtest return alone cannot validate a strategy.
 
-The worker continues with any other eligible proposals and stops when the finite grid runs out. It does not recycle experiments.
+Continuous mode now combines this fixed queue with automatically generated proposals.
 
 ## Market history and forward check
 
@@ -41,9 +41,27 @@ The generated policy includes hashes of the search minutes. A new profile forces
 
 Run **Nightly Wickless autoresearch** on `main` with the normal batch mode. Use the silent option to suppress Discord. The Actions summary compares closed trades, net R, profit factor and drawdown. The corresponding `runs/nightly-*.json` contains the candidate parameters, gate decisions, coverage and forward results. A manual **Wickless autoresearch validation** run checks archive access without publishing research.
 
-After 20 worker attempts the coach reviews search priorities. If all categories would be blocked it rotates the three least explored. When guidance from the automatic coach leaves too few candidates, the planner can reopen untested combinations. It still honors manual exclusions and the ledger. The optimizer ranks up to 512 diversified candidates per batch. The audit records how many were eligible, deferred and reopened. An empty grid fails the job before publication.
+After 20 worker attempts the coach reviews search priorities. If all categories would be blocked it rotates the three least explored. When guidance from the automatic coach leaves too few candidates, the planner can reopen untested combinations. It still honors manual exclusions and the ledger. A standalone nightly run needs eligible grid settings. Continuous mode can generate its entire batch without the fixed grid.
 
 ## Continuous research
+
+### Automatic generation
+
+Each batch re-ranks grid-0657 experiments from the same production release, search period, price hashes and validation policy. Parents must be net positive and meet the total trade minimum. Pick up to 12 distinct outcomes, preferring fewer failed base gates, higher net R relative to drawdown, then better worst-month returns. The automatic coach guides the fixed queue. Handwritten exclusions apply throughout.
+
+Normally 12 experiments vary one or two controls of a parent or combine settings from two parents, four explore the wider space and four come from the existing optimizer. If no parents qualify, fresh exploration fills their slots. Once the queue empties, the generator supplies the whole batch. It samples discrete, bounded combinations without replacement, including 0.05R target steps and 0.025 efficiency steps. It rejects redundant defaults, invalid combinations and previously tested parameters. The search is finite. If all permitted configurations are exhausted or blocked, it idles instead of duplicating trials.
+
+The [latest batch](runs/last-batch.json) records each proposal, its parent names and run IDs, results and the selected later check. The checkpoint's `untested` field counts only the original fixed queue. Its `generated` field counts fresh trials from that GitHub run. The generator never reads reserved FX or gold returns.
+
+### Stop and review
+
+The worker freezes the best positive validation pass that beat the incumbent before loading later prices. If there is no such improvement it checks a diagnostic candidate only. A passing improvement must also be positive after costs over closed trades in the reserved FX window with zero ambiguous exits. Gold remains diagnostic. The later check can pause the chain for review. It cannot alter the search scores, incumbent tests or the live scanner. Even a positive later check can have a small sample. Repeated checks on overlapping windows increase selection risk.
+
+When this condition is met, `runs/winner.json` records the full search report and later FX metrics. The worker saves the batch, suppresses successor dispatches and ignores scheduled continuous restarts while `runs/continuous.json` has a winner. Review the candidate before changing that state. Live settings remain separate.
+
+### Storage and operation
+
+Each continuous checkpoint saves full reports keyed by experiment run ID and batch summaries in the gzip JSON file identified by `archive` relative to `runs/`. When either active log reaches 40 MiB, the next worker preserves both logs verbatim in the next numbered `runs/history/*.json.gz` segment. Ledger verification, repeat detection, trial counts and coaching include every segment plus the active logs. A missing segment, mismatched digest or corrupt report stops publication. Older individual JSON reports stay in place.
 
 The public repository can run sequential batches of 20 on a standard GitHub runner. Set the Actions repository variable `WICKLESS_CONTINUOUS_RESEARCH` to `true`, then dispatch **Nightly Wickless autoresearch** on `main` with `continuous` and `silent` checked. Leave `after_run` blank. A fresh start publishes one batch. Each successor runs up to four batches, updating the optimizer and coach between batches. The worker reuses read-only prices and indicator calculations. Each batch still checks its own selected settings on later prices.
 

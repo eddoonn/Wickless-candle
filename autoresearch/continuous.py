@@ -11,7 +11,8 @@ from functools import lru_cache
 from pathlib import Path
 
 import no_wick_research as engine
-from autoresearch import evaluator, grid0657, nightly_batch, rolling
+from autoresearch import adaptive, evaluator, grid0657, history, nightly_batch, rolling
+from autoresearch.attempts import sync_attempts_from_ledger
 from autoresearch.phase1_validation import _cached_fold_loader
 from autoresearch.run_experiment import _read_ledger, _write_json_atomic
 
@@ -22,9 +23,21 @@ MAX_BATCHES = 4
 
 
 def available(root: Path):
-    return nightly_batch.select_proposals(
+    fixed = nightly_batch.select_proposals(
         root / "results.jsonl", BATCH_SIZE, root / "playbook.md", expanded=True
     )
+    if fixed:
+        return fixed
+    return refill(root)
+
+
+def refill(root):
+    path = root / "runs" / "search-policy.json"
+    if not path.exists():
+        return []
+    policy = evaluator.load_policy(path)
+    records, _ = _read_ledger(root / "results.jsonl")
+    return adaptive.generate(records, policy, root / "playbook.md", 1)
 
 
 def ready(root: Path, after: str, run_id: str) -> bool:
@@ -34,7 +47,7 @@ def ready(root: Path, after: str, run_id: str) -> bool:
     # A scheduled or manual restart may already have taken over the chain.
     if after and previous.get("run_id") != after:
         return False
-    if previous.get("run_id") == run_id:
+    if previous.get("winner") or previous.get("run_id") == run_id:
         return False
     return bool(available(root))
 
@@ -76,35 +89,65 @@ def run(root: Path, argv: list[str], run_id: str, batches: int) -> dict:
     if not 1 <= batches <= MAX_BATCHES or not run_id.isdecimal():
         raise ValueError("Invalid continuous run ID or batch limit")
     ledger = root / "results.jsonl"
-    before, _ = _read_ledger(ledger)
+    runs = root / "runs"
+    state_file = runs / STATE
+    if state_file.exists() and json.loads(state_file.read_text(encoding="utf8")).get("winner"):
+        raise RuntimeError("Research is paused for review of a finalist")
+    profile = runs / "search-policy.json"
+    active = profile.exists() and evaluator.load_policy(profile).get("research_profile") == grid0657.PROFILE
+    before, initial_digest = _read_ledger(ledger)
+    size = len(before)
+    checkpoint = {"reports": {}, "summaries": []}
+    winner = None
+    if active:
+        sync_attempts_from_ledger(root / "attempts.log", before)
+        history.rotate(root)
     completed = 0
-    with shared_inputs() as loader:
+    with shared_inputs() as loader, history.writer(ledger, before, initial_digest):
         for _ in range(batches):
             if not available(root):
                 break
             # Re-plan after every batch using the newly verified ledger and coach.
-            code = nightly_batch._run_batch(argv, forward_loader=loader)
+            kwargs = {"checkpoint": checkpoint} if active else {}
+            code = nightly_batch._run_batch(argv, forward_loader=loader, **kwargs)
             if code:
                 raise RuntimeError(f"Batch exited with status {code}")
             completed += 1
+            if active:
+                winner = adaptive.finalist(checkpoint["summaries"][-1])
+                if winner:
+                    break
+        expected_digest = history.cache_for(ledger)["digest"]
 
+    del before
     records, digest = _read_ledger(ledger)
-    added = records[len(before):]
+    if expected_digest != digest or (size and records[size - 1]["record_sha256"] != initial_digest):
+        raise RuntimeError("Published ledger differs from the verified worker history")
+    added = records[size:]
     if not completed or not completed <= len(added) <= completed * BATCH_SIZE:
         raise RuntimeError("Continuous run made no verifiable progress")
-    seen = {nightly_batch.parameter_signature(row["candidate"]["parameters"]) for row in before}
+    seen = {nightly_batch.parameter_signature(row["candidate"]["parameters"]) for row in records[:size]}
+    if active:
+        sync_attempts_from_ledger(root / "attempts.log", records)
+        if (set(checkpoint["reports"]) != {row["run_id"] for row in added}
+                or len(checkpoint["summaries"]) != completed):
+            raise RuntimeError("Missing adaptive reports or batch summaries")
     for row in added:
         signature = nightly_batch.parameter_signature(row["candidate"]["parameters"])
         if signature in seen:
             raise RuntimeError("Repeated settings in continuous research")
         seen.add(signature)
-        report = root / "runs" / (row["run_id"] + ".json")
-        if evaluator.report_digest(json.loads(report.read_text(encoding="utf-8"))) != row["report_sha256"]:
+        report = (checkpoint["reports"][row["run_id"]] if active else
+                  json.loads((runs / (row["run_id"] + ".json")).read_text(encoding="utf-8")))
+        if evaluator.report_digest(report) != row["report_sha256"]:
             raise RuntimeError(f"Report does not match the ledger for {row['run_id']}")
 
-    remaining, pool = nightly_batch._eligible_candidate_points(
-        ledger, root / "playbook.md", BATCH_SIZE, expanded=True
-    )
+    with history.writer(ledger, records, digest):
+        remaining, pool = nightly_batch._eligible_candidate_points(
+            ledger, root / "playbook.md", BATCH_SIZE, expanded=True
+        )
+        can_continue = not winner and bool(remaining or refill(root))
+    generated = sum(s["optimizer"]["generated"] for s in checkpoint["summaries"])
     state = {
         "run_id": run_id,
         "updated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -116,8 +159,22 @@ def run(root: Path, argv: list[str], run_id: str, batches: int) -> dict:
         "ledger_records": len(records),
         "ledger_sha256": digest,
         "untested": pool["untested"],
-        "continue": bool(remaining),
+        "adaptive": active,
+        "generated": generated,
+        "winner": winner,
+        "continue": can_continue,
     }
+    if active:
+        day = state["updated_at_utc"][:10]
+        state["archive"] = f"batches/{day}/{run_id}.json.gz"
+        history.store(runs / state["archive"], checkpoint)
+    if winner:
+        if not any(r["run_id"] == winner["run_id"] and r["status"] == "keep"
+                   and r["acceptance_gates"]["passed"] for r in added):
+            raise RuntimeError("Finalist not present in the verified ledger")
+        _write_json_atomic(runs / "winner.json", {
+            "review": winner, "report": checkpoint["reports"][winner["run_id"]],
+        })
     _write_json_atomic(root / "runs" / STATE, state)
     return state
 
@@ -135,4 +192,8 @@ if __name__ == "__main__":
             print("advance=" + str(state["continue"]).lower(), file=out)
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             print(f"\n**Continuous research** · {state['tested']} tested · "
-                  f"{state['kept']} kept · {state['untested']} untested", file=out)
+                  f"{state['generated']} generated · {state['kept']} kept · "
+                  f"{state['untested']} remaining in the fixed grid", file=out)
+            if state["winner"]:
+                print(f"**Paused for review** · {state['winner']['candidate']} passed validation "
+                      "and the later FX check. No live changes.", file=out)

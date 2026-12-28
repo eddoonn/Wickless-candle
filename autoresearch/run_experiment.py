@@ -13,7 +13,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from autoresearch.attempts import format_score, idea_category, sync_attempts_from_ledger
+from autoresearch import history
+from autoresearch.attempts import append_attempt, format_score, idea_category, sync_attempts_from_ledger
 from autoresearch.behavior import behavior_digest, outcome_digest
 from autoresearch.evaluator import (
     candidate_beats,
@@ -58,11 +59,11 @@ def _write_json_atomic(path: Path, value: Any) -> None:
 
 
 def _read_ledger(path: Path) -> tuple[list[dict[str, Any]], str]:
+    if cache := history.cache_for(path):
+        return cache["rows"], cache["digest"]
     records: list[dict[str, Any]] = []
     previous = "0" * 64
-    if not path.exists():
-        return records, previous
-    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for line_number, line in enumerate(history.lines(path), 1):
         if not line.strip():
             continue
         record = json.loads(line)
@@ -89,6 +90,9 @@ def _append_ledger(path: Path, record: dict[str, Any]) -> dict[str, Any]:
         handle.write(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
         handle.flush()
         os.fsync(handle.fileno())
+    if cache := history.cache_for(path):
+        cache["rows"].append(payload)
+        cache["digest"] = payload["record_sha256"]
     return payload
 
 
@@ -115,12 +119,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, report_store=None) -> int:
     args = build_parser().parse_args(argv)
     policy = load_policy(args.policy)
     candidate = load_candidate(args.candidate)
     existing_records: list[dict[str, Any]] = []
-    if not args.dry_run:
+    if not args.dry_run and report_store is None:
         existing_records, _ = _read_ledger(args.ledger)
         sync_attempts_from_ledger(args.attempts, existing_records)
 
@@ -230,7 +234,10 @@ def main(argv: list[str] | None = None) -> int:
     }
     if not args.dry_run:
         args.runs.mkdir(parents=True, exist_ok=True)
-        _write_json_atomic(args.runs / f"{run_id}.json", report)
+        if report_store is None:
+            _write_json_atomic(args.runs / f"{run_id}.json", report)
+        else:
+            report_store[run_id] = report
         _append_ledger(args.ledger, record)
         if selected_report is not None:
             selected_profile = _validation_profile(selected_report)
@@ -245,8 +252,13 @@ def main(argv: list[str] | None = None) -> int:
                     "report": selected_report,
                 },
             )
-        records, _ = _read_ledger(args.ledger)
-        sync_attempts_from_ledger(args.attempts, records)
+        if report_store is None:
+            records, _ = _read_ledger(args.ledger)
+            sync_attempts_from_ledger(args.attempts, records)
+        else:
+            # The worker reconciles the full log before and after the checkpoint.
+            append_attempt(args.attempts, timestamp=generated_at, description=candidate.description,
+                           category=category, score=score, status=status)
     print(json.dumps(output, indent=2, sort_keys=True, allow_nan=False))
     return 0 if status == "keep" else 3
 
