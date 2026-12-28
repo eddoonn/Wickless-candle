@@ -6,7 +6,7 @@ import hashlib
 import json
 import math
 import random
-from itertools import product
+from itertools import combinations, product
 
 from autoresearch import evaluator, grid0657, research_benchmark
 from autoresearch.attempts import PARAMETER_CATEGORIES, parameter_categories
@@ -107,6 +107,30 @@ def _explore(rng, blocked):
         yield canonical(params)
 
 
+def _leader_variants(parameters):
+    """Visit the nearest one- and two-control changes before widening numeric ranges."""
+    choices = {}
+    for key, values in AXES.items():
+        current = parameters.get(key, getattr(DEFAULTS, key))
+        pos = values.index(current) if current in values else None
+        choices[key] = [(value, abs(i - pos) if pos is not None and not isinstance(value, str) else 1)
+                        for i, value in enumerate(values) if value != current]
+    # The axes are bounded. Even the full two-control search has only a few
+    # thousand settings and is independent of how large the ledger becomes.
+    previous = 0
+    radius = 2
+    while previous < max(map(len, AXES.values())):
+        nearby = {key: [(v, d) for v, d in values if d <= radius] for key, values in choices.items()}
+        for size in (1, 2):
+            for keys in combinations(nearby, size):
+                for changes in product(*(nearby[k] for k in keys)):
+                    if all(distance <= previous for _, distance in changes):
+                        continue
+                    updates = {key: change[0] for key, change in zip(keys, changes)}
+                    yield canonical({**parameters, **updates})
+        previous, radius = radius, radius * 2
+
+
 def generate(records, policy, playbook, count, *, reserved=()):
     """Refill a batch from parents, then cover the wider space without replacement."""
     if count < 1 or policy.get("research_profile") != grid0657.PROFILE:
@@ -138,15 +162,17 @@ def generate(records, policy, playbook, count, *, reserved=()):
     # Rotate the strongest distinct parents and favour nearby settings. Every
     # third attempt can inherit a subset of another parent's controls.
     local = count - math.ceil(count * 0.20)
-    if elite:
-        # Give the leader a chance to produce a genuinely new trial even when
-        # its immediate one-control neighbours have already been tested.
-        priority = research_benchmark.rank(elite[0], policy) is not None
-        turn = 0
+    if elite and local:
+        if research_benchmark.rank(elite[0], policy) is not None:
+            for params in _leader_variants(elite[0]["candidate"]["parameters"]):
+                offer(params, "mutation", [elite[0]])
+                if chosen:
+                    break
+        offset = len(chosen)
         for i in range(64 * count):
             if len(chosen) >= local:
                 break
-            retry_leader = priority and not chosen and i < 32
+            turn = i + offset
             first = elite[turn % len(elite)]
             sources = [first]
             params = dict(first["candidate"]["parameters"])
@@ -165,8 +191,6 @@ def generate(records, policy, playbook, count, *, reserved=()):
                     values = values[max(0, pos - 2):pos + 3]
                 params[key] = rng.choice([v for v in values if v != current])
             offer(canonical(params), method, sources)
-            if chosen or not retry_leader:
-                turn += 1
     for params in _explore(rng, blocked):
         offer(params, "exploration", [])
         if len(chosen) == count:

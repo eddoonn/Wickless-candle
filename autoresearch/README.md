@@ -59,7 +59,7 @@ The worker verifies the selected report against its ledger hash and saves [the r
 
 ### Automatic generation
 
-Each batch reserves the first parent slot for the strongest eligible grid-0657 result on the same release and validation profile. The remaining slots favour fewer failed base gates, higher net R relative to drawdown, then better worst-month returns. Up to 12 distinct parent outcomes must be net positive and meet the total trade minimum. The automatic coach guides the fixed queue. Handwritten exclusions apply throughout.
+Each batch reserves the first parent slot for the strongest eligible grid-0657 result on the same release and validation profile. It tries every permitted one- and two-control change within two grid steps, widening the range until it finds one fresh setting or exhausts those combinations. The remaining slots favour fewer failed base gates, higher net R relative to drawdown, then better worst-month returns. Up to 12 distinct parent outcomes must be net positive and meet the total trade minimum. The automatic coach guides the fixed queue. Handwritten exclusions apply throughout.
 
 Normally 12 experiments vary one or two controls of a parent or combine settings from two parents, four explore the wider space and four come from the existing optimizer. If no parents qualify, fresh exploration fills their slots. Once the queue empties, the generator supplies the whole batch. It samples discrete, bounded combinations without replacement, including 0.05R target steps and 0.025 efficiency steps. It rejects redundant defaults, invalid combinations and previously tested parameters. The search is finite. If all permitted configurations are exhausted or blocked, it idles instead of duplicating trials.
 

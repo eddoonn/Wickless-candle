@@ -126,6 +126,23 @@ class ResearchBenchmarkTests(unittest.TestCase):
         self.assertEqual(fresh[0]["parent_run_ids"], [best["run_id"]])
         self.assertEqual(sum(not proposal["parents"] for proposal in fresh), 4)
 
+    def test_saturated_neighbourhood_still_uses_remaining_benchmark_variation(self):
+        row = self.row(self.stronger)
+        params = row["candidate"]["parameters"] = adaptive.canonical({
+            "ema_slope_lookback": 3, "min_efficiency": 0.1, "stop_buffer_ticks": 2,
+            "session_filter": "london", "reward_risk": 1.4,
+        })
+        book = self.runs / "playbook.md"
+        book.write_text("")
+        variants = list(adaptive._leader_variants(params))
+        # This configuration has 25 nearby single changes and 273 pairs.
+        # Reserve every nearby setting except the very last pair.
+        self.assertEqual(len({adaptive.fingerprint(v) for v in variants[:298]}), 298)
+        for tested in (297, 298):
+            first = adaptive.generate([row], self.policy, book, 16, reserved=variants[:tested])[0]
+            self.assertEqual(first["parent_run_ids"], [row["run_id"]])
+            self.assertEqual(first["parameters"], variants[tested])
+
 
 if __name__ == "__main__":
     unittest.main()
