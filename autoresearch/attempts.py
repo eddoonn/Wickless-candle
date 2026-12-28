@@ -105,7 +105,9 @@ def parameter_categories(parameters: dict[str, Any]) -> tuple[str, ...]:
         return ("baseline",)
     keys = set(parameters)
     if parameters.get("research_track") == "grid-0657":
-        keys -= {"research_track", "ema_slope_lookback", "tolerance_ticks"}
+        keys -= {"research_track", "tolerance_ticks"}
+        if parameters.get("ema_slope_lookback") == 6:
+            keys.discard("ema_slope_lookback")
         if not keys:
             return ("grid-control",)
     categories = {

@@ -17,7 +17,7 @@ After selection, compare the chosen experiment and production defaults on the re
 
 Rolling runs require at least 60 closed trades and at least two in two-thirds of the months, rounded up. June and July count equally with all other months. Keep the original two ten-trade minimums in the historical reference policy. Candidates must also pass profit-factor, drawdown, concentration, fold-consistency, moving-block bootstrap and parameter-neighbourhood gates. Multiple-testing risk remains diagnostic.
 
-Start the rolling grid-0657 study with a control and 19 single changes. Then prioritize untested pairs and triples of those changes within the bounded research grid. Use the same configuration for the selected candidate's forward check.
+Start the rolling grid-0657 study with a control and 19 single changes. Then prioritize untested pairs and triples of those changes within the bounded research grid. The follow-up checks 20 untested neighbours of g0657-0666 before combining settings. Use the same configuration for the selected candidate's forward check.
 
 ## Attempt loop
 

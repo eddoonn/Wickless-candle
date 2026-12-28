@@ -16,7 +16,7 @@ Nightly runs start with the 12 monthly Dukascopy folds in `walk_forward_policy.j
 
 ## Grid-0657 study
 
-The rolling search replays grid-0657 once under a new validation profile. It keeps the 50-bar EMA, six-bar slope and half-tick wick tolerance. The next 19 experiments each change one setting. The optimizer then prioritizes the 802 remaining two- and three-setting combinations. Legacy IDs and results stay intact. The worker returns to the remaining eligible original grid once the study is exhausted.
+The rolling search replays grid-0657 once under a new validation profile. It keeps the 50-bar EMA, six-bar slope and half-tick wick tolerance. The next 19 experiments each change one setting. The optimizer then prioritizes the 802 remaining two- and three-setting combinations. Legacy IDs and results stay intact.
 
 - The control uses 2R. Other targets are 1R, 1.25R, 1.5R, 2.5R and 3R. Stops use the signal candle or the most recent confirmed pivot with a one-, three- or five-tick buffer. All existing execution and stop-distance checks still apply.
 - H1 or H4 confirmation requires the same EMA direction on the latest completed UTC interval. Incomplete intervals are skipped. London and New York use their existing local clocks independently, so each may include the overlap.
@@ -24,6 +24,14 @@ The rolling search replays grid-0657 once under a new validation profile. It kee
 - At +1R, sell or cover half, move the stop to entry from the next bar, or do both. Partial exits count as one trade with a weighted exit and proportionate costs. A stop at entry still pays slippage. When a stop and profit fill compete on one bar, count the stop first and flag ambiguity. Managed exits require a target above 1R.
 
 For rolling runs, at least two-thirds of the months (rounded up) must each have at least two closed trades. With 15 months this means 10 active months, at least 60 total trades and at least 9 profitable months. June and July 2026 still count. Only the original static policies retain separate ten-trade minimums for those months. Profit factor, drawdown, consistency, bootstrap, neighbourhood and other gates stay in place. The live scanner keeps its original rules.
+
+### Follow-up around g0657-0666
+
+The first 822 experiments produced no passing candidate. The highest search return came from [g0657-0666](runs/5e3044e943b5d598.json), which used London hours, a three-tick buffer and a minimum efficiency of 0.20. It failed the drawdown, ambiguous-exit and profitable-month checks. The follow-up tests sensitivity to each setting before testing combinations. The centre was chosen solely by search net R. Reserved prices never determine the grid.
+
+The follow-up keeps the signal-candle stop and half-tick tolerance. It tests slope lookbacks of 5, 6 and 7, efficiency from 0.05 to 0.30 in steps of 0.05, buffers of 1 to 5 ticks, all three session selections, targets from 1R to 3R in quarter-R steps, and all four exit rules where meaningful. Canonical defaults exclude 61 previously tested configurations. The 8,849 new settings start with 20 one-change comparisons. They use the existing gates, optimizer and diagnostic forward check. Thousands of related tests imply considerable selection bias. A high backtest return alone cannot validate a strategy.
+
+The worker continues with any other eligible proposals and stops when the finite grid runs out. It does not recycle experiments.
 
 ## Market history and forward check
 
