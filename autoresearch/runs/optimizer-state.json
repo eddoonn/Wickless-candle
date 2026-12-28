@@ -1,11 +1,11 @@
 {
-  "deferred_by_coach_or_playbook": 6738,
+  "deferred_by_coach_or_playbook": 6722,
   "exploit_count": 12,
   "explore_count": 4,
   "from_grid": 4,
   "generated": 16,
-  "generated_at_london": "2026-12-28T09:25:16+00:00",
-  "generated_at_utc": "2026-12-28T09:25:16+00:00",
+  "generated_at_london": "2026-12-28T09:29:47+00:00",
+  "generated_at_utc": "2026-12-28T09:29:47+00:00",
   "grid_optimizer": {
     "candidate_pool": 48,
     "exploit_count": 3,
@@ -37,21 +37,193 @@
     "minimum_observations": 8,
     "mode": "constrained-surrogate",
     "model_version": "phase2-constrained-kernel-v1",
-    "observations": 13554,
+    "observations": 13634,
     "profile": "phase2-constrained-surrogate-v1",
     "profile_sha256": "9a378e78ed51199409ecd0f14438d20be0d990aa0567979ed421e05c879c12ee",
     "reason": "exact-profile observation threshold reached",
     "schema_version": 1,
     "selected": [
       {
-        "acquisition": 0.2411234990173649,
+        "acquisition": 0.2598229271782931,
         "candidate": {
           "category": "target+protective-stop+consolidation",
-          "name": "g0657-ref-1982",
-          "original_index": 7961,
+          "name": "g0657-ref-2068",
+          "original_index": 8047,
           "parameters": {
             "ema_slope_lookback": 6,
             "min_efficiency": 0.3,
+            "research_track": "grid-0657",
+            "reward_risk": 2.5,
+            "stop_buffer_ticks": 2,
+            "tolerance_ticks": 0.5
+          },
+          "priority_rank": 4
+        },
+        "effective_local_observations": 11.999848482111851,
+        "evaluation_cost": 1.25,
+        "expected_improvement": 0.4685286225778233,
+        "feasibility_probability": 0.5494506622643913,
+        "gate_probabilities": {
+          "april_2026_positive_net_r": 0.9280619031252629,
+          "august_2025_positive_net_r": 0.9280619031252629,
+          "august_2026_positive_net_r": 0.9280619031252629,
+          "december_2025_positive_net_r": 0.9280619031252629,
+          "february_2026_positive_net_r": 0.9280619031252629,
+          "january_2026_positive_net_r": 0.9280619031252629,
+          "july_2026_positive_net_r": 0.9280619031252629,
+          "june_2026_positive_net_r": 0.9280619031252629,
+          "march_2026_positive_net_r": 0.9280619031252629,
+          "maximum_ambiguous_exits": 0.5007568557081452,
+          "maximum_overall_drawdown_r": 0.07193809687473703,
+          "maximum_pair_trade_share": 0.9280619031252629,
+          "maximum_single_fold_profit_share": 0.5704940557749398,
+          "may_2026_positive_net_r": 0.9280619031252629,
+          "minimum_active_months": 0.9280619031252629,
+          "minimum_bootstrap_mean_fold_net_r_lower": 0.7853383648120563,
+          "minimum_bootstrap_probability_mean_positive": 0.9280619031252629,
+          "minimum_distinct_pairs": 0.9280619031252629,
+          "minimum_overall_profit_factor": 0.07193809687473703,
+          "minimum_profitable_fold_ratio": 0.07193809687473703,
+          "minimum_total_trades": 0.4992431442918548,
+          "minimum_worst_rolling_three_fold_net_r": 0.07193809687473703,
+          "neighbourhood_robustness": 0.07193809687473703,
+          "november_2025_positive_net_r": 0.9280619031252629,
+          "october_2025_positive_net_r": 0.9280619031252629,
+          "october_2026_positive_net_r": 0.9280619031252629,
+          "september_2025_positive_net_r": 0.9280619031252629,
+          "september_2026_positive_net_r": 0.9280619031252629
+        },
+        "nearest_distance": 0.021821789023599235,
+        "novelty": 0.06234796863885496,
+        "predicted_objective_percentile": 0.5072920082313366,
+        "selection": "exploit",
+        "uncertainty": 0.1998411497310585
+      },
+      {
+        "acquisition": 0.24920953681805666,
+        "candidate": {
+          "category": "target+protective-stop+session-subset+consolidation+trade-management",
+          "name": "g0657-ref-0372",
+          "original_index": 6351,
+          "parameters": {
+            "ema_slope_lookback": 6,
+            "exit_rule": "half",
+            "min_efficiency": 0.2,
+            "research_track": "grid-0657",
+            "reward_risk": 2.75,
+            "session_filter": "london",
+            "stop_buffer_ticks": 5,
+            "tolerance_ticks": 0.5
+          },
+          "priority_rank": 4
+        },
+        "effective_local_observations": 11.99905717820567,
+        "evaluation_cost": 1.35,
+        "expected_improvement": 0.3316300734918535,
+        "feasibility_probability": 0.7230185337176711,
+        "gate_probabilities": {
+          "april_2026_positive_net_r": 0.9273876264851499,
+          "august_2025_positive_net_r": 0.9273876264851499,
+          "august_2026_positive_net_r": 0.9273876264851499,
+          "december_2025_positive_net_r": 0.9273876264851499,
+          "february_2026_positive_net_r": 0.9273876264851499,
+          "january_2026_positive_net_r": 0.9273876264851499,
+          "july_2026_positive_net_r": 0.9273876264851499,
+          "june_2026_positive_net_r": 0.9273876264851499,
+          "march_2026_positive_net_r": 0.9273876264851499,
+          "maximum_ambiguous_exits": 0.21514101657519158,
+          "maximum_overall_drawdown_r": 0.14312976345963174,
+          "maximum_pair_trade_share": 0.9273876264851499,
+          "maximum_single_fold_profit_share": 0.9273876264851499,
+          "may_2026_positive_net_r": 0.9273876264851499,
+          "minimum_active_months": 0.9273876264851499,
+          "minimum_bootstrap_mean_fold_net_r_lower": 0.9273876264851499,
+          "minimum_bootstrap_probability_mean_positive": 0.9273876264851499,
+          "minimum_distinct_pairs": 0.9273876264851499,
+          "minimum_overall_profit_factor": 0.7853521271290278,
+          "minimum_profitable_fold_ratio": 0.5722069311977565,
+          "minimum_total_trades": 0.8568702365403683,
+          "minimum_worst_rolling_three_fold_net_r": 0.643725040609097,
+          "neighbourhood_robustness": 0.07261237351485006,
+          "november_2025_positive_net_r": 0.9273876264851499,
+          "october_2025_positive_net_r": 0.9273876264851499,
+          "october_2026_positive_net_r": 0.9273876264851499,
+          "september_2025_positive_net_r": 0.9273876264851499,
+          "september_2026_positive_net_r": 0.9273876264851499
+        },
+        "nearest_distance": 0.027277236279499045,
+        "novelty": 0.07793496079856871,
+        "predicted_objective_percentile": 0.37039345869616297,
+        "selection": "exploit",
+        "uncertainty": 0.20646558213975988
+      },
+      {
+        "acquisition": 0.20442194133663882,
+        "candidate": {
+          "category": "trend-filter+target+session-subset+consolidation+trade-management",
+          "name": "g0657-ref-6209",
+          "original_index": 12188,
+          "parameters": {
+            "ema_slope_lookback": 7,
+            "exit_rule": "half_be",
+            "min_efficiency": 0.2,
+            "research_track": "grid-0657",
+            "reward_risk": 3.0,
+            "session_filter": "london",
+            "tolerance_ticks": 0.5
+          },
+          "priority_rank": 4
+        },
+        "effective_local_observations": 11.999963415893165,
+        "evaluation_cost": 1.3,
+        "expected_improvement": 0.32620247562140353,
+        "feasibility_probability": 0.5819184068763885,
+        "gate_probabilities": {
+          "april_2026_positive_net_r": 0.9283373996001183,
+          "august_2025_positive_net_r": 0.9283373996001183,
+          "august_2026_positive_net_r": 0.9283373996001183,
+          "december_2025_positive_net_r": 0.9283373996001183,
+          "february_2026_positive_net_r": 0.9283373996001183,
+          "january_2026_positive_net_r": 0.9283373996001183,
+          "july_2026_positive_net_r": 0.9283373996001183,
+          "june_2026_positive_net_r": 0.9283373996001183,
+          "march_2026_positive_net_r": 0.9283373996001183,
+          "maximum_ambiguous_exits": 0.4283837826413343,
+          "maximum_overall_drawdown_r": 0.07166260039988165,
+          "maximum_pair_trade_share": 0.9283373996001183,
+          "maximum_single_fold_profit_share": 0.9283373996001183,
+          "may_2026_positive_net_r": 0.9283373996001183,
+          "minimum_active_months": 0.9283373996001183,
+          "minimum_bootstrap_mean_fold_net_r_lower": 0.5002069802005383,
+          "minimum_bootstrap_probability_mean_positive": 0.9283373996001183,
+          "minimum_distinct_pairs": 0.9283373996001183,
+          "minimum_overall_profit_factor": 0.7142146798571555,
+          "minimum_profitable_fold_ratio": 0.07166260039988165,
+          "minimum_total_trades": 0.28578532014284447,
+          "minimum_worst_rolling_three_fold_net_r": 0.07166260039988165,
+          "neighbourhood_robustness": 0.07166260039988165,
+          "november_2025_positive_net_r": 0.9283373996001183,
+          "october_2025_positive_net_r": 0.9283373996001183,
+          "october_2026_positive_net_r": 0.9283373996001183,
+          "september_2025_positive_net_r": 0.9283373996001183,
+          "september_2026_positive_net_r": 0.9283373996001183
+        },
+        "nearest_distance": 0.011485152117683809,
+        "novelty": 0.03281472033623946,
+        "predicted_objective_percentile": 0.3645600760787011,
+        "selection": "exploit",
+        "uncertainty": 0.18964799789125064
+      },
+      {
+        "acquisition": 0.17018871857253765,
+        "candidate": {
+          "category": "trend-filter+target+protective-stop+consolidation+trade-management",
+          "name": "g0657-ref-3469",
+          "original_index": 9448,
+          "parameters": {
+            "ema_slope_lookback": 5,
+            "exit_rule": "half",
+            "min_efficiency": 0.15,
             "research_track": "grid-0657",
             "reward_risk": 3.0,
             "stop_buffer_ticks": 3,
@@ -59,266 +231,250 @@
           },
           "priority_rank": 4
         },
-        "effective_local_observations": 11.999750912227388,
-        "evaluation_cost": 1.25,
-        "expected_improvement": 0.41136235223023787,
-        "feasibility_probability": 0.5598047973401032,
-        "gate_probabilities": {
-          "april_2026_positive_net_r": 0.9280368573482185,
-          "august_2025_positive_net_r": 0.9280368573482185,
-          "august_2026_positive_net_r": 0.9280368573482185,
-          "december_2025_positive_net_r": 0.9280368573482185,
-          "february_2026_positive_net_r": 0.9280368573482185,
-          "january_2026_positive_net_r": 0.9280368573482185,
-          "july_2026_positive_net_r": 0.9280368573482185,
-          "june_2026_positive_net_r": 0.9280368573482185,
-          "march_2026_positive_net_r": 0.9280368573482185,
-          "maximum_ambiguous_exits": 0.6429233346626452,
-          "maximum_overall_drawdown_r": 0.07196314265178151,
-          "maximum_pair_trade_share": 0.9280368573482185,
-          "maximum_single_fold_profit_share": 0.5715214523424178,
-          "may_2026_positive_net_r": 0.9280368573482185,
-          "minimum_active_months": 0.9280368573482185,
-          "minimum_bootstrap_mean_fold_net_r_lower": 0.7848460520100218,
-          "minimum_bootstrap_probability_mean_positive": 0.8562134489100662,
-          "minimum_distinct_pairs": 0.9280368573482185,
-          "minimum_overall_profit_factor": 0.07196314265178151,
-          "minimum_profitable_fold_ratio": 0.07196314265178151,
-          "minimum_total_trades": 0.35707666533735477,
-          "minimum_worst_rolling_three_fold_net_r": 0.14291933869494694,
-          "neighbourhood_robustness": 0.07196314265178151,
-          "november_2025_positive_net_r": 0.9280368573482185,
-          "october_2025_positive_net_r": 0.9280368573482185,
-          "october_2026_positive_net_r": 0.9280368573482185,
-          "september_2025_positive_net_r": 0.9280368573482185,
-          "september_2026_positive_net_r": 0.9280368573482185
-        },
-        "nearest_distance": 0.021821789023599235,
-        "novelty": 0.06234796863885496,
-        "predicted_objective_percentile": 0.45034630444813845,
-        "selection": "exploit",
-        "uncertainty": 0.2013886135053855
-      },
-      {
-        "acquisition": 0.23490142289853008,
-        "candidate": {
-          "category": "trend-filter+target+session-subset+consolidation+trade-management",
-          "name": "g0657-ref-6203",
-          "original_index": 12182,
-          "parameters": {
-            "ema_slope_lookback": 7,
-            "exit_rule": "half",
-            "min_efficiency": 0.2,
-            "research_track": "grid-0657",
-            "reward_risk": 2.75,
-            "session_filter": "london",
-            "tolerance_ticks": 0.5
-          },
-          "priority_rank": 4
-        },
-        "effective_local_observations": 11.999976600821011,
+        "effective_local_observations": 11.999685140515695,
         "evaluation_cost": 1.3,
-        "expected_improvement": 0.3654454806330885,
-        "feasibility_probability": 0.6195826205199154,
+        "expected_improvement": 0.2818936031310047,
+        "feasibility_probability": 0.5316018328467221,
         "gate_probabilities": {
-          "april_2026_positive_net_r": 0.9283572506780142,
-          "august_2025_positive_net_r": 0.9283572506780142,
-          "august_2026_positive_net_r": 0.9283572506780142,
-          "december_2025_positive_net_r": 0.9283572506780142,
-          "february_2026_positive_net_r": 0.9283572506780142,
-          "january_2026_positive_net_r": 0.9283572506780142,
-          "july_2026_positive_net_r": 0.9283572506780142,
-          "june_2026_positive_net_r": 0.9283572506780142,
-          "march_2026_positive_net_r": 0.9283572506780142,
-          "maximum_ambiguous_exits": 0.3571316608842658,
-          "maximum_overall_drawdown_r": 0.07164274932198572,
-          "maximum_pair_trade_share": 0.9283572506780142,
-          "maximum_single_fold_profit_share": 0.9283572506780142,
-          "may_2026_positive_net_r": 0.9283572506780142,
-          "minimum_active_months": 0.9283572506780142,
-          "minimum_bootstrap_mean_fold_net_r_lower": 0.9283572506780142,
-          "minimum_bootstrap_probability_mean_positive": 0.9283572506780142,
-          "minimum_distinct_pairs": 0.9283572506780142,
-          "minimum_overall_profit_factor": 0.7142704408650128,
-          "minimum_profitable_fold_ratio": 0.07164274932198572,
-          "minimum_total_trades": 0.2144577110046878,
-          "minimum_worst_rolling_three_fold_net_r": 0.3574465619136407,
-          "neighbourhood_robustness": 0.07164274932198572,
-          "november_2025_positive_net_r": 0.9283572506780142,
-          "october_2025_positive_net_r": 0.9283572506780142,
-          "october_2026_positive_net_r": 0.9283572506780142,
-          "september_2025_positive_net_r": 0.9283572506780142,
-          "september_2026_positive_net_r": 0.9283572506780142
+          "april_2026_positive_net_r": 0.9279897008195019,
+          "august_2025_positive_net_r": 0.9279897008195019,
+          "august_2026_positive_net_r": 0.9279897008195019,
+          "december_2025_positive_net_r": 0.9279897008195019,
+          "february_2026_positive_net_r": 0.9279897008195019,
+          "january_2026_positive_net_r": 0.9279897008195019,
+          "july_2026_positive_net_r": 0.9279897008195019,
+          "june_2026_positive_net_r": 0.9279897008195019,
+          "march_2026_positive_net_r": 0.9279897008195019,
+          "maximum_ambiguous_exits": 0.07201029918049805,
+          "maximum_overall_drawdown_r": 0.07201029918049805,
+          "maximum_pair_trade_share": 0.9279897008195019,
+          "maximum_single_fold_profit_share": 0.9279897008195019,
+          "may_2026_positive_net_r": 0.9279897008195019,
+          "minimum_active_months": 0.9279897008195019,
+          "minimum_bootstrap_mean_fold_net_r_lower": 0.7139160996244652,
+          "minimum_bootstrap_probability_mean_positive": 0.9279897008195019,
+          "minimum_distinct_pairs": 0.9279897008195019,
+          "minimum_overall_profit_factor": 0.07201029918049805,
+          "minimum_profitable_fold_ratio": 0.07201029918049805,
+          "minimum_total_trades": 0.9279897008195019,
+          "minimum_worst_rolling_three_fold_net_r": 0.07201029918049805,
+          "neighbourhood_robustness": 0.07201029918049805,
+          "november_2025_positive_net_r": 0.9279897008195019,
+          "october_2025_positive_net_r": 0.9279897008195019,
+          "october_2026_positive_net_r": 0.9279897008195019,
+          "september_2025_positive_net_r": 0.9279897008195019,
+          "september_2026_positive_net_r": 0.9279897008195019
         },
-        "nearest_distance": 0.011485152117683809,
-        "novelty": 0.03281472033623946,
-        "predicted_objective_percentile": 0.4043133024925311,
-        "selection": "exploit",
-        "uncertainty": 0.18879867910966763
-      },
-      {
-        "acquisition": 0.21669808242911515,
-        "candidate": {
-          "category": "target+protective-stop+session-subset+consolidation+trade-management",
-          "name": "g0657-ref-0367",
-          "original_index": 6346,
-          "parameters": {
-            "ema_slope_lookback": 6,
-            "exit_rule": "breakeven",
-            "min_efficiency": 0.2,
-            "research_track": "grid-0657",
-            "reward_risk": 1.25,
-            "session_filter": "london",
-            "stop_buffer_ticks": 5,
-            "tolerance_ticks": 0.5
-          },
-          "priority_rank": 4
-        },
-        "effective_local_observations": 11.999869853078279,
-        "evaluation_cost": 1.35,
-        "expected_improvement": 0.29023416066051816,
-        "feasibility_probability": 0.6859788257735259,
-        "gate_probabilities": {
-          "april_2026_positive_net_r": 0.927758823371357,
-          "august_2025_positive_net_r": 0.927758823371357,
-          "august_2026_positive_net_r": 0.927758823371357,
-          "december_2025_positive_net_r": 0.927758823371357,
-          "february_2026_positive_net_r": 0.927758823371357,
-          "january_2026_positive_net_r": 0.927758823371357,
-          "july_2026_positive_net_r": 0.927758823371357,
-          "june_2026_positive_net_r": 0.927758823371357,
-          "march_2026_positive_net_r": 0.927758823371357,
-          "maximum_ambiguous_exits": 0.4992991204949816,
-          "maximum_overall_drawdown_r": 0.07224117662864307,
-          "maximum_pair_trade_share": 0.927758823371357,
-          "maximum_single_fold_profit_share": 0.927758823371357,
-          "may_2026_positive_net_r": 0.927758823371357,
-          "minimum_active_months": 0.927758823371357,
-          "minimum_bootstrap_mean_fold_net_r_lower": 0.7853945951617849,
-          "minimum_bootstrap_probability_mean_positive": 0.927758823371357,
-          "minimum_distinct_pairs": 0.927758823371357,
-          "minimum_overall_profit_factor": 0.8566063169314642,
-          "minimum_profitable_fold_ratio": 0.5007008795050185,
-          "minimum_total_trades": 0.927758823371357,
-          "minimum_worst_rolling_three_fold_net_r": 0.1436100966328357,
-          "neighbourhood_robustness": 0.07224117662864307,
-          "november_2025_positive_net_r": 0.927758823371357,
-          "october_2025_positive_net_r": 0.927758823371357,
-          "october_2026_positive_net_r": 0.927758823371357,
-          "september_2025_positive_net_r": 0.927758823371357,
-          "september_2026_positive_net_r": 0.927758823371357
-        },
-        "nearest_distance": 0.027277236279499045,
-        "novelty": 0.07793496079856871,
-        "predicted_objective_percentile": 0.3292263400909394,
-        "selection": "exploit",
-        "uncertainty": 0.20477074700357809
-      },
-      {
-        "acquisition": 0.1606252541806987,
-        "candidate": {
-          "category": "trend-filter+target+protective-stop+session-subset+consolidation",
-          "name": "g0657-ref-3079",
-          "original_index": 9058,
-          "parameters": {
-            "ema_slope_lookback": 5,
-            "min_efficiency": 0.2,
-            "research_track": "grid-0657",
-            "reward_risk": 1.75,
-            "session_filter": "new_york",
-            "stop_buffer_ticks": 2,
-            "tolerance_ticks": 0.5
-          },
-          "priority_rank": 4
-        },
-        "effective_local_observations": 11.999978005628952,
-        "evaluation_cost": 1.3,
-        "expected_improvement": 0.2734394518391628,
-        "feasibility_probability": 0.5140437319069949,
-        "gate_probabilities": {
-          "april_2026_positive_net_r": 0.9283436077197332,
-          "august_2025_positive_net_r": 0.9283436077197332,
-          "august_2026_positive_net_r": 0.9283436077197332,
-          "december_2025_positive_net_r": 0.9283436077197332,
-          "february_2026_positive_net_r": 0.9283436077197332,
-          "january_2026_positive_net_r": 0.9283436077197332,
-          "july_2026_positive_net_r": 0.9283436077197332,
-          "june_2026_positive_net_r": 0.9283436077197332,
-          "march_2026_positive_net_r": 0.9283436077197332,
-          "maximum_ambiguous_exits": 0.2857642729438801,
-          "maximum_overall_drawdown_r": 0.07165639228026681,
-          "maximum_pair_trade_share": 0.9283436077197332,
-          "maximum_single_fold_profit_share": 0.21423237085841212,
-          "may_2026_positive_net_r": 0.9283436077197332,
-          "minimum_active_months": 0.9283436077197332,
-          "minimum_bootstrap_mean_fold_net_r_lower": 0.499740905856944,
-          "minimum_bootstrap_probability_mean_positive": 0.4997012539016433,
-          "minimum_distinct_pairs": 0.9283436077197332,
-          "minimum_overall_profit_factor": 0.07165639228026681,
-          "minimum_profitable_fold_ratio": 0.35692707078811964,
-          "minimum_total_trades": 0.07165639228026681,
-          "minimum_worst_rolling_three_fold_net_r": 0.21443554158133288,
-          "neighbourhood_robustness": 0.07165639228026681,
-          "november_2025_positive_net_r": 0.9283436077197332,
-          "october_2025_positive_net_r": 0.9283436077197332,
-          "october_2026_positive_net_r": 0.9283436077197332,
-          "september_2025_positive_net_r": 0.9283436077197332,
-          "september_2026_positive_net_r": 0.9283436077197332
-        },
-        "nearest_distance": 0.011485152117683809,
-        "novelty": 0.03281472033623946,
-        "predicted_objective_percentile": 0.29916245852491624,
+        "nearest_distance": 0.021821789023599245,
+        "novelty": 0.06234796863885499,
+        "predicted_objective_percentile": 0.31975705115956776,
         "selection": "explore",
-        "uncertainty": 0.19323906956772643
+        "uncertainty": 0.19266468138636805
       }
     ],
     "selected_families": 4,
-    "training_run_ids_sha256": "e51e54c88bc63f4969a2a3bbb9ede504066a3ae9b6914360a8c6a2091b6aa7b5"
+    "training_run_ids_sha256": "119dde2766ea95c5f1c659221edbbdb50d832a5e02bb098edf9d83a841e7b42d"
   },
   "mode": "adaptive",
   "outcomes": [
     {
       "acceptance_passed": false,
-      "candidate": "adapt-56f4293034570a15",
+      "candidate": "adapt-5d200f88e4a187d3",
       "effect": "trade-changed",
       "objective": {
-        "negative_overall_drawdown_r": -4.71095,
-        "overall_profit_factor": 1.0871483395220471,
-        "total_net_r": 1.327845,
-        "total_trades": 27,
-        "worst_fold_net_r": -3.048062
+        "negative_overall_drawdown_r": -5.776040999999999,
+        "overall_profit_factor": 1.5717792860702033,
+        "total_net_r": 14.552525,
+        "total_trades": 54,
+        "worst_fold_net_r": -1.6861899999999999
       },
       "status": "discard"
     },
     {
       "acceptance_passed": false,
-      "candidate": "adapt-0122a9d9cccc04dd",
+      "candidate": "adapt-a4ecd10d039fa740",
       "effect": "trade-changed",
       "objective": {
-        "negative_overall_drawdown_r": -2.044608,
+        "negative_overall_drawdown_r": -0.0,
+        "overall_profit_factor": 1000000000000.0,
+        "total_net_r": 1.378723,
+        "total_trades": 1,
+        "worst_fold_net_r": 0
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-9b0d785d1011796f",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -2.6962200000000003,
+        "overall_profit_factor": 0.33947486657060105,
+        "total_net_r": -2.6962200000000003,
+        "total_trades": 5,
+        "worst_fold_net_r": -2.037326
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-ecef753e13705e73",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -4.660927000000001,
+        "overall_profit_factor": 1.3539778605365722,
+        "total_net_r": 11.911211999999999,
+        "total_trades": 71,
+        "worst_fold_net_r": -2.690657
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-75c494c4e455e710",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -4.716466000000002,
+        "overall_profit_factor": 1.2012308861087766,
+        "total_net_r": 9.016501,
+        "total_trades": 83,
+        "worst_fold_net_r": -1.9727559999999997
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-9bb17e4937cfa055",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -8.379594999999998,
+        "overall_profit_factor": 1.5567028109325693,
+        "total_net_r": 16.459865,
+        "total_trades": 70,
+        "worst_fold_net_r": -2.903728
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-68721a57b7135617",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -0.0,
+        "overall_profit_factor": 1000000000000.0,
+        "total_net_r": 1.328947,
+        "total_trades": 1,
+        "worst_fold_net_r": 0
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-c92d9b0c1a187cb2",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -0.0,
+        "overall_profit_factor": 1000000000000.0,
+        "total_net_r": 0,
+        "total_trades": 0,
+        "worst_fold_net_r": 0
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-f38930855063b58e",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -8.215765999999999,
+        "overall_profit_factor": 1.194413759547373,
+        "total_net_r": 7.711212,
+        "total_trades": 71,
+        "worst_fold_net_r": -5.6388
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-9a7f5c0d1b271992",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -5.688645999999999,
+        "overall_profit_factor": 1.0706672975817686,
+        "total_net_r": 1.5095639999999997,
+        "total_trades": 37,
+        "worst_fold_net_r": -4.084036
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-19cf59cc814128ea",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -0.0,
+        "overall_profit_factor": 1000000000000.0,
+        "total_net_r": 0,
+        "total_trades": 0,
+        "worst_fold_net_r": 0
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-db6625dda9adb1c0",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -4.444905,
+        "overall_profit_factor": 0.37555263719099724,
+        "total_net_r": -4.444905,
+        "total_trades": 9,
+        "worst_fold_net_r": -4.064465
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-530f03eb2a03faf5",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -3.03856,
+        "overall_profit_factor": 0.8654973247726715,
+        "total_net_r": -0.54704,
+        "total_trades": 8,
+        "worst_fold_net_r": -1.028571
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-18c51a114771649f",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -0.0,
+        "overall_profit_factor": 1000000000000.0,
+        "total_net_r": 0,
+        "total_trades": 0,
+        "worst_fold_net_r": 0
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "adapt-3d1eb06f438bd06b",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -1.013514,
         "overall_profit_factor": 0.0,
-        "total_net_r": -2.044608,
-        "total_trades": 2,
-        "worst_fold_net_r": -1.025
+        "total_net_r": -1.013514,
+        "total_trades": 1,
+        "worst_fold_net_r": -1.013514
       },
       "status": "discard"
     },
     {
       "acceptance_passed": false,
-      "candidate": "adapt-c791a8c430f75a60",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -7.66606,
-        "overall_profit_factor": 1.1228916319697217,
-        "total_net_r": 4.376201,
-        "total_trades": 62,
-        "worst_fold_net_r": -4.623256
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-c8f92660d0daebcb",
+      "candidate": "adapt-cf74c4fcdfa555ad",
       "effect": "trade-changed",
       "objective": {
         "negative_overall_drawdown_r": -0.0,
@@ -331,193 +487,24 @@
     },
     {
       "acceptance_passed": false,
-      "candidate": "adapt-c31ce1d2b5278f42",
+      "candidate": "g0657-ref-2068",
       "effect": "trade-changed",
       "objective": {
-        "negative_overall_drawdown_r": -4.960927,
-        "overall_profit_factor": 1.2297833961999465,
-        "total_net_r": 7.947576,
-        "total_trades": 73,
-        "worst_fold_net_r": -2.890657
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-0a18fae9c3afda84",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -4.6644120000000004,
-        "overall_profit_factor": 1.252466436650813,
-        "total_net_r": 4.619671,
-        "total_trades": 34,
-        "worst_fold_net_r": -3.041546
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-9f424a58dfbef024",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -3.756607,
-        "overall_profit_factor": 1.210909155228089,
-        "total_net_r": 5.795083999999999,
-        "total_trades": 52,
-        "worst_fold_net_r": -1.405577
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-a2029117ca1f30a6",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -0.0,
-        "overall_profit_factor": 1000000000000.0,
-        "total_net_r": 0,
-        "total_trades": 0,
-        "worst_fold_net_r": 0
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-fb143897ea460310",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -4.700159,
-        "overall_profit_factor": 1.4629275805956723,
-        "total_net_r": 11.297418,
+        "negative_overall_drawdown_r": -5.107098,
+        "overall_profit_factor": 1.2943428854740844,
+        "total_net_r": 9.587881,
         "total_trades": 49,
-        "worst_fold_net_r": -3.0491840000000003
+        "worst_fold_net_r": -2.6281980000000003
       },
       "status": "discard"
     },
     {
       "acceptance_passed": false,
-      "candidate": "adapt-201cb0909508f540",
+      "candidate": "g0657-ref-0372",
       "effect": "trade-changed",
       "objective": {
-        "negative_overall_drawdown_r": -4.059471,
-        "overall_profit_factor": 1.30943387623411,
-        "total_net_r": 10.437540999999998,
-        "total_trades": 73,
-        "worst_fold_net_r": -1.707315
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-5f25f2699ad0744d",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -3.432097999999999,
-        "overall_profit_factor": 0.43783596613615317,
-        "total_net_r": -3.432098,
-        "total_trades": 8,
-        "worst_fold_net_r": -3.0509310000000003
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-dd36788ac91ca95c",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -4.065016,
-        "overall_profit_factor": 0.4546268454599959,
-        "total_net_r": -3.326575,
-        "total_trades": 8,
-        "worst_fold_net_r": -4.065016
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-a8f51b5a057449e3",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -0.0,
-        "overall_profit_factor": 1000000000000.0,
-        "total_net_r": 0.46,
-        "total_trades": 1,
-        "worst_fold_net_r": 0
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-d18feba7af7e6f9e",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -2.019133,
-        "overall_profit_factor": 3.2045603845541106,
-        "total_net_r": 4.483485,
-        "total_trades": 7,
-        "worst_fold_net_r": -0.37760799999999994
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-f08987cad8c210d9",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -0.039216,
-        "overall_profit_factor": 0.0,
-        "total_net_r": -0.039216,
-        "total_trades": 1,
-        "worst_fold_net_r": -0.039216
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "adapt-8cb2b645a32135bd",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -6.864294,
-        "overall_profit_factor": 0.8133667878346373,
-        "total_net_r": -2.275001,
-        "total_trades": 23,
-        "worst_fold_net_r": -2.043598
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "g0657-ref-1982",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -6.191116,
-        "overall_profit_factor": 1.2054396609483358,
-        "total_net_r": 7.107832000000001,
-        "total_trades": 48,
-        "worst_fold_net_r": -2.126696
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "g0657-ref-6203",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -4.291439,
-        "overall_profit_factor": 1.7151076033605739,
-        "total_net_r": 15.468371,
-        "total_trades": 56,
-        "worst_fold_net_r": -2.224849
-      },
-      "status": "discard"
-    },
-    {
-      "acceptance_passed": false,
-      "candidate": "g0657-ref-0367",
-      "effect": "trade-changed",
-      "objective": {
-        "negative_overall_drawdown_r": -5.515389999999998,
-        "overall_profit_factor": 1.6562274006337727,
+        "negative_overall_drawdown_r": -5.316379999999999,
+        "overall_profit_factor": 1.6507670808787709,
         "total_net_r": 16.085826,
         "total_trades": 62,
         "worst_fold_net_r": -3.0342089999999997
@@ -526,25 +513,120 @@
     },
     {
       "acceptance_passed": false,
-      "candidate": "g0657-ref-3079",
+      "candidate": "g0657-ref-6209",
       "effect": "trade-changed",
       "objective": {
-        "negative_overall_drawdown_r": -5.085596000000001,
-        "overall_profit_factor": 1.115959010937595,
-        "total_net_r": 3.7767799999999996,
-        "total_trades": 53,
-        "worst_fold_net_r": -3.356004
+        "negative_overall_drawdown_r": -6.704628999999998,
+        "overall_profit_factor": 1.6080044093872055,
+        "total_net_r": 12.979182,
+        "total_trades": 55,
+        "worst_fold_net_r": -2.099849
+      },
+      "status": "discard"
+    },
+    {
+      "acceptance_passed": false,
+      "candidate": "g0657-ref-3469",
+      "effect": "trade-changed",
+      "objective": {
+        "negative_overall_drawdown_r": -6.234339,
+        "overall_profit_factor": 1.1768363215926998,
+        "total_net_r": 6.544102,
+        "total_trades": 76,
+        "worst_fold_net_r": -4.097871
       },
       "status": "discard"
     }
   ],
   "planned_candidates": [
     {
-      "name": "adapt-56f4293034570a15",
+      "name": "adapt-5d200f88e4a187d3",
       "parameters": {
-        "confirm_tf": "h4",
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 10,
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.4,
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [
+        "19811eaa20971abc",
+        "c22975bf01360a76"
+      ],
+      "parents": [
+        "adapt-4b2548bac08a56cd",
+        "adapt-775715725a76892a"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-a4ecd10d039fa740",
+      "parameters": {
+        "ema_slope_lookback": 3,
+        "min_efficiency": 0.075,
+        "research_track": "grid-0657",
+        "reward_risk": 1.4,
+        "tolerance_ticks": 0.5,
+        "volatility_filter": "low"
+      },
+      "parent_run_ids": [
+        "c22975bf01360a76",
+        "5397a8fc45665f9b"
+      ],
+      "parents": [
+        "adapt-775715725a76892a",
+        "adapt-d09f6c1c131ef2ae"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-9b0d785d1011796f",
+      "parameters": {
         "ema_slope_lookback": 8,
-        "min_efficiency": 0.15,
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.4,
+        "session_filter": "london",
+        "stop_mode": "confirmed_pivot",
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [
+        "c22975bf01360a76",
+        "bc19d63299074653"
+      ],
+      "parents": [
+        "adapt-775715725a76892a",
+        "adapt-fe01ddaf7083a26c"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-ecef753e13705e73",
+      "parameters": {
+        "ema_slope_lookback": 8,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.075,
+        "research_track": "grid-0657",
+        "reward_risk": 1.4,
+        "session_filter": "new_york",
+        "stop_buffer_ticks": 2,
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [
+        "c22975bf01360a76",
+        "30f5fbbcf1aea75b"
+      ],
+      "parents": [
+        "adapt-775715725a76892a",
+        "adapt-e605fb3f462d79d6"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-75c494c4e455e710",
+      "parameters": {
+        "ema_slope_lookback": 2,
+        "min_efficiency": 0.125,
         "research_track": "grid-0657",
         "reward_risk": 1.4,
         "tolerance_ticks": 0.5
@@ -560,256 +642,164 @@
       "selection": "crossover"
     },
     {
-      "name": "adapt-0122a9d9cccc04dd",
+      "name": "adapt-9bb17e4937cfa055",
       "parameters": {
-        "confirm_tf": "h4",
-        "ema_slope_lookback": 8,
+        "ema_slope_lookback": 9,
+        "exit_rule": "half",
         "min_efficiency": 0.1,
         "research_track": "grid-0657",
-        "reward_risk": 1.35,
+        "reward_risk": 1.4,
         "session_filter": "london",
-        "stop_mode": "confirmed_pivot",
         "tolerance_ticks": 0.5
       },
       "parent_run_ids": [
         "c22975bf01360a76",
-        "1fb92bbb84c12313"
-      ],
-      "parents": [
-        "adapt-775715725a76892a",
-        "adapt-0453dbff5eba0380"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-c791a8c430f75a60",
-      "parameters": {
-        "ema_slope_lookback": 3,
-        "min_efficiency": 0.125,
-        "research_track": "grid-0657",
-        "reward_risk": 1.5,
-        "session_filter": "new_york",
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [
-        "c22975bf01360a76",
-        "5397a8fc45665f9b"
-      ],
-      "parents": [
-        "adapt-775715725a76892a",
-        "adapt-d09f6c1c131ef2ae"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-c8f92660d0daebcb",
-      "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 7,
-        "min_efficiency": 0.1,
-        "research_track": "grid-0657",
-        "reward_risk": 1.4,
-        "session_filter": "new_york",
-        "stop_buffer_ticks": 2,
-        "tolerance_ticks": 0.5,
-        "volatility_filter": "low"
-      },
-      "parent_run_ids": [
-        "4f6644ae52f715b7",
-        "015ad2f77ca7a15a"
-      ],
-      "parents": [
-        "adapt-05b7272fecefb2b0",
-        "adapt-40fbad85183f727f"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-c31ce1d2b5278f42",
-      "parameters": {
-        "ema_slope_lookback": 6,
-        "exit_rule": "half_be",
-        "min_efficiency": 0.075,
-        "research_track": "grid-0657",
-        "reward_risk": 1.4,
-        "session_filter": "new_york",
-        "stop_buffer_ticks": 2,
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [
-        "c22975bf01360a76",
-        "bc19d63299074653"
-      ],
-      "parents": [
-        "adapt-775715725a76892a",
-        "adapt-fe01ddaf7083a26c"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-0a18fae9c3afda84",
-      "parameters": {
-        "ema_slope_lookback": 8,
-        "min_efficiency": 0.175,
-        "research_track": "grid-0657",
-        "reward_risk": 1.45,
-        "session_filter": "new_york",
-        "tolerance_ticks": 0.5,
-        "volatility_filter": "high"
-      },
-      "parent_run_ids": [
-        "c22975bf01360a76",
-        "e310a53b19e4f4f7"
-      ],
-      "parents": [
-        "adapt-775715725a76892a",
-        "adapt-5e8b70f09e2fdcf0"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-9f424a58dfbef024",
-      "parameters": {
-        "confirm_tf": "h4",
-        "ema_slope_lookback": 1,
-        "min_efficiency": 0.1,
-        "research_track": "grid-0657",
-        "reward_risk": 1.35,
-        "session_filter": "new_york",
-        "stop_buffer_ticks": 2,
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [
-        "1fb92bbb84c12313",
-        "c22975bf01360a76"
-      ],
-      "parents": [
-        "adapt-0453dbff5eba0380",
-        "adapt-775715725a76892a"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-a2029117ca1f30a6",
-      "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 8,
-        "min_efficiency": 0.1,
-        "research_track": "grid-0657",
-        "reward_risk": 1.4,
-        "session_filter": "new_york",
-        "stop_mode": "confirmed_pivot",
-        "tolerance_ticks": 0.5,
-        "volatility_filter": "low"
-      },
-      "parent_run_ids": [
-        "c22975bf01360a76",
-        "656ae56295ccde9b"
-      ],
-      "parents": [
-        "adapt-775715725a76892a",
-        "adapt-af487bcb863d02c7"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-fb143897ea460310",
-      "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 8,
-        "min_efficiency": 0.1,
-        "research_track": "grid-0657",
-        "reward_risk": 1.45,
-        "session_filter": "london",
-        "stop_buffer_ticks": 2,
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [
-        "1fb92bbb84c12313",
-        "e310a53b19e4f4f7"
-      ],
-      "parents": [
-        "adapt-0453dbff5eba0380",
-        "adapt-5e8b70f09e2fdcf0"
-      ],
-      "selection": "crossover"
-    },
-    {
-      "name": "adapt-201cb0909508f540",
-      "parameters": {
-        "ema_slope_lookback": 2,
-        "exit_rule": "breakeven",
-        "min_efficiency": 0.175,
-        "research_track": "grid-0657",
-        "reward_risk": 1.4,
-        "stop_buffer_ticks": 2,
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [
-        "4f6644ae52f715b7",
         "c5c175e112747bcc"
       ],
       "parents": [
-        "adapt-05b7272fecefb2b0",
+        "adapt-775715725a76892a",
         "adapt-f6d7d80aab54b96d"
       ],
       "selection": "crossover"
     },
     {
-      "name": "adapt-5f25f2699ad0744d",
+      "name": "adapt-68721a57b7135617",
       "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 8,
+        "ema_slope_lookback": 4,
         "min_efficiency": 0.1,
         "research_track": "grid-0657",
         "reward_risk": 1.35,
-        "stop_mode": "confirmed_pivot",
+        "session_filter": "london",
+        "stop_buffer_ticks": 2,
+        "tolerance_ticks": 0.5,
+        "volatility_filter": "low"
+      },
+      "parent_run_ids": [
+        "1fb92bbb84c12313",
+        "4f6644ae52f715b7"
+      ],
+      "parents": [
+        "adapt-0453dbff5eba0380",
+        "adapt-05b7272fecefb2b0"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-c92d9b0c1a187cb2",
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 8,
+        "min_efficiency": 0.075,
+        "research_track": "grid-0657",
+        "reward_risk": 1.5,
+        "session_filter": "new_york",
+        "tolerance_ticks": 0.5,
+        "volatility_filter": "low"
+      },
+      "parent_run_ids": [
+        "c22975bf01360a76",
+        "19811eaa20971abc"
+      ],
+      "parents": [
+        "adapt-775715725a76892a",
+        "adapt-4b2548bac08a56cd"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-f38930855063b58e",
+      "parameters": {
+        "ema_slope_lookback": 7,
+        "min_efficiency": 0.075,
+        "research_track": "grid-0657",
+        "reward_risk": 1.5,
+        "session_filter": "new_york",
+        "stop_buffer_ticks": 2,
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [
+        "1fb92bbb84c12313",
+        "015ad2f77ca7a15a"
+      ],
+      "parents": [
+        "adapt-0453dbff5eba0380",
+        "adapt-40fbad85183f727f"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-9a7f5c0d1b271992",
+      "parameters": {
+        "confirm_tf": "h4",
+        "ema_slope_lookback": 8,
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.45,
+        "stop_buffer_ticks": 2,
         "tolerance_ticks": 0.5
       },
       "parent_run_ids": [
         "c22975bf01360a76",
-        "656ae56295ccde9b"
+        "19811eaa20971abc"
       ],
       "parents": [
         "adapt-775715725a76892a",
-        "adapt-af487bcb863d02c7"
+        "adapt-4b2548bac08a56cd"
       ],
       "selection": "crossover"
     },
     {
-      "name": "adapt-dd36788ac91ca95c",
+      "name": "adapt-19cf59cc814128ea",
       "parameters": {
-        "confirm_tf": "h1",
         "ema_slope_lookback": 3,
-        "min_efficiency": 0.075,
+        "min_efficiency": 0.1,
         "research_track": "grid-0657",
         "reward_risk": 1.4,
         "session_filter": "new_york",
         "stop_mode": "confirmed_pivot",
-        "tolerance_ticks": 0.5
+        "tolerance_ticks": 0.5,
+        "volatility_filter": "low"
       },
       "parent_run_ids": [
-        "19811eaa20971abc",
-        "c22975bf01360a76"
+        "c22975bf01360a76",
+        "19811eaa20971abc"
       ],
       "parents": [
-        "adapt-4b2548bac08a56cd",
-        "adapt-775715725a76892a"
+        "adapt-775715725a76892a",
+        "adapt-4b2548bac08a56cd"
       ],
       "selection": "crossover"
     },
     {
-      "name": "adapt-a8f51b5a057449e3",
+      "name": "adapt-db6625dda9adb1c0",
       "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 11,
-        "exit_rule": "half_be",
-        "min_efficiency": 0.2,
+        "ema_slope_lookback": 5,
+        "min_efficiency": 0.1,
         "research_track": "grid-0657",
-        "reward_risk": 1.65,
-        "session_filter": "london",
-        "stop_buffer_ticks": 3,
+        "reward_risk": 1.35,
+        "stop_buffer_ticks": 2,
         "stop_mode": "confirmed_pivot",
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [
+        "1fb92bbb84c12313",
+        "19811eaa20971abc"
+      ],
+      "parents": [
+        "adapt-0453dbff5eba0380",
+        "adapt-4b2548bac08a56cd"
+      ],
+      "selection": "crossover"
+    },
+    {
+      "name": "adapt-530f03eb2a03faf5",
+      "parameters": {
+        "ema_slope_lookback": 16,
+        "exit_rule": "half_be",
+        "min_efficiency": 0.475,
+        "research_track": "grid-0657",
+        "reward_risk": 1.6,
+        "session_filter": "london",
         "tolerance_ticks": 0.5,
         "volatility_filter": "high"
       },
@@ -818,34 +808,50 @@
       "selection": "exploration"
     },
     {
-      "name": "adapt-d18feba7af7e6f9e",
+      "name": "adapt-18c51a114771649f",
       "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 12,
+        "ema_slope_lookback": 17,
         "exit_rule": "half",
-        "min_efficiency": 0.5,
+        "min_efficiency": 0.475,
         "research_track": "grid-0657",
-        "reward_risk": 2.3,
-        "session_filter": "new_york",
-        "stop_buffer_ticks": 3,
-        "tolerance_ticks": 0.5,
-        "volatility_filter": "high"
-      },
-      "parent_run_ids": [],
-      "parents": [],
-      "selection": "exploration"
-    },
-    {
-      "name": "adapt-f08987cad8c210d9",
-      "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 13,
-        "exit_rule": "breakeven",
-        "min_efficiency": 0.275,
-        "research_track": "grid-0657",
-        "reward_risk": 2.95,
+        "reward_risk": 1.7,
         "session_filter": "new_york",
         "stop_buffer_ticks": 4,
+        "tolerance_ticks": 0.5,
+        "volatility_filter": "low"
+      },
+      "parent_run_ids": [],
+      "parents": [],
+      "selection": "exploration"
+    },
+    {
+      "name": "adapt-3d1eb06f438bd06b",
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 18,
+        "exit_rule": "half",
+        "min_efficiency": 0.475,
+        "research_track": "grid-0657",
+        "reward_risk": 1.8,
+        "stop_buffer_ticks": 2,
+        "stop_mode": "confirmed_pivot",
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [],
+      "parents": [],
+      "selection": "exploration"
+    },
+    {
+      "name": "adapt-cf74c4fcdfa555ad",
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 19,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.475,
+        "research_track": "grid-0657",
+        "reward_risk": 1.9,
+        "session_filter": "london",
+        "stop_buffer_ticks": 5,
         "stop_mode": "confirmed_pivot",
         "tolerance_ticks": 0.5,
         "volatility_filter": "high"
@@ -855,27 +861,56 @@
       "selection": "exploration"
     },
     {
-      "name": "adapt-8cb2b645a32135bd",
-      "parameters": {
-        "confirm_tf": "h4",
-        "ema_slope_lookback": 14,
-        "exit_rule": "half_be",
-        "min_efficiency": 0.05,
-        "research_track": "grid-0657",
-        "reward_risk": 1.55,
-        "stop_buffer_ticks": 5,
-        "tolerance_ticks": 0.5,
-        "volatility_filter": "high"
-      },
-      "parent_run_ids": [],
-      "parents": [],
-      "selection": "exploration"
-    },
-    {
-      "name": "g0657-ref-1982",
+      "name": "g0657-ref-2068",
       "parameters": {
         "ema_slope_lookback": 6,
         "min_efficiency": 0.3,
+        "research_track": "grid-0657",
+        "reward_risk": 2.5,
+        "stop_buffer_ticks": 2,
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [],
+      "parents": [],
+      "selection": "grid"
+    },
+    {
+      "name": "g0657-ref-0372",
+      "parameters": {
+        "ema_slope_lookback": 6,
+        "exit_rule": "half",
+        "min_efficiency": 0.2,
+        "research_track": "grid-0657",
+        "reward_risk": 2.75,
+        "session_filter": "london",
+        "stop_buffer_ticks": 5,
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [],
+      "parents": [],
+      "selection": "grid"
+    },
+    {
+      "name": "g0657-ref-6209",
+      "parameters": {
+        "ema_slope_lookback": 7,
+        "exit_rule": "half_be",
+        "min_efficiency": 0.2,
+        "research_track": "grid-0657",
+        "reward_risk": 3.0,
+        "session_filter": "london",
+        "tolerance_ticks": 0.5
+      },
+      "parent_run_ids": [],
+      "parents": [],
+      "selection": "grid"
+    },
+    {
+      "name": "g0657-ref-3469",
+      "parameters": {
+        "ema_slope_lookback": 5,
+        "exit_rule": "half",
+        "min_efficiency": 0.15,
         "research_track": "grid-0657",
         "reward_risk": 3.0,
         "stop_buffer_ticks": 3,
@@ -884,55 +919,9 @@
       "parent_run_ids": [],
       "parents": [],
       "selection": "grid"
-    },
-    {
-      "name": "g0657-ref-6203",
-      "parameters": {
-        "ema_slope_lookback": 7,
-        "exit_rule": "half",
-        "min_efficiency": 0.2,
-        "research_track": "grid-0657",
-        "reward_risk": 2.75,
-        "session_filter": "london",
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [],
-      "parents": [],
-      "selection": "grid"
-    },
-    {
-      "name": "g0657-ref-0367",
-      "parameters": {
-        "ema_slope_lookback": 6,
-        "exit_rule": "breakeven",
-        "min_efficiency": 0.2,
-        "research_track": "grid-0657",
-        "reward_risk": 1.25,
-        "session_filter": "london",
-        "stop_buffer_ticks": 5,
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [],
-      "parents": [],
-      "selection": "grid"
-    },
-    {
-      "name": "g0657-ref-3079",
-      "parameters": {
-        "ema_slope_lookback": 5,
-        "min_efficiency": 0.2,
-        "research_track": "grid-0657",
-        "reward_risk": 1.75,
-        "session_filter": "new_york",
-        "stop_buffer_ticks": 2,
-        "tolerance_ticks": 0.5
-      },
-      "parent_run_ids": [],
-      "parents": [],
-      "selection": "grid"
     }
   ],
-  "reopened_by_coach": 6738,
+  "reopened_by_coach": 6722,
   "schema_version": 1,
-  "untested": 6738
+  "untested": 6722
 }
