@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from autoresearch import adaptive
 from autoresearch.bootstrap_benchmark import bootstrap_proposal_space
+from autoresearch.run_experiment import _read_ledger
 from autoresearch.evaluator import load_candidate, load_policy
 from autoresearch.nightly_batch import LOCKED_SESSION_PARAMETERS, proposal_space, select_proposals
 from autoresearch.phase1_validation import policy_profile_sha256
@@ -78,6 +80,12 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         if search != expected:
             raise ValueError("Nightly policy changed protected settings or omitted a monthly fold")
         phase1_profile = policy_profile_sha256(search)
+        if len(available) < 12:
+            records, _ = _read_ledger(root / "autoresearch/results.jsonl")
+            available.extend(adaptive.generate(
+                records, search, root / "autoresearch/playbook.md", 12 - len(available),
+                reserved=[row.parameters for row in available],
+            ))
     phase1_folds = phase1_policy["folds"]
     phase1_by_name = {row["name"]: row for row in phase1_folds}
     candidate = load_candidate(root / "autoresearch" / "candidate.py")

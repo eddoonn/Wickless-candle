@@ -10,6 +10,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from autoresearch import history
+
 
 OBJECTIVE_KEYS = (
     "worst_fold_net_r",
@@ -197,35 +199,44 @@ def append_attempt(
         )
         handle.flush()
         os.fsync(handle.fileno())
+    cache = history.cache_for(path.with_name("results.jsonl"))
+    if cache and path.name == "attempts.log" and "attempts" in cache:
+        cache["attempts"].append(attempt)
     return attempt
 
 
 def read_attempts(path: Path) -> list[Attempt]:
-    if not path.exists():
-        return []
+    cache = history.cache_for(path.with_name("results.jsonl"))
+    if cache and path.name == "attempts.log":
+        if "attempts" not in cache:
+            cache["attempts"] = _parse_attempts(csv.reader(history.lines(path)))
+        return cache["attempts"]
+    return _parse_attempts(csv.reader(history.lines(path)))
+
+
+def _parse_attempts(rows) -> list[Attempt]:
     attempts: list[Attempt] = []
-    with path.open("r", encoding="utf-8", newline="") as handle:
-        for line_number, row in enumerate(csv.reader(handle), 1):
-            if not row:
-                continue
-            if len(row) != 5:
-                raise ValueError(
-                    f"attempts.log line {line_number} must contain exactly five fields"
-                )
-            timestamp, description, category, score, decision = row
-            datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-            if not _category_is_valid(category):
-                raise ValueError(
-                    f"attempts.log line {line_number} has invalid category {category}"
-                )
-            parse_score(score)
-            if decision not in {"KEPT", "DISCARDED"}:
-                raise ValueError(
-                    f"attempts.log line {line_number} has invalid decision {decision}"
-                )
-            attempts.append(
-                Attempt(timestamp, description, category, score, decision)
+    for line_number, row in enumerate(rows, 1):
+        if not row:
+            continue
+        if len(row) != 5:
+            raise ValueError(
+                f"attempts.log line {line_number} must contain exactly five fields"
             )
+        timestamp, description, category, score, decision = row
+        datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        if not _category_is_valid(category):
+            raise ValueError(
+                f"attempts.log line {line_number} has invalid category {category}"
+            )
+        parse_score(score)
+        if decision not in {"KEPT", "DISCARDED"}:
+            raise ValueError(
+                f"attempts.log line {line_number} has invalid decision {decision}"
+            )
+        attempts.append(
+            Attempt(timestamp, description, category, score, decision)
+        )
     return attempts
 
 

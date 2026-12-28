@@ -315,6 +315,8 @@ jobs:
               path for path in changed
               if path not in allowed_exact
               and not (path.startswith("autoresearch/runs/") and path.endswith(".json"))
+              and not (path.startswith(("autoresearch/runs/history/", "autoresearch/runs/batches/"))
+                       and path.endswith(".json.gz"))
           ]
           if forbidden:
               raise SystemExit("Protected files changed during research: " + ", ".join(forbidden))

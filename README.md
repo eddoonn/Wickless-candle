@@ -207,9 +207,12 @@ rolling [grid-0657 study](autoresearch/README.md#grid-0657-study) varies targets
 stop placement, filters and exit management in simulation. Stop-distance bounds,
 spread and cost limits, slippage and one-position safeguards stay fixed.
 
-The [research worker](autoresearch/README.md) can run back-to-back batches
-of 20 experiments on GitHub. The [latest checkpoint](autoresearch/runs/continuous.json)
-shows the number of untested settings and the last run. The worker evaluates new parameter sets
+The [research worker](autoresearch/README.md#continuous-research) runs back-to-back
+batches of 20 experiments on GitHub. It generates new settings from the strongest
+distinct historical results and explores alternatives even after the fixed grid
+is exhausted. The [latest checkpoint](autoresearch/runs/continuous.json) records
+new experiment counts, the fixed queue, the last run and any finalist awaiting review.
+The worker evaluates new parameter sets
 across seven major FX pairs. It uses Dukascopy for August 2025 through July
 2026, then adds complete Exness months starting in August 2026. It reserves
 the previous and current months to check the selected settings against
@@ -220,8 +223,9 @@ over 162 simulated trades and failed validation. One R is the original risk
 per trade. Historical returns do not establish future profitability.
 
 After every 20 worker attempts the coach reviews search priorities. Its
-automated pauses can reopen for untried settings. An empty eligible pool fails
-the job. See the [ML registry](wickless_ml/registry.json) for deployment status.
+automated pauses can reopen for untried settings. A validated improvement with
+positive later FX returns pauses continuous research for human review.
+See the [ML registry](wickless_ml/registry.json) for deployment status.
 Without a validated model the scanner applies only the strategy rules.
 
 ## Historical statistics and backtest

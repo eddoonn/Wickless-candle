@@ -63,6 +63,8 @@ def _insert_phase1_line(message: str, validation: dict[str, Any] | None) -> str:
 
 def latest_nightly_summary(runs: Path) -> dict[str, Any]:
     paths = list(runs.glob("nightly-*.json"))
+    if (runs / "last-batch.json").exists():
+        paths.append(runs / "last-batch.json")
     if not paths:
         raise FileNotFoundError("No nightly summary was produced")
     latest = max(paths, key=lambda path: path.stat().st_mtime_ns)

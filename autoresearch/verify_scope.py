@@ -35,6 +35,8 @@ def verify(paths: list[str]) -> list[str]:
         for path in paths
         if path not in ALLOWED_EXACT
         and not (path.startswith(ALLOWED_PREFIX) and path.endswith(".json"))
+        and not (path.startswith(("autoresearch/runs/history/", "autoresearch/runs/batches/"))
+                 and path.endswith(".json.gz"))
     ]
 
 
