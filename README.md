@@ -124,7 +124,7 @@ open **Settings → Secrets and variables → Actions**.
 3. Run the live workflow during market hours and verify the feed and symbols in
    `live-data-status.json`. Switch the variable back to `dukascopy` to revert.
    Avoid switching with active simulated positions. Provider candles differ.
-   Research benchmarks continue to use Dukascopy data.
+   The research data sources are independent of the live feed selection.
 
 Once OANDA is configured, **Rolling three-year OANDA validation** adds a
 separate monthly test of the seven FX majors. Its final three months are
@@ -212,6 +212,10 @@ batches of 20 experiments on GitHub. It generates new settings from the stronges
 distinct historical results and explores alternatives even after the fixed grid
 is exhausted. The [latest checkpoint](autoresearch/runs/continuous.json) records
 new experiment counts, the fixed queue, the last run and any finalist awaiting review.
+The [research benchmark](autoresearch/runs/research-benchmark.json) tracks the best
+eligible result across comparable batches. The [selection rule](autoresearch/README.md#research-benchmark)
+rewards net profit and profitable months and penalizes drawdown. The search can
+learn from a promising result while it still has outstanding validation checks.
 The worker evaluates new parameter sets
 across seven major FX pairs. It uses Dukascopy for August 2025 through July
 2026, then adds complete Exness months starting in August 2026. It reserves

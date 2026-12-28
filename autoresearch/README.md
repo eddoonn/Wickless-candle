@@ -12,7 +12,7 @@ This directory runs controlled strategy experiments while protecting production 
 
 ## Scoring and operation
 
-Nightly runs start with the 12 monthly Dukascopy folds in `walk_forward_policy.json`. The generated `runs/search-policy.json` adds monthly Exness folds from August 2026. A December 2026 run searches through October and reserves November and December. The boundary advances monthly. The separate production report and ML training keep their original data policies. Candidates must pass every hard gate and beat the incumbent objective. Every experiment appends one ledger record and one attempt row.
+Nightly runs start with the 12 monthly Dukascopy folds in `walk_forward_policy.json`. The generated `runs/search-policy.json` adds monthly Exness folds from August 2026. A December 2026 run searches through October and reserves November and December. The boundary advances monthly. The separate production report and ML training keep their original data policies. Only strict validation requires passing every hard gate and beating the incumbent objective. Every experiment appends one ledger record and one attempt row.
 
 ## Grid-0657 study
 
@@ -23,7 +23,7 @@ The rolling search replays grid-0657 once under a new validation profile. It kee
 - High and low volatility compare the previous M15 ATR(14) with the mean of the 96 preceding ATR readings, using at least 120% or at most 80%. The consolidation filter requires absolute net movement over the prior 12 bars divided by total movement to reach 0.20 or 0.35.
 - At +1R, sell or cover half, move the stop to entry from the next bar, or do both. Partial exits count as one trade with a weighted exit and proportionate costs. A stop at entry still pays slippage. When a stop and profit fill compete on one bar, count the stop first and flag ambiguity. Managed exits require a target above 1R.
 
-For rolling runs, at least two-thirds of the months (rounded up) must each have at least two closed trades. With 15 months this means 10 active months, at least 60 total trades and at least 9 profitable months. June and July 2026 still count. Only the original static policies retain separate ten-trade minimums for those months. Profit factor, drawdown, consistency, bootstrap, neighbourhood and other gates stay in place. The live scanner keeps its original rules.
+For strict validation in rolling runs, at least two-thirds of the months (rounded up) must each have at least two closed trades. With 15 months this means 10 active months, at least 60 total trades and at least 9 profitable months. June and July 2026 still count. Only the original static policies retain separate ten-trade minimums for those months. Profit factor, drawdown, consistency, bootstrap, neighbourhood and other gates stay in place. The live scanner keeps its original rules.
 
 ### Follow-up around g0657-0666
 
@@ -45,9 +45,21 @@ After 20 worker attempts the coach reviews search priorities. If all categories 
 
 ## Continuous research
 
+### Research benchmark
+
+The rolling worker selects the best eligible trade change in each batch and tracks the strongest across the complete ledger, including archived trials with a strict `discard` verdict. Only results from the same production release and validation profile compete. A new period, data hash or policy starts a fresh comparison. Until a qualifying result exists the worker uses the validation incumbent as its reference.
+
+Eligibility requires positive net R after costs and the existing coverage checks. The current policy requires at least 60 trades, at least two trades in two-thirds of the months, at least three pairs and at most 60% of trades from one pair. Every month counts toward the profitable share, including quiet months.
+
+`score = net R × (profitable months / all months) / max(1, drawdown in R)`
+
+The 1R floor limits the advantage of tiny drawdowns. Higher net R, more profitable months, lower drawdown and then more trades break ties in that order. Exact ties retain the earlier trial. For example, a +15.64R result with 9 of 15 profitable months and 4.09R drawdown scores about 2.29. It outranks a losing reference even if it misses the strict 4R limit.
+
+The worker verifies the selected report against its ledger hash and saves [the research benchmark](runs/research-benchmark.json). In the [latest batch](runs/last-batch.json), `research_selection` shows the starting benchmark, the batch pick and the resulting benchmark. The strict ledger status and `incumbent.json` remain independent. Reserved returns never enter either ranking. Research selection cannot change live settings or pause the worker.
+
 ### Automatic generation
 
-Each batch re-ranks grid-0657 experiments from the same production release, search period, price hashes and validation policy. Parents must be net positive and meet the total trade minimum. Pick up to 12 distinct outcomes, preferring fewer failed base gates, higher net R relative to drawdown, then better worst-month returns. The automatic coach guides the fixed queue. Handwritten exclusions apply throughout.
+Each batch reserves the first parent slot for the strongest eligible grid-0657 result on the same release and validation profile. The remaining slots favour fewer failed base gates, higher net R relative to drawdown, then better worst-month returns. Up to 12 distinct parent outcomes must be net positive and meet the total trade minimum. The automatic coach guides the fixed queue. Handwritten exclusions apply throughout.
 
 Normally 12 experiments vary one or two controls of a parent or combine settings from two parents, four explore the wider space and four come from the existing optimizer. If no parents qualify, fresh exploration fills their slots. Once the queue empties, the generator supplies the whole batch. It samples discrete, bounded combinations without replacement, including 0.05R target steps and 0.025 efficiency steps. It rejects redundant defaults, invalid combinations and previously tested parameters. The search is finite. If all permitted configurations are exhausted or blocked, it idles instead of duplicating trials.
 
@@ -55,7 +67,7 @@ The [latest batch](runs/last-batch.json) records each proposal, its parent names
 
 ### Stop and review
 
-The worker freezes the best positive validation pass that beat the incumbent before loading later prices. If there is no such improvement it checks a diagnostic candidate only. A passing improvement must also be positive after costs over closed trades in the reserved FX window with zero ambiguous exits. Gold remains diagnostic. The later check can pause the chain for review. It cannot alter the search scores, incumbent tests or the live scanner. Even a positive later check can have a small sample. Repeated checks on overlapping windows increase selection risk.
+The worker freezes the best positive validation pass that beat the incumbent before loading later prices. If there is no such improvement it checks the research pick or, when none qualifies, a diagnostic candidate. A passing improvement must also be positive after costs over closed trades in the reserved FX window with zero ambiguous exits. Gold remains diagnostic. The later check can pause the chain for review. It cannot alter the search scores, incumbent tests or the live scanner. Even a positive later check can have a small sample. Repeated checks on overlapping windows increase selection risk.
 
 When this condition is met, `runs/winner.json` records the full search report and later FX metrics. The worker saves the batch, suppresses successor dispatches and ignores scheduled continuous restarts while `runs/continuous.json` has a winner. Review the candidate before changing that state. Live settings remain separate.
 
