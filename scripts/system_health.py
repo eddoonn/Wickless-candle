@@ -45,7 +45,7 @@ def _check(name: str, passed: bool, detail: str, *, warning: bool = False) -> Ch
 def audit(root: Path = ROOT) -> dict[str, Any]:
     regular = proposal_space()
     available = select_proposals(
-        root / "autoresearch/results.jsonl", 12, root / "autoresearch/playbook.md"
+        root / "autoresearch/results.jsonl", 12, root / "autoresearch/playbook.md", expanded=True
     )
     bootstrap = bootstrap_proposal_space()
     all_proposals = [*regular, *bootstrap]

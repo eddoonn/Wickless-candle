@@ -85,6 +85,42 @@ class StudyTests(unittest.TestCase):
         self.assertIn("union", {v["session_filter"] for v in variants})
         self.assertGreater(parameter_distance({}, params, params), 0)
 
+    def test_refinements_are_novel_and_start_with_isolated_changes(self):
+        first = list(grid.study_parameters())
+        self.assertEqual(first[666], grid.CENTRE)
+        extra = list(grid.refinements())
+        self.assertEqual(len(extra), 8849)
+        def effective(row):
+            return grid.ResearchConfig(**row)
+
+        original = {effective(row) for row in first}
+        settings = {effective(row) for row, _ in extra}
+        self.assertFalse(original.intersection(settings))
+        self.assertEqual(len(settings), len(extra))
+        near = [p for p, distance in extra if distance == 1]
+        self.assertEqual(len(near), 20)
+        for row in near:
+            centre = vars(effective(grid.CENTRE))
+            self.assertEqual(sum(v != centre[k] for k, v in vars(effective(row)).items()), 1)
+
+        tried = {nightly_batch.parameter_signature(p) for p in first}
+        with TemporaryDirectory() as tmp, patch.object(
+            nightly_batch, "tested_signatures", return_value=tried
+        ):
+            def plan():
+                return nightly_batch.plan_proposals(
+                    Path(tmp) / "ledger", 20, Path(tmp) / "book",
+                    policy={"research_profile": grid.PROFILE},
+                    incumbent_objective=None, optimizer_policy=None,
+                )
+            self.assertEqual([p.parameters for p in plan().proposals], near)
+            tried.update(nightly_batch.parameter_signature(p) for p in near)
+            next_batch = plan().proposals
+            self.assertEqual(len(next_batch), 20)
+            self.assertTrue(all(p.name.startswith("g0657-ref-") for p in next_batch))
+            self.assertTrue(all(nightly_batch.parameter_signature(p.parameters) not in tried
+                                for p in next_batch))
+
     def test_ten_of_fifteen_months_no_special_month_no_reduction_to_total(self):
         base = evaluator.load_policy(nightly_batch.HERE / "walk_forward_policy.json")
         policy = rolling.extend(base, date(2026, 11, 1), dict.fromkeys(rolling.FX, "a" * 64))

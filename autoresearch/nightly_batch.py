@@ -203,7 +203,25 @@ def proposal_space() -> list[Proposal]:
             description=f"Grid-0657 with {changes}." if i else "Replay grid-0657 unchanged.",
             parameters=parameters,
         ))
+    for i, (parameters, distance) in enumerate(grid0657.refinements(), 1):
+        changes = ", ".join(f"{k}={v}" for k, v in parameters.items() if grid0657.SEED.get(k) != v)
+        prefix = "near" if distance == 1 else "ref"
+        proposals.append(Proposal(
+            name=f"g0657-{prefix}-{i:04d}",
+            description=f"Grid-0657 with {changes}.",
+            parameters=parameters,
+        ))
     return proposals
+
+
+def _study_stage(proposal: Proposal) -> str:
+    if proposal.name.startswith("g0657-near-"):
+        return "neighbours"
+    if proposal.name.startswith("g0657-ref-"):
+        return "refinements"
+    if len(proposal.parameters) <= len(grid0657.SEED) + 1:
+        return "controls"
+    return "combinations"
 
 
 def tested_signatures(ledger: Path) -> set[str]:
@@ -323,8 +341,8 @@ def _eligible_candidate_points(
         ranks = [priority_order[category] for category in categories if category in priority_order]
         priority_rank = min(ranks) if ranks else len(priority_order)
         paused = bool(blocked.intersection(categories))
-        if auto and "research_track" in params and len(params) <= len(grid0657.SEED) + 1:
-            paused = False  # finish the requested single-change comparisons first
+        if auto and "research_track" in params and _study_stage(proposal) in ("controls", "neighbours"):
+            paused = False  # finish each set of single-change comparisons first
         (deferred if paused else eligible).append(
             (
                 proposal,
@@ -368,9 +386,14 @@ def plan_proposals(
     expanded = policy.get("research_profile") == grid0657.PROFILE
     eligible, pool = _eligible_candidate_points(ledger, playbook, batch_size, expanded=expanded)
     study = [(p, point) for p, point in eligible if "research_track" in p.parameters]
-    if study:
-        eligible = study
-    initial = [p for p, _ in study if len(p.parameters) <= len(grid0657.SEED) + 1]
+    initial = []
+    for stage in ("controls", "combinations", "neighbours", "refinements"):
+        group = [(p, point) for p, point in study if _study_stage(p) == stage]
+        if group:
+            eligible = group
+            if stage in ("controls", "neighbours"):
+                initial = [p for p, _ in group]
+            break
     if not eligible:
         raise RuntimeError(
             "No eligible untested proposals. "
@@ -388,10 +411,10 @@ def plan_proposals(
         fallback = initial[:batch_size]
         diagnostics = {
             "schema_version": 1, "model_version": "phase2-constrained-kernel-v1",
-            "mode": "grid-0657-controls", "observations": 0,
+            "mode": f"grid-0657-{stage}", "observations": 0,
             "candidate_pool": len(initial), "exploit_count": 0,
             "explore_count": len(fallback), "selected": [],
-            "reason": "Replay the control and isolate each change before combining settings.",
+            "reason": "Isolate each change before combining settings.",
         }
     elif incumbent_objective is None:
         diagnostics = {
@@ -642,6 +665,8 @@ def discord_summary(summary: dict[str, Any]) -> str:
     optimizer_mode = optimizer.get("mode", "unknown")
     if optimizer_mode == "grid-0657-controls":
         optimizer_line = "Grid-0657 replay and single-change experiments"
+    elif optimizer_mode == "grid-0657-neighbours":
+        optimizer_line = "Single changes around g0657-0666"
     elif optimizer_mode == "constrained-surrogate":
         optimizer_line = (
             f"Optimizer: Phase 2 | exploit {optimizer.get('exploit_count', 0)} | "

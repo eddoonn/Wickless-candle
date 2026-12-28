@@ -27,6 +27,18 @@ AXES = (
 )
 INITIAL_COUNT = 1 + sum(len(values) for _, values in AXES)
 
+# Freeze the follow-up around the highest net R in the original 822 search
+# reports. Do not read reserved prices, forward results or later leaderboard rows.
+CENTRE = {**SEED, "stop_buffer_ticks": 3, "session_filter": "london", "min_efficiency": 0.20}
+REFINEMENTS = {
+    "ema_slope_lookback": (6, 5, 7),
+    "min_efficiency": (0.20, 0.15, 0.25, 0.10, 0.30, 0.05),
+    "stop_buffer_ticks": (3, 2, 4, 1, 5),
+    "session_filter": ("london", "union", "new_york"),
+    "reward_risk": (2.0, 1.75, 2.25, 1.5, 2.5, 1.25, 2.75, 1.0, 3.0),
+    "exit_rule": ("fixed", "breakeven", "half", "half_be"),
+}
+
 
 def study_parameters():
     """Freeze the control, then every single change, then pairs and triples."""
@@ -39,6 +51,25 @@ def study_parameters():
                 if params.get("reward_risk") == 1 and "exit_rule" in params:
                     continue  # the first scale-out would coincide with the final target
                 yield {**SEED, **params}
+
+
+def refinements():
+    """Emit unseen, canonical settings and their number of changes from g0657-0666."""
+    seen = {frozenset(p.items()) for p in study_parameters()}
+    defaults = ResearchConfig()
+    for values in product(*REFINEMENTS.values()):
+        changes = dict(zip(REFINEMENTS, values))
+        if changes["reward_risk"] == 1 and changes["exit_rule"] != "fixed":
+            continue
+        # The original grid represents default settings by omitting the key.
+        params = {**SEED, **{k: v for k, v in changes.items()
+                             if k in SEED or v != getattr(defaults, k)}}
+        signature = frozenset(params.items())
+        if signature in seen:
+            continue
+        seen.add(signature)
+        distance = sum(v != CENTRE.get(k, getattr(defaults, k)) for k, v in changes.items())
+        yield params, distance
 
 
 @dataclass(frozen=True)
