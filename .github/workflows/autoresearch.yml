@@ -59,3 +59,7 @@ jobs:
           build(["EURUSD"], date(2026, 8, 1), date(2026, 9, 1),
                 Path(".runtime-data/cache"), Path(".runtime-data/smoke"))
           PY
+
+      - name: Prepare and verify the 2025 comparison
+        if: github.event_name == 'workflow_dispatch'
+        uses: ./.github/actions/calendar-2025

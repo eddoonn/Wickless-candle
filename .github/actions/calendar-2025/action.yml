@@ -1,0 +1,29 @@
+name: Prepare verified 2025 research bars
+description: Build on a cache miss and verify the compressed bid/ask inputs before use.
+runs:
+  using: composite
+  steps:
+    - name: Restore calendar-year research bars
+      id: bars
+      uses: actions/cache/restore@v4
+      with:
+        path: .runtime-data/autoresearch-datasets/calendar-2025
+        key: calendar-2025-v1-${{ hashFiles('autoresearch/calendar_2025.json') }}
+
+    - name: Aggregate 2025 tick archives
+      if: steps.bars.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        python -m pip install --disable-pip-version-check --only-binary=:all: pandas==3.0.5 pyarrow==27.0.0
+        python -m scripts.prepare_calendar_2025 --data-root .runtime-data/autoresearch-datasets --cache .runtime-data/year-inputs
+
+    - name: Validate all dates, pair lists and price hashes
+      shell: bash
+      run: python -m scripts.prepare_calendar_2025 --verify-only --data-root .runtime-data/autoresearch-datasets --cache .runtime-data/year-inputs
+
+    - name: Save verified calendar-year bars
+      if: steps.bars.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .runtime-data/autoresearch-datasets/calendar-2025
+        key: calendar-2025-v1-${{ hashFiles('autoresearch/calendar_2025.json') }}
