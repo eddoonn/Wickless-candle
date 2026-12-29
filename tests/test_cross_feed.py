@@ -109,6 +109,36 @@ class PairedTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Invalid calendar benchmark"):
                 nightly_batch._seed_report(args, self.policy)
 
+    def test_replays_supply_new_parents_without_writing_or_rescoring_the_old_ledger(self):
+        args = SimpleNamespace(runs=self.root, data_root=self.root, ledger=self.root / "results.jsonl")
+        source = self.record(self.year, name=cf.REPLAYS[0])
+        source["candidate"] = dict(name="earlier", description="original",
+                                   parameters=dict(cf.SEED, reward_risk=1.3), source_sha256="0"*64)
+        source["validation_profile_sha256"] = "stale"
+
+        def replay(candidate, data_root, policy):
+            result = self.record(self.year)
+            result.update(candidate=vars(candidate), production_baseline_sha=policy["production_baseline_sha"],
+                          folds={}, overall={"net_r": 10 if candidate.name == "earlier" else 6})
+            result["validation"]["profile_sha256"] = policy_profile_sha256(policy)
+            if candidate.name == cf.SEED_NAME:
+                result["objective"]["total_net_r"] = -5
+            return result
+
+        with patch.object(evaluator, "evaluate", side_effect=replay) as evaluate, \
+                patch.object(nightly_batch, "_read_ledger", return_value=([source], "hash")):
+            rows = nightly_batch._calendar_replays(args, self.policy)
+            self.assertEqual([r["run_id"] for r in rows], [source["run_id"]])
+            self.assertEqual(adaptive.parents([source, *rows], self.policy), rows)
+            snapshot = nightly_batch._research_snapshot(args, self.policy, None, rows)
+            self.assertTrue(snapshot["calendar_replay"])
+            self.assertEqual(snapshot["name"], "earlier")
+            self.assertEqual(nightly_batch._calendar_replays(args, self.policy), rows)
+            self.assertEqual(evaluate.call_count, 2)
+            self.assertEqual(source["validation_profile_sha256"], "stale")
+            self.assertFalse(args.ledger.exists())
+            self.assertIsNone(rb.pick([source], self.policy))
+
     def test_paired_check_is_required_in_strict_validation_and_finalist(self):
         fail = dict(self.year, consistent=False)
         with patch.object(evaluator, "_load_fold_data", return_value=(
