@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from autoresearch import adaptive
+from autoresearch import adaptive, cross_feed
 from autoresearch.bootstrap_benchmark import bootstrap_proposal_space
 from autoresearch.run_experiment import _read_ledger
 from autoresearch.evaluator import load_candidate, load_policy
@@ -42,6 +42,17 @@ class Check:
 
 def _check(name: str, passed: bool, detail: str, *, warning: bool = False) -> Check:
     return Check(name, "pass" if passed else "warning" if warning else "fail", detail)
+
+
+def verify_search_policy(phase1_policy, search):
+    extension = search["extension"]
+    expected = extend(phase1_policy, date.fromisoformat(extension["end_exclusive"]),
+                      extension["minute_sha256"], expanded="research_profile" in search)
+    if cross_feed.KEY in search:
+        expected[cross_feed.KEY] = cross_feed.expected_profile()
+    if search != expected:
+        raise ValueError("Nightly policy changed protected settings or omitted a monthly fold")
+    return policy_profile_sha256(search)
 
 
 def audit(root: Path = ROOT) -> dict[str, Any]:
@@ -74,12 +85,7 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
     search_path = root / "autoresearch/runs/search-policy.json"
     if search_path.exists():
         search = load_policy(search_path)
-        extension = search["extension"]
-        expected = extend(phase1_policy, date.fromisoformat(extension["end_exclusive"]),
-                          extension["minute_sha256"], expanded="research_profile" in search)
-        if search != expected:
-            raise ValueError("Nightly policy changed protected settings or omitted a monthly fold")
-        phase1_profile = policy_profile_sha256(search)
+        phase1_profile = verify_search_policy(phase1_policy, search)
         if len(available) < 12:
             records, _ = _read_ledger(root / "autoresearch/results.jsonl")
             available.extend(adaptive.generate(
@@ -243,6 +249,8 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             and "--start 2025-05-01 --end 2026-07-31" in nightly_workflow
             and "wickless-autoresearch-data-v2-walk-forward" in nightly_workflow
             and "python -m autoresearch.rolling" in nightly_workflow
+            and "--calendar-2025" in nightly_workflow
+            and "python -m scripts.calendar_supplement" in nightly_workflow
             and "--exness-cache" in nightly_workflow
             and "autoresearch/runs/search-policy.json" in nightly_workflow,
             "nightly extends the fixed Dukascopy history with separate Exness months",
