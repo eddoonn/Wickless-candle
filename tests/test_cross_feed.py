@@ -19,12 +19,13 @@ class PairedTests(unittest.TestCase):
         base = evaluator.load_policy(nightly_batch.HERE / "walk_forward_policy.json")
         self.policy = rolling.extend(base, date(2026, 11, 1), dict.fromkeys(rolling.FX, "0"*64))
         hashes = json.loads(Path(cal.__file__).with_name("calendar_2025.json").read_bytes())
-        with patch.object(cal, "manifest", return_value=hashes):
+        hashes["Dukascopy"].update(cal.MINUTE_HASHES)
+        with patch.object(cal, "full_manifest", return_value=hashes):
             self.policy[cf.KEY] = cf.profile(self.root)
         self.settings = self.policy[cf.KEY]
         self.trades = [dict(pair=pair, order_id=str(i), exit_time_utc=f"2025-{month:02}-05T01:00:00+00:00",
                             net_r_after_costs=1 if month <= 9 else -1, ambiguous=False)
-                       for month in range(1, 13) for i, pair in enumerate(cal.COMMON)]
+                       for month in range(1, 13) for i, pair in enumerate(cal.FULL)]
         self.year = cf.compare(self.trades, self.trades, self.policy)
 
     def record(self, year, name="test"):
@@ -40,20 +41,16 @@ class PairedTests(unittest.TestCase):
             "production_release_sha": self.policy["production_baseline_sha"],
         }
 
-    def test_one_strong_feed_or_unmatched_profit_cannot_hide_losses(self):
+    def test_one_strong_feed_cannot_hide_losses_or_thin_coverage(self):
         bad = [dict(t, net_r_after_costs=-1) for t in self.trades]
-        extra = [dict(t, pair="USDCHF", net_r_after_costs=25) for t in self.trades[:6]]
-        mismatch = cf.compare(bad+extra, self.trades, self.policy)
-        self.assertGreater(mismatch["exness"]["net_r"], 0)
-        self.assertLess(mismatch["exness_matched"]["net_r"], 0)
-        for weak in (mismatch, cf.compare(self.trades, bad, self.policy),
+        for weak in (cf.compare(bad, self.trades, self.policy), cf.compare(self.trades, bad, self.policy),
                      cf.compare(self.trades[:8], self.trades, self.policy)):
             self.assertFalse(weak["consistent"])
             self.assertIsNone(rb.pick([self.record(weak)], self.policy))
             self.assertFalse(adaptive.parents([self.record(weak)], self.policy))
         self.assertTrue(self.year["consistent"])
         self.assertEqual(self.year["joint_profitable_months"], 9)
-        self.assertEqual(self.year["exness"]["early_net_r"], 35)
+        self.assertEqual(self.year["exness"]["early_net_r"], 49)
 
     def test_consistency_and_earlier_period_influence_ranking_without_later_prices(self):
         late = [dict(t, net_r_after_costs=-1 if t["exit_time_utc"][5:7] <= "07" else 2)

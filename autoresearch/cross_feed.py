@@ -18,16 +18,16 @@ SEED = {
 }
 START = datetime(2025, 1, 1, tzinfo=timezone.utc)
 END = datetime(2026, 1, 1, tzinfo=timezone.utc)
-VIEWS = ("exness", "exness_matched", "dukascopy")
+VIEWS = ("exness", "dukascopy")
 
 
 def profile(root):
     return {
-        "method": "paired-2025-v1", "hashes": cal.manifest(root),
+        "method": "paired-seven-2025-v1", "hashes": cal.full_manifest(root),
         "seed": {"name": SEED_NAME, "parameters": dict(SEED), "original_run_id": SEED_RUN},
-        "matched_pairs": list(cal.COMMON), "full_pairs": list(cal.FULL),
+        "matched_pairs": list(cal.FULL),
         "minimum_active_months": 8, "minimum_profitable_months": 7,
-        "minimum_trades": {"exness": 48, "exness_matched": 35, "dukascopy": 35},
+        "minimum_trades": 48,
     }
 
 
@@ -37,11 +37,10 @@ def _prices(root, feed, pair, digest):
 
 
 def _trades(feed, settings, root, parameters):
-    pairs = cal.FULL if feed == "Exness" else cal.COMMON
-    if sorted(settings["hashes"][feed]) != list(pairs):
+    if sorted(settings["hashes"][feed]) != list(cal.FULL):
         raise ValueError(f"Incorrect {feed} comparison pairs")
     trades = []
-    for pair in pairs:
+    for pair in cal.FULL:
         bid, ask = _prices(root, feed, pair, settings["hashes"][feed][pair])
         result = backtest(bid, ask_bars=ask, start=START, end=END,
                           config=ResearchConfig(instrument=pair.lower(), **parameters))
@@ -82,18 +81,17 @@ def compare(exness, dukascopy, policy):
     acceptance = policy["acceptance"]
     views = {
         "exness": _metrics(exness),
-        "exness_matched": _metrics([t for t in exness if t["pair"] in cal.COMMON]),
         "dukascopy": _metrics(dukascopy),
     }
     covered = all(
-        row["trades"] >= settings["minimum_trades"][name]
+        row["trades"] >= settings["minimum_trades"]
         and row["active_months"] >= settings["minimum_active_months"]
         and row["distinct_pairs"] >= acceptance["minimum_distinct_pairs"]
         and row["max_pair_share"] <= acceptance["maximum_pair_trade_share"]
-        for name, row in views.items()
+        for row in views.values()
     )
     jointly_green = sum(a > 0 and b > 0 for a, b in zip(
-        views["exness_matched"]["monthly_net_r"], views["dukascopy"]["monthly_net_r"]
+        views["exness"]["monthly_net_r"], views["dukascopy"]["monthly_net_r"]
     ))
     positive = all(row["net_r"] > 0 for row in views.values())
     early = all(row["early_net_r"] > 0 for row in views.values())
@@ -130,7 +128,8 @@ def score(result, rolling_score):
 def line(result):
     if not result:
         return ""
-    full, matched, duka = (result[v] for v in VIEWS)
-    return (f"2025 · Exness 7 pairs {full['net_r']:+.2f}R · Same 5 pairs "
-            f"Exness {matched['net_r']:+.2f}R / Dukascopy {duka['net_r']:+.2f}R · "
+    exness, duka = (result[v] for v in VIEWS)
+    return (f"2025 · Same 7 pairs · Exness {exness['net_r']:+.2f}R "
+            f"({exness['profitable_months']}/12) · Dukascopy {duka['net_r']:+.2f}R "
+            f"({duka['profitable_months']}/12) · "
             f"{result['joint_profitable_months']}/12 months positive on both")

@@ -216,7 +216,7 @@ The [research benchmark](autoresearch/runs/research-benchmark.json) tracks the b
 eligible result across comparable batches. The [selection rule](autoresearch/README.md#research-benchmark)
 gives the weakest comparison the most weight. Each batch prioritizes variations
 of `adapt-0c7b9f27a15eb6d1`. Every experiment also replays all of 2025 on seven
-Exness pairs and separately compares five matching pairs on Exness and Dukascopy.
+matching pairs on Exness and Dukascopy.
 The worker requires gains after costs in each comparison for selection. Strict
 validation also requires gains in January through July and at least seven
 profitable months in each 2025 comparison.

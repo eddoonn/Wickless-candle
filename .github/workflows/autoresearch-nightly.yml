@@ -200,6 +200,23 @@ jobs:
         if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         uses: ./.github/actions/calendar-2025
 
+      - name: Verify private Dukascopy USDCAD and USDCHF history
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
+        env:
+          WICKLESS_DUKA_2025_01: ${{ secrets.WICKLESS_DUKA_2025_01 }}
+          WICKLESS_DUKA_2025_02: ${{ secrets.WICKLESS_DUKA_2025_02 }}
+          WICKLESS_DUKA_2025_03: ${{ secrets.WICKLESS_DUKA_2025_03 }}
+          WICKLESS_DUKA_2025_04: ${{ secrets.WICKLESS_DUKA_2025_04 }}
+          WICKLESS_DUKA_2025_05: ${{ secrets.WICKLESS_DUKA_2025_05 }}
+          WICKLESS_DUKA_2025_06: ${{ secrets.WICKLESS_DUKA_2025_06 }}
+          WICKLESS_DUKA_2025_07: ${{ secrets.WICKLESS_DUKA_2025_07 }}
+          WICKLESS_DUKA_2025_08: ${{ secrets.WICKLESS_DUKA_2025_08 }}
+          WICKLESS_DUKA_2025_09: ${{ secrets.WICKLESS_DUKA_2025_09 }}
+          WICKLESS_DUKA_2025_10: ${{ secrets.WICKLESS_DUKA_2025_10 }}
+          WICKLESS_DUKA_2025_11: ${{ secrets.WICKLESS_DUKA_2025_11 }}
+          WICKLESS_DUKA_2025_12: ${{ secrets.WICKLESS_DUKA_2025_12 }}
+        run: python -m scripts.calendar_supplement --data-root .runtime-data/autoresearch-datasets
+
       - name: Extend the search through the month before the holdout
         if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         run: >-
