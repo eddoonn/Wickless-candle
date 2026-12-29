@@ -1,3 +1,4 @@
+import base64
 import gzip
 import hashlib
 import json
@@ -8,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from autoresearch import calendar_data as cal
+from scripts import calendar_supplement as supplement
 
 
 class CalendarDataTest(unittest.TestCase):
@@ -21,6 +23,22 @@ class CalendarDataTest(unittest.TestCase):
             prefix = (pair[:3] + "_" + pair[3:] + "/").lower()
             for month in ["2024_12", *(f"2025_{i:02}" for i in range(1, 13))]:
                 self.assertEqual(len(bytes.fromhex(src["files"][prefix + month + ".parquet"])), 32)
+
+    def test_no_partial_or_modified_supplement_can_enter_a_seven_pair_comparison(self):
+        self.assertEqual(set(cal.MINUTE_HASHES), set(cal.FULL) - set(cal.COMMON))
+        inputs = dict.fromkeys(supplement.PARTS, base64.b64encode(b"bad").decode())
+        for workflow in ("autoresearch", "autoresearch-nightly"):
+            path = Path(cal.__file__).parents[1] / ".github" / "workflows" / f"{workflow}.yml"
+            body = path.read_text(encoding="utf8")
+            for name in inputs:
+                self.assertIn("secrets." + name, body)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "Incorrect"):
+                supplement.restore(Path(tmp), inputs)
+            inputs.pop(supplement.PARTS[0])
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                supplement.restore(Path(tmp), inputs)
+            self.assertFalse(list(Path(tmp).iterdir()))
 
     def test_invalid_prices_missing_days_and_cache_corruption_fail_closed(self):
         now = int(datetime(2025, 1, 2, tzinfo=timezone.utc).timestamp())

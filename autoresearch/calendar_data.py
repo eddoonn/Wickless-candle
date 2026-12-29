@@ -16,6 +16,10 @@ END = date(2026, 1, 1)
 FEEDS = ("Exness", "Dukascopy")
 FULL = tuple(sorted(k.upper() for k in FOREX_MAJORS))
 EXTRA = ("USDCAD", "USDCHF")
+MINUTE_HASHES = {
+    "USDCAD": "b68a5d8851975bbe6eace2d5ca11e3b1997d781d51a3a510cf12af703051239e",
+    "USDCHF": "988540b270f9eba3a1a008447301c4303eb386a50967f24499f01c6c4d3a887f",
+}
 COMMON = tuple(p for p in FULL if p not in EXTRA)
 DIRECTORY = "calendar-2025"
 RECORD = struct.Struct(">9I")  # UTC seconds, bid OHLC, ask OHLC in instrument ticks.
@@ -67,4 +71,12 @@ def manifest(root: Path):
             raise ValueError(f"Incorrect 2025 pair universe for {feed}")
         for pair in pairs:
             read(root, feed, pair, hashes[feed][pair])
+    return hashes
+
+
+def full_manifest(root: Path):
+    hashes = manifest(root)
+    for pair, digest in MINUTE_HASHES.items():
+        read(root, "Dukascopy", pair, digest)
+        hashes["Dukascopy"][pair] = digest
     return hashes

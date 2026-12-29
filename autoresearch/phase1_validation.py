@@ -315,6 +315,10 @@ def _enhance_report(
         "dataset_directory": policy["folds"][0]["directory"],
         "diagnostics": diagnostics,
     }
+    if "calendar_2025" in policy:
+        # The ledger stores validation alongside the rolling objective. Keep
+        # overlapping calendar months separate from the rolling return.
+        report["validation"]["calendar_2025"] = report.pop("calendar_2025")
     if "extension" in policy:
         report["validation"]["extension"] = policy["extension"]
         report["validation"]["dataset_by_fold"] = {
