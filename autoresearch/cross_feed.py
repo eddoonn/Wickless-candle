@@ -25,8 +25,18 @@ VIEWS = ("exness", "dukascopy")
 
 
 def profile(root):
+    return _settings(cal.full_manifest(root))
+
+
+def expected_profile():
+    hashes = cal.pinned_hashes()
+    hashes["Dukascopy"].update(cal.MINUTE_HASHES)
+    return _settings(hashes)
+
+
+def _settings(hashes):
     return {
-        "method": "paired-seven-2025-v1", "hashes": cal.full_manifest(root),
+        "method": "paired-seven-2025-v1", "hashes": hashes,
         "seed": {"name": SEED_NAME, "parameters": dict(SEED), "original_run_id": SEED_RUN},
         "matched_pairs": list(cal.FULL),
         "minimum_active_months": 8, "minimum_profitable_months": 7,
@@ -34,7 +44,7 @@ def profile(root):
     }
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=len(cal.FEEDS) * len(cal.FULL))
 def _prices(root, feed, pair, digest):
     return cal.read(root, feed, pair, digest)
 

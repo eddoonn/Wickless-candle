@@ -62,15 +62,22 @@ def read(root: Path, feed: str, pair: str, digest: str):
     return decode(raw, pair)
 
 
-def manifest(root: Path):
-    # Never let a broken or partial cache silently shrink the comparison.
+def pinned_hashes():
+    """Derive the expected policy without needing a worker's private files."""
     hashes = json.loads(Path(__file__).with_name("calendar_2025.json").read_bytes())
     for feed in FEEDS:
         pairs = FULL if feed == "Exness" else COMMON
         if sorted(hashes[feed]) != list(pairs):
             raise ValueError(f"Incorrect 2025 pair universe for {feed}")
-        for pair in pairs:
-            read(root, feed, pair, hashes[feed][pair])
+    return hashes
+
+
+def manifest(root: Path):
+    # Never let a broken or partial cache silently shrink the comparison.
+    hashes = pinned_hashes()
+    for feed in FEEDS:
+        for pair, digest in hashes[feed].items():
+            read(root, feed, pair, digest)
     return hashes
 
 

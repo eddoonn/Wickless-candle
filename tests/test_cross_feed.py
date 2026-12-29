@@ -9,6 +9,7 @@ from unittest.mock import patch
 from autoresearch import adaptive, calendar_data as cal, cross_feed as cf
 from autoresearch import evaluator, nightly_batch, research_benchmark as rb, rolling
 from autoresearch.phase1_validation import policy_profile_sha256
+from scripts.system_health import verify_search_policy
 
 
 class PairedTests(unittest.TestCase):
@@ -27,6 +28,34 @@ class PairedTests(unittest.TestCase):
                             net_r_after_costs=1 if month <= 9 else -1, ambiguous=False)
                        for month in range(1, 13) for i, pair in enumerate(cal.FULL)]
         self.year = cf.compare(self.trades, self.trades, self.policy)
+
+    def test_health_verifies_generated_profile_and_catches_policy_drift(self):
+        base = evaluator.load_policy(nightly_batch.HERE / "walk_forward_policy.json")
+        self.assertEqual(verify_search_policy(base, self.policy), policy_profile_sha256(self.policy))
+        for change in ("symbol", "hash", "gate", "seed", "fold"):
+            p = json.loads(json.dumps(self.policy))
+            if change == "symbol":
+                p[cf.KEY]["matched_pairs"].pop()
+            if change == "hash":
+                p[cf.KEY]["hashes"]["Dukascopy"]["USDCHF"] = "0" * 64
+            if change == "gate":
+                p[cf.KEY]["minimum_profitable_months"] = 1
+            if change == "seed":
+                p[cf.KEY]["seed"]["parameters"]["reward_risk"] = 3
+            if change == "fold":
+                p["folds"].pop()
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "protected settings"):
+                verify_search_policy(base, p)
+        self.policy.pop(cf.KEY)
+        self.assertEqual(verify_search_policy(base, self.policy), policy_profile_sha256(self.policy))
+
+    def test_all_fourteen_histories_are_reused_across_experiments(self):
+        cf._prices.cache_clear()
+        self.addCleanup(cf._prices.cache_clear)
+        with patch.object(cal, "read", return_value=([], [])) as read:
+            for _ in range(2):
+                cf.evaluate(self.root, self.policy, cf.SEED)
+            self.assertEqual(read.call_count, 14)
 
     def record(self, year, name="test"):
         return {
