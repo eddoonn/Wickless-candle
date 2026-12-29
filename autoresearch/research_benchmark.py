@@ -7,7 +7,7 @@ import json
 import math
 from pathlib import Path
 
-from autoresearch import evaluator
+from autoresearch import cross_feed, evaluator
 from autoresearch.behavior import behavior_digest
 from autoresearch.phase1_validation import policy_profile_sha256
 
@@ -36,6 +36,10 @@ def rank(row, policy):
             or count != len(policy["folds"]) or not 0 < months <= count):
         return None
     score = net * (months / count) / max(1.0, -negative_dd)
+    if cross_feed.KEY in policy:
+        score = cross_feed.score(row["validation"].get(cross_feed.KEY), score)
+        if score is None:
+            return None
     return (score, net, months, negative_dd, trades)
 
 
@@ -87,7 +91,7 @@ def snapshot(records, policy, runs, reference, checkpoint=None):
     winner = pick(records, policy)
     old = rank(reference, policy)
     new = rank(winner, policy) if winner else None
-    if old and (not new or old > new):
+    if old and (not new or old >= new):
         winner, new = None, old
     if winner is None:
         report = reference
@@ -100,7 +104,8 @@ def snapshot(records, policy, runs, reference, checkpoint=None):
             or rank(report, policy) != new):
         raise ValueError("Research benchmark has incompatible search metrics or profile")
     return {
-        "schema_version": 1, "method": METHOD, "role": "research-only",
+        "schema_version": 1, "method": policy.get(cross_feed.KEY, {}).get("method", METHOD),
+        "role": "research-only",
         "name": report["candidate"]["name"], "source_run_id": source_id,
         "score": new[0] if new else None, "report": report,
         "validation_profile_sha256": report["validation"]["profile_sha256"],

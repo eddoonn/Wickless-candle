@@ -214,8 +214,12 @@ is exhausted. The [latest checkpoint](autoresearch/runs/continuous.json) records
 new experiment counts, the fixed queue, the last run and any finalist awaiting review.
 The [research benchmark](autoresearch/runs/research-benchmark.json) tracks the best
 eligible result across comparable batches. The [selection rule](autoresearch/README.md#research-benchmark)
-rewards net profit and profitable months and penalizes drawdown. The search can
-learn from a promising result while it still has outstanding validation checks.
+gives the weakest comparison the most weight. Each batch prioritizes variations
+of `adapt-0c7b9f27a15eb6d1`. Every experiment also replays all of 2025 on seven
+Exness pairs and separately compares five matching pairs on Exness and Dukascopy.
+The worker requires gains after costs in each comparison for selection. Strict
+validation also requires gains in January through July and at least seven
+profitable months in each 2025 comparison.
 The worker evaluates new parameter sets
 across seven major FX pairs. It uses Dukascopy for August 2025 through July
 2026, then adds complete Exness months starting in August 2026. It reserves

@@ -20,7 +20,7 @@ from pprint import pformat
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo
 
-from autoresearch import adaptive, evaluator, grid0657, research_benchmark
+from autoresearch import adaptive, cross_feed, evaluator, grid0657, research_benchmark
 from autoresearch.attempts import idea_category, parameter_categories, read_attempts
 from autoresearch.coach import COACH_MARKER, playbook_guidance, run_coach_if_due
 from autoresearch.evaluator import load_candidate, load_policy, objective_tuple
@@ -687,6 +687,7 @@ def _strict_review_line(row):
         return "Passed strict search validation. Later FX results determine review eligibility."
     metrics = row["overall"]
     details = {
+        "calendar_2025_consistency": "2025 consistency on both feeds",
         "maximum_ambiguous_exits": f"ambiguous exits {metrics['ambiguous_exits']}",
         "maximum_overall_drawdown_r": f"drawdown {metrics['maximum_drawdown_r']:.4f}R",
         "minimum_overall_profit_factor": f"profit factor {metrics['profit_factor']:.4f}"
@@ -716,13 +717,17 @@ def _research_lines(summary, optimizer_line):
     ]
     if result["before"]["score"] is not None:
         lines.append(f"Starting score {result['before']['score']:.3f}")
+    if year := (benchmark.get("validation") or {}).get(cross_feed.KEY):
+        lines.append(cross_feed.line(year))
     if chosen:
         lines.extend((*_result_lines("Batch research pick", chosen),
                       f"Score {chosen['research_score']:.3f} · {_delta_line(benchmark, chosen)}",
                       _parameter_line(chosen),
                       _strict_review_line(chosen)))
+        if year := chosen["validation"].get(cross_feed.KEY):
+            lines.append(cross_feed.line(year))
     else:
-        lines.append("No profitable trade change met the coverage requirements.")
+        lines.append("No trade change met the profit and coverage requirements.")
     lines.append(research_benchmark.decision(summary))
     return lines
 
@@ -833,8 +838,32 @@ def _incumbent_summary(path: Path) -> dict[str, Any]:
     return research_benchmark.summary(report)
 
 
+def _seed_report(args, policy):
+    from autoresearch.phase1_validation import policy_profile_sha256
+    path = args.runs / "calendar-seed.json"
+    if path.exists():
+        saved = json.loads(path.read_bytes())
+        report = saved["report"]
+        if report["validation"]["profile_sha256"] == policy_profile_sha256(policy):
+            if (saved["report_sha256"] != evaluator.report_digest(report)
+                    or report["candidate"]["name"] != cross_feed.SEED_NAME
+                    or report["candidate"]["parameters"] != cross_feed.SEED):
+                raise ValueError("Invalid calendar benchmark replay")
+            return report
+    # Re-evaluate once on each profile without duplicating a trial in the ledger.
+    candidate = evaluator.Candidate(
+        cross_feed.SEED_NAME, "Adaptive mutation from adapt-dd072099c5dd5cf4.",
+        dict(cross_feed.SEED), "09a64a6be86439a977f4576b745ebada9a0ea53758179502207f857a149a1140",
+    )
+    report = evaluator.evaluate(candidate, data_root=args.data_root, policy=policy)
+    _write_json_atomic(path, {"report": report, "original_run_id": cross_feed.SEED_RUN,
+                              "report_sha256": evaluator.report_digest(report)})
+    return report
+
+
 def _research_snapshot(args, policy, checkpoint):
-    reference = json.loads(args.incumbent.read_bytes())["report"]
+    reference = (_seed_report(args, policy) if cross_feed.KEY in policy
+                 else json.loads(args.incumbent.read_bytes())["report"])
     records, _ = _read_ledger(args.ledger)
     saved = research_benchmark.snapshot(records, policy, args.runs, reference, checkpoint)
     _write_json_atomic(args.runs / research_benchmark.FILE, saved)
@@ -982,8 +1011,14 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
         selection = research_benchmark.selection(outputs, policy, starting, ending)
     # Preselect the best validated improvement before loading any later prices.
     kept = [row for row in outputs if row["status"] == "keep" and row["overall"]["net_r"] > 0]
-    best_experiment = (max(kept, key=lambda row: objective_tuple(row, policy))
-                       if comparing and kept else select_best_experiment(outputs, policy))
+    if comparing and kept:
+        def review_rank(row):
+            if cross_feed.KEY in policy:
+                return research_benchmark.rank(row, policy) or ()
+            return objective_tuple(row, policy)
+        best_experiment = max(kept, key=review_rank)
+    else:
+        best_experiment = select_best_experiment(outputs, policy)
     incumbent_proposal = Proposal(
         name=incumbent["name"],
         description=incumbent["description"],

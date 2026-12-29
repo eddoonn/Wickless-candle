@@ -8,7 +8,7 @@ import math
 import random
 from itertools import combinations, product
 
-from autoresearch import evaluator, grid0657, research_benchmark
+from autoresearch import cross_feed, evaluator, grid0657, research_benchmark
 from autoresearch.attempts import PARAMETER_CATEGORIES, parameter_categories
 from autoresearch.coach import COACH_MARKER, playbook_guidance
 from autoresearch.phase1_validation import policy_profile_sha256
@@ -67,6 +67,11 @@ def parents(records, policy, limit=12):
         dd = -obj["negative_overall_drawdown_r"]
         score = (failures, -obj["total_net_r"] / max(1.0, dd),
                  -obj["worst_fold_net_r"], row["run_id"])
+        if cross_feed.KEY in policy:
+            paired = research_benchmark.rank(row, policy)
+            if row.get("effect") != "trade-changed" or not paired:
+                continue
+            score = (-paired[0], *score)
         candidates.append((score, row))
     # Reserve the first parent slot for the best supported research result.
     # Other slots continue to favour candidates near strict validation.
@@ -107,8 +112,8 @@ def _explore(rng, blocked):
         yield canonical(params)
 
 
-def _leader_variants(parameters):
-    """Visit the nearest one- and two-control changes before widening numeric ranges."""
+def _leader_variants(parameters, *, triples=False):
+    """Visit one to three nearby controls before widening numeric ranges."""
     choices = {}
     for key, values in AXES.items():
         current = parameters.get(key, getattr(DEFAULTS, key))
@@ -121,7 +126,7 @@ def _leader_variants(parameters):
     radius = 2
     while previous < max(map(len, AXES.values())):
         nearby = {key: [(v, d) for v, d in values if d <= radius] for key, values in choices.items()}
-        for size in (1, 2):
+        for size in ((1, 2, 3) if triples else (1, 2)):
             for keys in combinations(nearby, size):
                 for changes in product(*(nearby[k] for k in keys)):
                     if all(distance <= previous for _, distance in changes):
@@ -162,11 +167,24 @@ def generate(records, policy, playbook, count, *, reserved=()):
     # Rotate the strongest distinct parents and favour nearby settings. Every
     # third attempt can inherit a subset of another parent's controls.
     local = count - math.ceil(count * 0.20)
+    if cross_feed.KEY in policy and local:
+        # The fixed seed is an explicit anchor, even after profile rollover.
+        # A profitable descendant can guide the remaining local slots.
+        anchor = {"candidate": {"name": cross_feed.SEED_NAME, "parameters": cross_feed.SEED},
+                  "run_id": cross_feed.SEED_RUN}
+        quota = min(local, math.ceil(count / 2)) if elite else local
+        for params in _leader_variants(cross_feed.SEED, triples=True):
+            offer(params, "benchmark variation", [anchor])
+            if len(chosen) >= quota:
+                break
+        if not elite:
+            elite = [anchor]
     if elite and local:
-        if research_benchmark.rank(elite[0], policy) is not None:
+        if len(chosen) < local and research_benchmark.rank(elite[0], policy) is not None:
+            before = len(chosen)
             for params in _leader_variants(elite[0]["candidate"]["parameters"]):
                 offer(params, "mutation", [elite[0]])
-                if chosen:
+                if len(chosen) > before:
                     break
         offset = len(chosen)
         for i in range(64 * count):
@@ -206,6 +224,10 @@ def finalist(summary):
     if not best or not later or best.get("status") != "keep":
         return None
     checks = best["acceptance_gates"]
+    year = (best.get("validation") or {}).get(cross_feed.KEY)
+    if (year is not None or "calendar_2025_consistency" in checks["checks"]) and (
+            not year or not year["consistent"] or not checks["checks"].get("calendar_2025_consistency")):
+        return None
     fx = later["fx"]
     if (not checks["passed"] or not checks["checks"] or not all(checks["checks"].values())
             or not checks["checks"].get("neighbourhood_robustness")

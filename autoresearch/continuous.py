@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import no_wick_research as engine
-from autoresearch import adaptive, evaluator, grid0657, history, nightly_batch, rolling
+from autoresearch import adaptive, cross_feed, evaluator, grid0657, history, nightly_batch, rolling
 from autoresearch.attempts import sync_attempts_from_ledger
 from autoresearch.phase1_validation import _cached_fold_loader
 from autoresearch.run_experiment import _read_ledger, _write_json_atomic
@@ -172,6 +172,15 @@ def run(root: Path, argv: list[str], run_id: str, batches: int) -> dict:
                 s["research_selection"]["batch_pick"] for s in checkpoint["summaries"]
                 if s["research_selection"]["batch_pick"]
             ]
+        if cross_feed.KEY in evaluator.load_policy(profile):
+            results = [r["validation"][cross_feed.KEY] for r in added]
+            plans = [p for s in checkpoint["summaries"] for p in s["optimizer"]["planned_candidates"]]
+            state[cross_feed.KEY] = {
+                "seed": cross_feed.SEED_NAME, "tested": len(results),
+                "seed_variations": sum(cross_feed.SEED_NAME in p["parents"] for p in plans),
+                "positive": sum(y["positive"] for y in results),
+                "consistent": sum(y["consistent"] for y in results),
+            }
         day = state["updated_at_utc"][:10]
         state["archive"] = f"batches/{day}/{run_id}.json.gz"
         history.store(runs / state["archive"], checkpoint)
@@ -203,6 +212,10 @@ if __name__ == "__main__":
                   f"{state['untested']} remaining in the fixed grid", file=out)
             if leader := state.get("research_benchmark"):
                 print(f"\nResearch benchmark **{leader['name']}**", file=out)
+            if year := state.get(cross_feed.KEY):
+                print(f"\n2025 · {year['seed_variations']} variations of {year['seed']} · "
+                      f"{year['positive']} net positive across feeds · "
+                      f"{year['consistent']} passed the calendar consistency checks", file=out)
             if state["winner"]:
                 print(f"**Paused for review** · {state['winner']['candidate']} passed validation "
                       "and the later FX check. No live changes.", file=out)

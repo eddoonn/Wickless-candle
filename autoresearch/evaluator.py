@@ -490,7 +490,15 @@ def evaluate(
         overall=overall,
         policy=policy,
     )
+    comparison = {}
+    if "calendar_2025" in policy:
+        from autoresearch import cross_feed
+        year = cross_feed.evaluate(data_root, policy, candidate.parameters)
+        comparison[cross_feed.KEY] = year
+        gates["checks"]["calendar_2025_consistency"] = year["consistent"]
+        gates["passed"] = all(gates["checks"].values())
     return {
+        **comparison,
         "schema_version": 1,
         "production_baseline_sha": policy["production_baseline_sha"],
         "candidate": {

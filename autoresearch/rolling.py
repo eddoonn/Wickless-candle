@@ -7,7 +7,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from autoresearch import evaluator, research_benchmark
+from autoresearch import cross_feed, evaluator, research_benchmark
 from autoresearch.exness_history import build, months, next_month
 from autoresearch.phase1_validation import policy_profile_sha256
 from autoresearch.run_experiment import _write_json_atomic
@@ -65,11 +65,14 @@ def extend(base: dict, end: date, hashes: dict, *, expanded=True) -> dict:
     }
 
 
-def prepare(base_path: Path, output: Path, root: Path, cache: Path, as_of: date, archives=None):
+def prepare(base_path: Path, output: Path, root: Path, cache: Path, as_of: date, archives=None,
+            *, calendar_2025=False):
     base = evaluator.load_policy(base_path)
     end = holdout_start(as_of)
     hashes = build(FX, CONTEXT, end, cache, root / DIRECTORY, archives)
     policy = extend(base, end, hashes)
+    if calendar_2025:
+        policy[cross_feed.KEY] = cross_feed.profile(root)
     _write_json_atomic(output, policy)
     print(f"Research window: {len(policy['folds'])} months through {end - timedelta(days=1)}")
 
@@ -152,6 +155,13 @@ def markdown(summary):
         pick = selection["batch_pick"] or "none"
         lines.extend(["", f"Batch research pick **{pick}** · {selection['eligible']} eligible. "
                       + research_benchmark.decision(summary)])
+        if year := summary["benchmark"]["validation"].get(cross_feed.KEY):
+            lines.extend(["", "Starting benchmark · " + cross_feed.line(year)])
+            if selection["batch_pick"]:
+                chosen = next(r for r in summary["experiments"] if r["research_pick"])
+                lines.extend(["", "Batch pick · " + cross_feed.line(chosen["validation"][cross_feed.KEY])])
+            else:
+                lines.extend(["", "No candidate qualified across both feeds."])
     lines.extend([
         "", "The search used Dukascopy through July 2026 and Exness from August onward.",
         f"The separate Exness check starts {check['start_utc']} and uses complete candles before "
@@ -192,5 +202,7 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--as-of", type=date.fromisoformat, required=True)
     parser.add_argument("--archives", type=Path)
+    parser.add_argument("--calendar-2025", action="store_true")
     args = parser.parse_args()
-    prepare(args.base, args.output, args.data_root, args.cache, args.as_of, args.archives)
+    prepare(args.base, args.output, args.data_root, args.cache, args.as_of, args.archives,
+            calendar_2025=args.calendar_2025)

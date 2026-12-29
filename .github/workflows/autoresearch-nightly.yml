@@ -196,6 +196,10 @@ jobs:
           path: .runtime-data/autoresearch-datasets/exness_check/partial
           key: wickless-exness-partial-v1-${{ env.AS_OF }}
 
+      - name: Verify 2025 market data from both providers
+        if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
+        uses: ./.github/actions/calendar-2025
+
       - name: Extend the search through the month before the holdout
         if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         run: >-
@@ -204,6 +208,7 @@ jobs:
           --output "$RESEARCH_POLICY"
           --data-root "$DATA_ROOT"
           --cache "$EXNESS_CACHE"
+          --calendar-2025
           --as-of "$AS_OF"
 
       - name: Ensure production reference benchmark — Phase 1
