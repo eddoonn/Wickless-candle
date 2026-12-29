@@ -1,0 +1,70 @@
+"""Verified, complete 15-minute bid/ask bars for the paired 2025 replay."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import struct
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+from autoresearch.exness_history import expected_days
+from wickless_bot import Bar, FOREX_MAJORS, INSTRUMENTS
+
+START = date(2024, 12, 1)  # Indicator context only.
+END = date(2026, 1, 1)
+FEEDS = ("Exness", "Dukascopy")
+FULL = tuple(sorted(k.upper() for k in FOREX_MAJORS))
+EXTRA = ("USDCAD", "USDCHF")
+COMMON = tuple(p for p in FULL if p not in EXTRA)
+DIRECTORY = "calendar-2025"
+RECORD = struct.Struct(">9I")  # UTC seconds, bid OHLC, ask OHLC in instrument ticks.
+
+
+def filename(root: Path, feed: str, pair: str) -> Path:
+    return root / DIRECTORY / f"{feed}-{pair}.bin.gz"
+
+
+def scale(pair: str) -> int:
+    return 10 ** INSTRUMENTS[pair.lower()].price_decimals
+
+
+def decode(raw, pair):
+    divisor = scale(pair)
+    bid, ask, days = [], [], set()
+    previous = 0
+    for stamp, *prices in RECORD.iter_unpack(raw):
+        instant = datetime.fromtimestamp(stamp, timezone.utc)
+        if stamp <= previous or stamp % 900 or not START <= instant.date() < END:
+            raise ValueError(f"{pair} invalid 2025 candle timestamp {instant}")
+        previous = stamp
+        days.add(instant.date())
+        if any(b > a for b, a in zip(prices[:4], prices[4:])):
+            raise ValueError(f"{pair} crossed bid/ask {instant}")
+        for bars, (o, h, l, c) in ((bid, prices[:4]), (ask, prices[4:])):
+            if not 0 < l <= min(o, c) <= max(o, c) <= h:
+                raise ValueError(f"{pair} invalid candle {instant}")
+            bars.append(Bar(instant, o/divisor, h/divisor, l/divisor, c/divisor))
+    required = expected_days(START, END)
+    if required - days or len(bid) < 75 * len(required):
+        raise ValueError(f"{pair} incomplete 2025 coverage, missing {sorted(required - days)}")
+    return bid, ask
+
+
+def read(root: Path, feed: str, pair: str, digest: str):
+    raw = gzip.decompress(filename(root, feed, pair).read_bytes())
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError(f"{feed} {pair} calendar data hash mismatch")
+    return decode(raw, pair)
+
+
+def manifest(root: Path):
+    # Never let a broken or partial cache silently shrink the comparison.
+    hashes = json.loads(Path(__file__).with_name("calendar_2025.json").read_bytes())
+    for feed in FEEDS:
+        pairs = FULL if feed == "Exness" else COMMON
+        if sorted(hashes[feed]) != list(pairs):
+            raise ValueError(f"Incorrect 2025 pair universe for {feed}")
+        for pair in pairs:
+            read(root, feed, pair, hashes[feed][pair])
+    return hashes
