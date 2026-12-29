@@ -380,6 +380,7 @@ def plan_proposals(
     incumbent_objective: dict[str, Any] | None,
     optimizer_policy: dict[str, Any] | None,
     adaptive_search: bool = False,
+    replays=(),
 ) -> BatchPlan:
     """Use Phase 2 when trained; otherwise preserve diversified selection."""
 
@@ -409,7 +410,8 @@ def plan_proposals(
             )
         fixed = {p.name: p for p in shortlist}
         selected = [fixed[s.candidate.name] for s in scored] if scored else shortlist[:quota]
-        fresh = adaptive.generate(records, policy, playbook, batch_size - len(selected),
+        pool_records = [*records, *replays] if replays else records
+        fresh = adaptive.generate(pool_records, policy, playbook, batch_size - len(selected),
                                   reserved=[p.parameters for p in selected])
         planned = [
             Proposal(row["name"], "Adaptive " + row["selection"] + " from "
@@ -838,34 +840,72 @@ def _incumbent_summary(path: Path) -> dict[str, Any]:
     return research_benchmark.summary(report)
 
 
-def _seed_report(args, policy):
+def _seed_report(args, policy, source=None):
     from autoresearch.phase1_validation import policy_profile_sha256
-    path = args.runs / "calendar-seed.json"
+    if source is None:
+        original = cross_feed.SEED_RUN
+        path = args.runs / "calendar-seed.json"
+        candidate = evaluator.Candidate(
+            cross_feed.SEED_NAME, "Adaptive mutation from adapt-dd072099c5dd5cf4.",
+            dict(cross_feed.SEED), "09a64a6be86439a977f4576b745ebada9a0ea53758179502207f857a149a1140",
+        )
+    else:
+        original = source["run_id"]
+        path = args.runs / f"calendar-{original}.json"
+        candidate = evaluator.Candidate(**source["candidate"])
     if path.exists():
         saved = json.loads(path.read_bytes())
         report = saved["report"]
         if report["validation"]["profile_sha256"] == policy_profile_sha256(policy):
             if (saved["report_sha256"] != evaluator.report_digest(report)
-                    or report["candidate"]["name"] != cross_feed.SEED_NAME
-                    or report["candidate"]["parameters"] != cross_feed.SEED):
+                    or saved["original_run_id"] != original
+                    or report["candidate"]["name"] != candidate.name
+                    or report["candidate"]["parameters"] != candidate.parameters):
                 raise ValueError("Invalid calendar benchmark replay")
             return report
     # Re-evaluate once on each profile without duplicating a trial in the ledger.
-    candidate = evaluator.Candidate(
-        cross_feed.SEED_NAME, "Adaptive mutation from adapt-dd072099c5dd5cf4.",
-        dict(cross_feed.SEED), "09a64a6be86439a977f4576b745ebada9a0ea53758179502207f857a149a1140",
-    )
     report = evaluator.evaluate(candidate, data_root=args.data_root, policy=policy)
-    _write_json_atomic(path, {"report": report, "original_run_id": cross_feed.SEED_RUN,
+    _write_json_atomic(path, {"report": report, "original_run_id": original,
                               "report_sha256": evaluator.report_digest(report)})
     return report
 
 
-def _research_snapshot(args, policy, checkpoint):
+def _calendar_replays(args, policy):
+    """Retest prior 2025 discoveries under this exact profile, outside the trial ledger."""
+    from autoresearch.behavior import outcome_digest
+
+    if cross_feed.KEY not in policy:
+        return []
+    records, _ = _read_ledger(args.ledger)
+    originals = {row["run_id"]: row for row in records if row["run_id"] in cross_feed.REPLAYS}
+    seed_outcome = outcome_digest(_seed_report(args, policy))
+    eligible = []
+    for original in cross_feed.REPLAYS:
+        if original not in originals:
+            continue
+        report = _seed_report(args, policy, originals[original])
+        outcome = outcome_digest(report)
+        if (outcome == seed_outcome or not report["validation"][cross_feed.KEY]["consistent"]
+                or research_benchmark.rank(report, policy) is None):
+            continue
+        eligible.append({
+            "run_id": original, "candidate": report["candidate"], "category": "calendar-replay",
+            "effect": "trade-changed", "outcome_sha256": outcome,
+            "objective": report["objective"], "validation": report["validation"],
+            "validation_profile_sha256": report["validation"]["profile_sha256"],
+            "production_release_sha": report["production_baseline_sha"],
+            "acceptance_gates": report["acceptance_gates"],
+            "report_sha256": evaluator.report_digest(report), "replay": report,
+        })
+    return eligible
+
+
+def _research_snapshot(args, policy, checkpoint, replays=()):
     reference = (_seed_report(args, policy) if cross_feed.KEY in policy
                  else json.loads(args.incumbent.read_bytes())["report"])
     records, _ = _read_ledger(args.ledger)
-    saved = research_benchmark.snapshot(records, policy, args.runs, reference, checkpoint)
+    comparable = [*replays, *records] if replays else records
+    saved = research_benchmark.snapshot(comparable, policy, args.runs, reference, checkpoint)
     _write_json_atomic(args.runs / research_benchmark.FILE, saved)
     return saved
 
@@ -918,8 +958,9 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
         raise ValueError("Rolling research needs --as-of and --exness-cache for the forward check")
     # Keep the strict review incumbent independent of the rolling research target.
     comparing = policy.get("research_profile") == grid0657.PROFILE and args.incumbent.exists()
+    replays = _calendar_replays(args, policy) if comparing else []
     if comparing:
-        starting = _research_snapshot(args, policy, checkpoint)
+        starting = _research_snapshot(args, policy, checkpoint, replays)
         benchmark = research_benchmark.summary(starting["report"])
     else:
         benchmark = _incumbent_summary(args.incumbent) if args.incumbent.exists() else None
@@ -951,7 +992,7 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
         policy=policy,
         incumbent_objective=(benchmark["objective"] if benchmark else None),
         optimizer_policy=optimizer_policy,
-        adaptive_search=adaptive_search,
+        adaptive_search=adaptive_search, replays=replays,
     )
     planned = plan.proposals
     optimizer_diagnostics = plan.optimizer
@@ -1007,7 +1048,7 @@ def _run_batch(argv: list[str] | None, *, forward_loader=None, checkpoint=None) 
         benchmark = incumbent
     if comparing:
         # Freeze both decisions before rolling.check loads the reserved prices.
-        ending = _research_snapshot(args, policy, checkpoint)
+        ending = _research_snapshot(args, policy, checkpoint, replays)
         selection = research_benchmark.selection(outputs, policy, starting, ending)
     # Preselect the best validated improvement before loading any later prices.
     kept = [row for row in outputs if row["status"] == "keep" and row["overall"]["net_r"] > 0]

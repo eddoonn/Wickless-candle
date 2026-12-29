@@ -62,7 +62,9 @@ def pick(rows, policy):
 def _report(row, runs: Path, checkpoint):
     """Recover the winning report from this worker, a verified snapshot or the original archive."""
     run_id = row["run_id"]
-    report = (checkpoint or {}).get("reports", {}).get(run_id)
+    report = row.get("replay") if row.get("category") == "calendar-replay" else None
+    if report is None:
+        report = (checkpoint or {}).get("reports", {}).get(run_id)
     if report is None and (runs / FILE).exists():
         saved = json.loads((runs / FILE).read_bytes())
         if saved.get("source_run_id") == run_id:
@@ -106,6 +108,7 @@ def snapshot(records, policy, runs, reference, checkpoint=None):
     return {
         "schema_version": 1, "method": policy.get(cross_feed.KEY, {}).get("method", METHOD),
         "role": "research-only",
+        "calendar_replay": bool(winner and winner.get("category") == "calendar-replay"),
         "name": report["candidate"]["name"], "source_run_id": source_id,
         "score": new[0] if new else None, "report": report,
         "validation_profile_sha256": report["validation"]["profile_sha256"],

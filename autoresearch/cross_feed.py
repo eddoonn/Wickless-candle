@@ -11,6 +11,9 @@ from autoresearch.grid0657 import ResearchConfig, backtest
 KEY = "calendar_2025"
 SEED_NAME = "adapt-0c7b9f27a15eb6d1"
 SEED_RUN = "7d7c3e2c3c9c2c36"
+# Four distinct outcomes that cleared the 2025 screen in the retrospective
+# comparison. Only these original ledger IDs are frozen. Recompute all results.
+REPLAYS = ("3093f7c377e97203", "c04ad0f3bca04245", "72784d4209766a9d", "bc19d63299074653")
 SEED = {
     "ema_slope_lookback": 3, "min_efficiency": 0.1, "research_track": "grid-0657",
     "reward_risk": 1.4, "session_filter": "london", "stop_buffer_ticks": 2,
