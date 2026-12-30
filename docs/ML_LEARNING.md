@@ -39,7 +39,7 @@ Entries sharing a timestamp stay together. Trades must resolve before the next p
 
 ### Independent rolling validation
 
-With OANDA configured, **Rolling three-year OANDA validation** runs on the third day of each month and can also be dispatched on main. It requests 37 complete calendar months of paired M15 bars for the seven FX majors. One month warms the indicators. The next 27 months train the models, followed by three months each for calibration, threshold selection and evaluation. The newest three months are excluded from model fitting and selection for that run. Windows overlap across monthly runs.
+**Rolling three-year FXOpen validation** can be dispatched on main. Set `WICKLESS_EXTENDED_VALIDATION=true` for the optional run on the third day of each month. It requests 37 complete calendar months of paired M15 bars for the seven FX majors. One month warms the indicators. The next 27 months train the models, followed by three months each for calibration, threshold selection and evaluation. The newest three months are excluded from model fitting and selection for that run. Windows overlap across monthly runs.
 
 The read-only job publishes an Actions artifact and has no registry or deployment step. An incomplete archive fails the job. These results use a different feed from the Dukascopy reference. The report groups trades by pair, calendar month, cost below or above 7.5% of risk and candle range below or above one ATR. These descriptive comparisons do not select live trades.
 

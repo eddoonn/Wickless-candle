@@ -711,7 +711,7 @@ def _research_lines(summary, optimizer_line):
     chosen = next((row for row in summary["experiments"]
                    if row["candidate"] == result["batch_pick"]), None)
     lines = [
-        f"🔬 **Wickless research — {summary['london_date']}**",
+        f"🔬 **Continuous research · simulation only · {summary['london_date']}**",
         f"Tested {summary['tested']} · Eligible {result['eligible']} · "
         f"Strict improvements {summary['kept']}",
         optimizer_line,

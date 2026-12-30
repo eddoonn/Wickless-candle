@@ -1,4 +1,4 @@
-"""Read-only rolling validation on 36 full months of OANDA M15 BID/ASK data."""
+"""Read-only rolling validation on 36 full months of FXOpen M15 BID/ASK data."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from no_wick_research import NoWickConfig, run_no_wick_backtest
-from oanda_feed import history
+from fxopen_feed import history
 from wickless_bot import FOREX_MAJORS, INSTRUMENTS
 from wickless_ml.features import features_from_setup, parse_time
 from wickless_ml.phase3_training import evaluate_splits
@@ -38,7 +38,7 @@ def run(now):
     end = months_before(now, 0)
     boundaries = [months_before(end, i) for i in (36, 9, 6, 3, 0)]
     policy = {
-        "source": "OANDA v20 M15 BA",
+        "source": "FXOpen public M15 BID/ASK",
         "boundaries_utc": [b.isoformat() for b in boundaries],
         "months": [27, 3, 3, 3],
     }

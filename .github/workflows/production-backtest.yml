@@ -188,30 +188,9 @@ jobs:
           import urllib.error
           import urllib.request
 
-          summary = json.load(open("reports/production-backtest/latest/summary.json", encoding="utf-8"))
-          june = summary["folds"]["june_2026"]["metrics"]
-          july = summary["folds"]["july_2026"]["metrics"]
-          overall = summary["overall"]
-          content = "\n".join(
-              (
-                  "📊 **Wickless production backtest refreshed**",
-                  f"Generated UTC: `{summary['generated_at_utc']}`",
-                  f"Generated London: `{summary['generated_at_london']}`",
-                  f"Release: `{summary.get('production_release_sha', 'unstamped')}`",
-                  f"Session: `{summary.get('production_session', 'unknown')}`",
-                  f"June: {june['trades']} trades, {june['net_r']:+.2f}R",
-                  f"July: {july['trades']} trades, {july['net_r']:+.2f}R",
-                  (
-                      f"Overall: {overall['trades']} trades, "
-                      f"{overall['net_r']:+.2f}R, "
-                      f"drawdown {overall['maximum_drawdown_r']:.2f}R"
-                  ),
-                  (
-                      "Candidate gates: "
-                      + ("PASS" if summary["acceptance_gates"]["passed"] else "FAIL")
-                  ),
-              )
-          )
+          from scripts.strategy_status import production_message
+
+          content = production_message()
           webhook = os.environ.get("DISCORD_WEBHOOK_URL")
           if not webhook:
               raise SystemExit("DISCORD_WEBHOOK_URL is not configured")

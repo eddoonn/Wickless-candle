@@ -68,6 +68,8 @@ def _rebuild(symbol, opened):
             raise ValueError("Unexpected FXOpen tick history")
         previous = cursor - 1
         for entry in payload.get("Ticks") or []:
+            if not isinstance(entry, dict):
+                raise ValueError("Malformed FXOpen historical tick")
             stamp = _time(entry.get("Timestamp"))
             ms = entry["Timestamp"]
             if ms < previous or ms < cursor:

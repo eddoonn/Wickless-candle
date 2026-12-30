@@ -13,7 +13,13 @@ The two clocks use independent IANA time zones. Candidate parameters cannot shor
 
 ## Live scanning
 
-`Live Wickless 15m Discord signals` requests a scan every five minutes on weekdays. GitHub can delay or drop scheduled events.
+The live scanner uses the public FXOpen bid/ask feed. The continuous timer is independent of research, Discord and strategy selection. On a public GitHub repository, configure these settings once.
+
+1. Create the `wickless-scan-interval` environment with a four-minute wait timer and `wickless-weekend-interval` with a 55-minute timer. Neither environment needs secrets or reviewers. Timers run without creating deployments or holding a runner.
+2. Set the Actions variable `WICKLESS_CONTINUOUS_SCANNER=true`. Start **Wickless continuous scan timer** on main with blank defaults. Each timer queues one successor, requests a scan during FX hours and skips overlapping or recently successful scans. The timer switches to hourly checks over the FX weekend, using New York time. Holidays and symbol closures can still prevent a fresh quote.
+3. Set the variable to `false` to stop timer handoffs. The independent weekday cron and scanner watchdog remain active. Set `WICKLESS_SCANNER_MODE=docker` to disable GitHub scanning and handoffs. Cancel any remaining in-flight run before switching publishers.
+
+GitHub can delay or drop scheduled events. A backup cron restarts the timer every three hours if needed. The weekday live workflow keeps its five-minute schedule. **Dry run** keeps production delivery state untouched and has no Discord access. The heartbeat filters out dry runs and checks multiple pages of main-branch history for 24-hour coverage.
 
 - Scheduled, recovery and manual scans share one queue. A running scan saves its state before the next job starts.
 - At minutes 04, 19, 34 and 49 during London daytime, a watchdog checks the last candle against both trading sessions. It requests one recovery for an uncovered close unless a recent scan is pending or running. The daily heartbeat remains separate.
@@ -22,7 +28,9 @@ The two clocks use independent IANA time zones. Candidate parameters cannot shor
 - Only finalized 15-minute candles and unseen validated entries are posted.
 - Signal state is restored and saved across runs.
 - Every run uploads a seven-day diagnostic artifact containing the scanner log and paired UTC/London metadata.
-- If all markets fail, the run fails. The daily heartbeat reports data outages. Other failures send a best-effort Discord alert. The scanner can use [optional OANDA pricing](../README.md#choose-a-market-data-feed).
+- If all markets fail, the run fails. The daily heartbeat reports data outages. Other failures send a best-effort Discord alert. See [feed configuration](../README.md#choose-a-market-data-feed).
+
+The production backtest alert identifies the fixed June and July 2026 baseline, reports its failed checks and shows the current research leader in a separate section. Live Discord entries explicitly identify production settings. The research leader cannot change live settings.
 
 A separate weekday `Wickless scanner health heartbeat` targets 18:45 London time. It evaluates the intended checkpoint rather than the possibly delayed Actions start time, reports `HEALTHY`, `DEGRADED`, or `UNHEALTHY`, and can dispatch one recovery scan when the live scanner is genuinely stale. The heartbeat is operational only; it never implies that a trade signal existed.
 

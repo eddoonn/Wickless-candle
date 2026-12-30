@@ -29,6 +29,7 @@ def dual_timezone_discord_payload(signal: Any) -> dict[str, object]:
     if not isinstance(embeds, list) or not embeds or not isinstance(embeds[0], dict):
         raise ValueError("Discord payload is missing its primary embed")
     embed = embeds[0]
+    embed["title"] = "Live · Production defaults · " + str(embed.get("title") or "Wickless signal")
     raw_fields = embed.get("fields")
     if not isinstance(raw_fields, list):
         raise ValueError("Discord payload embed is missing fields")

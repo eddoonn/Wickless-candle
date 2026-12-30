@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from autoresearch.extended_validation import check_coverage, months_before
-from oanda_feed import history
+from fxopen_feed import history
 from wickless_bot import INSTRUMENTS
 from wickless_ml import phase3_training as ml
 from wickless_ml.training import DatasetRow, chronological_split
@@ -67,18 +67,16 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_coverage([], [], end)
 
-    @patch("oanda_feed._credentials", return_value=("api-fxpractice.oanda.com", "100", "fixture"))
-    @patch("oanda_feed._get")
-    def test_historical_paging_excludes_duplicate_endpoints(self, get, credentials):
+    @patch("fxopen_feed._get")
+    def test_historical_paging_excludes_duplicate_endpoints(self, get):
         start = datetime(2024, 1, 1, tzinfo=UTC)
         def page(*days):
-            return {"instrument": "EUR_USD", "granularity": "M15", "candles": [
-                {"time": (start + timedelta(days=i)).isoformat(), "complete": True,
-                 "bid": dict.fromkeys("ohlc", "1.1"), "ask": dict.fromkeys("ohlc", "1.2")}
-                for i in days
+            return {"Symbol": "EURUSD", "Bars": [
+                {"Timestamp": int((start + timedelta(days=i)).timestamp()*1000),
+                 **dict.fromkeys(("Open", "Close", "High", "Low"), 1.2)} for i in days
             ]}
-        get.side_effect = [page(0, 35), page(35, 40)]
+        get.side_effect = [page(0), page(35, 40)] * 2
         bids, asks = history(INSTRUMENTS["eurusd"], start, start + timedelta(days=40))
         self.assertEqual([r.timestamp for r in bids], [start, start + timedelta(days=35)])
         self.assertEqual(len(asks), 2)
-        self.assertTrue(all("/candles?" in c.args[1] for c in get.call_args_list))
+        self.assertTrue(all("/M15/bars/" in c.args[0] for c in get.call_args_list))

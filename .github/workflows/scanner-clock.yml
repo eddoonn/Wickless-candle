@@ -1,0 +1,44 @@
+name: Wickless continuous scan timer
+
+on:
+  workflow_dispatch:
+    inputs:
+      earliest:
+        description: "Automatic handoff safety check. Leave empty for a new start."
+        type: string
+        required: false
+      weekend:
+        type: boolean
+        default: false
+  schedule:
+    # Restart a broken timer chain independently of the research workers.
+    - cron: "13 */3 * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: wickless-scanner-clock
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    if: >-
+      github.ref == 'refs/heads/main' && !github.event.repository.private &&
+      vars.WICKLESS_CONTINUOUS_SCANNER == 'true' && vars.WICKLESS_SCANNER_MODE != 'docker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: ${{ inputs.weekend && 'wickless-weekend-interval' || 'wickless-scan-interval' }}
+      deployment: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Check scanner coverage and queue one successor
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EARLIEST: ${{ inputs.earliest }}
+        run: python3 scripts/scanner_clock.py
