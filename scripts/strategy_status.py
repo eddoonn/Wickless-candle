@@ -50,7 +50,7 @@ def render(summary, policy, leader):
             lines.append(f"2025 {provider} · {m['net_r']:+.2f}R · "
                          f"{m['profitable_months']}/12 profitable months")
         lines.append(f"Profitable on all three in {year['joint_profitable_months']}/12 months")
-        lines.append(f"Rolling {len(report['folds']) months · {report['overall']['net_r']:+.2f}R")
+        lines.append(f"Rolling {len(report['folds'])} months · {report['overall']['net_r']:+.2f}R")
         lines.append("Strict research checks " +
                      ("passed" if report["acceptance_gates"]["passed"] else "incomplete"))
     else:
