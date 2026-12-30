@@ -524,6 +524,18 @@ class ActionabilityTests(unittest.TestCase):
         self.assertEqual(validated.signal_age_seconds, 20)
         self.assertEqual(validated.distance_from_entry_r, 0.1)
 
+    def test_discord_footer_identifies_actual_quote_provider(self) -> None:
+        for source, provider in (
+            ("FXOpen TickTrader public M15 BID/ASK", "FXOpen"),
+            ("Dukascopy Jetta BID/ASK minute candles", "Dukascopy"),
+            ("unknown", "Unspecified"),
+        ):
+            with self.subTest(source=source):
+                result = self.validate(quote=replace(self.quote, source=source))
+                footer = discord_payload(result)["embeds"][0]["footer"]["text"]
+                self.assertTrue(footer.startswith(f"{provider} BID/ASK"))
+                self.assertEqual(result.key, self.signal.key)
+
     def test_old_signal_is_expired(self) -> None:
         validated = self.validate(
             as_of=datetime(2026, 7, 30, 14, 18, tzinfo=UTC)
