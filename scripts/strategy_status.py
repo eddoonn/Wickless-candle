@@ -36,14 +36,20 @@ def render(summary, policy, leader):
     lines.extend(["", "🔬 **Continuous research · separate from live signals**"])
     report = (leader or {}).get("report", {})
     year = (report.get("validation") or {}).get("calendar_2025")
-    if (year and year.get("fxopen") and leader.get("role") == "research-only"
+    providers = ("Exness", "Dukascopy", "FXOpen")
+    if (year and all(year.get(feed.lower()) for feed in providers)
+            and leader.get("role") == "research-only"
             and leader.get("name") == report["candidate"]["name"]
             and report.get("production_baseline_sha") == summary["production_release_sha"]):
-        lines.append(f"Research leader `{leader['name']}`")
-        for provider in ("Exness", "Dukascopy", "FXOpen"):
+        if leader.get("score") is None:
+            lines.append(f"No eligible research leader · starting benchmark `{leader['name']}`")
+        else:
+            lines.append(f"Research leader `{leader['name']}`")
+        for provider in providers:
             m = year[provider.lower()]
             lines.append(f"2025 {provider} · {m['net_r']:+.2f}R · "
                          f"{m['profitable_months']}/12 profitable months")
+        lines.append(f"Profitable on all three in {year['joint_profitable_months']}/12 months")
         lines.append(f"Rolling {len(report['folds'])} months · {report['overall']['net_r']:+.2f}R")
         lines.append("Strict research checks " +
                      ("passed" if report["acceptance_gates"]["passed"] else "incomplete"))
