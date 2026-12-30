@@ -1,11 +1,17 @@
 name: Live Wickless 15m Discord signals
 
+run-name: ${{ inputs.dry_run && 'Scanner data check (dry run)' || 'Live Wickless signal scan' }}
+
 on:
   schedule:
     # GitHub cron is UTC. The scanner accepts only finalized 15-minute candles.
     - cron: "1,6,11,16,21,26,31,36,41,46,51,56 * * * 1-5"
   workflow_dispatch:
     inputs:
+      dry_run:
+        description: "Validate fresh data and run the scanner without delivery or production state"
+        type: boolean
+        default: false
       instruments:
         description: "Space-separated instrument keys to scan"
         required: false
@@ -22,22 +28,29 @@ concurrency:
 
 jobs:
   scan:
-    if: vars.WICKLESS_SCANNER_MODE != 'docker'
+    if: (github.ref == 'refs/heads/main' && vars.WICKLESS_SCANNER_MODE != 'docker') || inputs.dry_run
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      WICKLESS_DATA_FEED: ${{ vars.WICKLESS_DATA_FEED || 'fxopen' }}
       LIVE_INSTRUMENTS: >-
         ${{ github.event.inputs.instruments ||
             vars.WICKLESS_LIVE_INSTRUMENTS ||
             'xauusd eurusd gbpusd usdjpy usdchf usdcad audusd nzdusd' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            wickless_ml
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Restore cross-run signal state
+        if: "!inputs.dry_run"
         uses: actions/cache/restore@v4
         with:
           path: .signal-state
@@ -47,11 +60,6 @@ jobs:
 
       - name: Download indicator warm-up and risk history
         id: data
-        env:
-          WICKLESS_DATA_FEED: ${{ vars.WICKLESS_DATA_FEED || 'dukascopy' }}
-          OANDA_ENVIRONMENT: ${{ vars.OANDA_ENVIRONMENT || 'practice' }}
-          OANDA_ACCOUNT_ID: ${{ secrets.OANDA_ACCOUNT_ID }}
-          OANDA_API_TOKEN: ${{ secrets.OANDA_API_TOKEN }}
         shell: bash
         run: |
           mkdir -p .runtime-output
@@ -93,8 +101,9 @@ jobs:
           printf 'Scanning markets: %s\n' "${scannable_instruments[*]}"
 
       - name: Post every unseen validated signal-close entry
+        id: publish
         env:
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ !inputs.dry_run && secrets.DISCORD_WEBHOOK_URL || '' }}
         shell: bash
         run: |
           mkdir -p .runtime-output
@@ -104,7 +113,9 @@ jobs:
             exit 1
           fi
           set -o pipefail
-          python live_scan.py scan \
+          options=()
+          if [[ "$DRY_RUN" == true ]]; then options+=(--dry-run); fi
+          python live_scan.py scan "${options[@]}" \
             --data-dir .runtime-data \
             --state .signal-state/seen.json \
             --max-signal-age-seconds 900 \
@@ -132,6 +143,8 @@ jobs:
           payload = {
               "schema_version": 1,
               "status": os.environ["JOB_STATUS"],
+              "dry_run": os.environ["DRY_RUN"] == "true",
+              "feed": os.environ["WICKLESS_DATA_FEED"],
               "generated_at_utc": now.isoformat(),
               "generated_at_london": now.astimezone(ZoneInfo("Europe/London")).isoformat(),
               "run_url": os.environ["RUN_URL"],
@@ -144,7 +157,7 @@ jobs:
           PY
 
       - name: Save cross-run signal state
-        if: always()
+        if: always() && !inputs.dry_run && (steps.publish.outcome == 'success' || steps.publish.outcome == 'failure')
         uses: actions/cache/save@v4
         with:
           path: .signal-state
@@ -162,7 +175,7 @@ jobs:
 
       - name: Alert Discord if live scanning fails
         # The daily heartbeat aggregates feed failures without per-tick spam.
-        if: failure() && steps.data.outcome != 'failure'
+        if: failure() && !inputs.dry_run && steps.data.outcome != 'failure'
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
