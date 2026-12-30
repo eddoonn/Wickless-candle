@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -21,15 +22,24 @@ def _get(path):
     req = urllib.request.Request(BASE + path, headers={
         "Accept": "application/json", "User-Agent": "Wickless-M15/1",
     })
-    try:
-        with urllib.request.urlopen(req, timeout=18) as response:
-            if response.status != 200:
-                raise RuntimeError(f"FXOpen HTTP {response.status}")
-            return json.load(response)
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"FXOpen HTTP {exc.code}") from exc
-    except (OSError, ValueError, HTTPException) as exc:
-        raise RuntimeError(f"FXOpen market data unavailable ({type(exc).__name__})") from exc
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=18) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"FXOpen HTTP {response.status}")
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            exc.close()
+            if exc.code == 429 and attempt == 0:
+                # Keep the retry inside the quote freshness budget. Leave
+                # longer or non-numeric Retry-After values to the next scan.
+                delay = (exc.headers or {}).get("Retry-After", "8").strip()
+                if delay.isascii() and delay.isdigit() and len(delay) <= 2 and int(delay) <= 20:
+                    time.sleep(max(1, int(delay)))
+                    continue
+            raise RuntimeError(f"FXOpen HTTP {exc.code}") from exc
+        except (OSError, ValueError, HTTPException) as exc:
+            raise RuntimeError(f"FXOpen market data unavailable ({type(exc).__name__})") from exc
 
 
 def _time(value):
@@ -91,16 +101,19 @@ def _rebuild(symbol, opened):
     raise ValueError("FXOpen tick history did not cover the whole closed candle")
 
 
+def _crossed(bid, ask, boundary):
+    # Only finish_market can compare forming closes from a single paired tick.
+    return any(getattr(bid, k.lower()) > getattr(ask, k.lower())
+               for k in FIELDS if k != "Close" or bid.close_time <= boundary)
+
+
 def _pair(symbol, bids, asks, boundary):
     if not bids or len(bids) != len(asks):
         raise ValueError("Incomplete FXOpen bid/ask history")
     for index, (bid, ask) in enumerate(zip(bids, asks)):
         if bid.timestamp != ask.timestamp:
             raise ValueError("Mismatched FXOpen timestamps")
-        # The two open bars arrive separately. Synchronize their last prices
-        # from one paired tick before checking the open bar in finish_market.
-        if any(getattr(bid, k.lower()) > getattr(ask, k.lower())
-               for k in FIELDS if k != "Close" or bid.close_time <= boundary):
+        if _crossed(bid, ask, boundary):
             if bid.close_time > boundary:
                 raise ValueError("Crossed current FXOpen candle")
             bids[index], asks[index] = _rebuild(symbol, bid.timestamp)
@@ -113,6 +126,16 @@ def fetch_market(instrument, now, lookback):
     start = boundary - timedelta(minutes=lookback)
     sides = [_bars(instrument.symbol, side, now, -1000) for side in ("bid", "ask")]
     sides = [[bar for bar in bars if bar.timestamp >= start] for bars in sides]
+    # The open bar can change between requests. Only retry that single pair,
+    # then apply exactly the same validation as for the original snapshots.
+    if (all(rows and rows[-1].timestamp == boundary for rows in sides)
+            and _crossed(sides[0][-1], sides[1][-1], boundary)):
+        time.sleep(1)
+        for rows, side in zip(sides, ("bid", "ask")):
+            latest = _bars(instrument.symbol, side, now, -1)
+            if len(latest) != 1 or latest[0].timestamp != boundary:
+                raise ValueError("FXOpen forming candle changed during retry")
+            rows[-1] = latest[0]
     _pair(instrument.symbol, *sides, boundary)
     bids, _ = sides
     if len(bids) < 2 or bids[-1].timestamp != boundary or bids[-2].close_time != boundary:

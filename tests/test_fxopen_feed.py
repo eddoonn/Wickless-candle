@@ -1,4 +1,6 @@
+import io
 import json
+import urllib.error
 import os
 import tempfile
 import unittest
@@ -36,6 +38,42 @@ class FXOpenTests(unittest.TestCase):
             quote = json.loads((Path(tmp) / "eurusd-quote-live.json").read_text())
             self.assertEqual(quote["ask"], 1.13)
             self.assertIn("FXOpen", quote["source"])
+
+    def test_rate_limit_retry_is_bounded(self):
+        def limit(delay):
+            return urllib.error.HTTPError("https://example.org", 429, "busy",
+                                          {"Retry-After": delay}, None)
+
+        with patch.object(fx.time, "sleep") as sleep, patch.object(fx.urllib.request, "urlopen") as get:
+            ok = io.BytesIO(b"[]")
+            ok.status = 200
+            get.side_effect = [limit("5"), ok]
+            self.assertEqual(fx._get("/tick/EURUSD"), [])
+            sleep.assert_called_once_with(5)
+            get.side_effect = [limit("60"), limit("4"), limit("4")]
+            with self.assertRaisesRegex(RuntimeError, "429"):
+                fx._get("/tick/EURUSD")
+            self.assertEqual(get.call_count, 3)
+            with self.assertRaisesRegex(RuntimeError, "429"):
+                fx._get("/tick/EURUSD")
+            self.assertEqual(get.call_count, 5)
+            self.assertEqual(sleep.call_count, 2)
+
+    def test_recheck_only_forming_pair_once_and_fail_closed(self):
+        bids, asks = self.bars(1.1), self.bars(1.11)
+        bids[-1] = self.bars(1.12)[-1]
+        for last, valid in [(self.bars(1.1)[-1:], True), (bids[-1:], False),
+                            (bids[-2:-1], False), ([], False)]:
+            with self.subTest(last=last), patch.object(fx.time, "sleep") as sleep, \
+                    patch.object(fx, "_bars", side_effect=[bids, asks, last, asks[-1:]]) as bars:
+                if valid:
+                    found = fx.fetch_market(INSTRUMENTS["eurusd"], self.now, 20160)
+                    self.assertEqual(found["BID"][-1]["open"], 1.1)
+                    self.assertEqual([c.args[-1] for c in bars.call_args_list], [-1000, -1000, -1, -1])
+                else:
+                    with self.assertRaises(ValueError):
+                        fx.fetch_market(INSTRUMENTS["eurusd"], self.now, 20160)
+                sleep.assert_called_once_with(1)
 
     def test_invalid_tick_rejected(self):
         for tick in (None, {}, self.tick(bid=1.12), self.tick(self.boundary-1),
