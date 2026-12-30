@@ -6,7 +6,7 @@
         "april_2026_positive_net_r": true,
         "august_2025_positive_net_r": true,
         "august_2026_positive_net_r": true,
-        "calendar_2025_consistency": true,
+        "calendar_2025_consistency": false,
         "december_2025_positive_net_r": true,
         "february_2026_positive_net_r": true,
         "january_2026_positive_net_r": true,
@@ -3423,7 +3423,7 @@
     ],
     "validation": {
       "calendar_2025": {
-        "consistent": true,
+        "consistent": false,
         "covered": true,
         "dukascopy": {
           "active_months": 12,
@@ -3506,9 +3506,49 @@
           "profitable_months": 7,
           "trades": 74
         },
-        "joint_profitable_months": 7,
-        "majority_profitable": true,
-        "positive": true
+        "fxopen": {
+          "active_months": 12,
+          "ambiguous_exits": 0,
+          "distinct_pairs": 7,
+          "drawdown_r": 14.316791,
+          "early_net_r": 1.22479,
+          "max_pair_share": 0.20348837209302326,
+          "monthly_net_r": [
+            0.802079,
+            0.04715,
+            -1.277804,
+            1.342397,
+            -4.038082,
+            -3.294055,
+            7.643105,
+            -3.840165,
+            4.824012,
+            -2.090703,
+            -2.917004,
+            -5.203974
+          ],
+          "monthly_trades": [
+            15,
+            18,
+            8,
+            10,
+            22,
+            10,
+            15,
+            15,
+            20,
+            11,
+            14,
+            14
+          ],
+          "net_r": -8.003044,
+          "profit_factor": 0.9209656972865973,
+          "profitable_months": 5,
+          "trades": 172
+        },
+        "joint_profitable_months": 4,
+        "majority_profitable": false,
+        "positive": false
       },
       "dataset_by_fold": {
         "april_2026": "dukascopy_m1_bidask_2025-05_2026-07",
@@ -3563,11 +3603,11 @@
         "median_fold_net_r": 0.5235870000000002,
         "multiple_testing": {
           "bonferroni_adjusted_confidence": 0.0,
-          "prior_candidate_trials": 33486,
+          "prior_candidate_trials": 49446,
           "promotion_gate": false,
           "raw_probability_mean_positive": 0.9945,
           "selection_bias_risk": "high",
-          "trials_including_current": 33487
+          "trials_including_current": 49447
         },
         "nonnegative_fold_ratio": 0.8,
         "one_sided_sign_test_p_value": 0.15087890625,
@@ -3594,8 +3634,8 @@
         "status": "not-run-base-gates-failed"
       },
       "profile": "phase1-walk-forward-v1",
-      "profile_sha256": "7bb99f06465bf6d8aa7ceb1468a8d9c191d67454e0adaa02464678f45381a144"
+      "profile_sha256": "01007eb68efe009a7cdcaadbd32ac5373f25826b02485d053640d664c9882de0"
     }
   },
-  "report_sha256": "22d634e2a0453f0304398385f1fc56a0182fae0efb8f551f242aa736b3f561bc"
+  "report_sha256": "3befb8cc37c0dd81a4cb81d143d2ca66cf90079b59df078b0277880ca7c7ed63"
 }
