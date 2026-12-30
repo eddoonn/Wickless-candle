@@ -243,7 +243,8 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             and "contents: write" in ml_live_workflow
             and "wickless-autoresearch-data-v2-walk-forward" in ml_learning_workflow
             and "wickless-signal-state-" in ml_live_workflow
-            and "contents: write" not in live_workflow,
+            and "contents: write" not in live_workflow.split("\n  etoro_demo:", 1)[0]
+            and "name: wickless-etoro-demo" in live_workflow,
             (
                 f"deployment={ml_registry.get('deployment', {}).get('mode', 'shadow')} "
                 f"champion={(ml_registry.get('champion') or {}).get('model_id', 'none')}"

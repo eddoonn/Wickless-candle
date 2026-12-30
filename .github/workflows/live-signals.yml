@@ -8,6 +8,10 @@ on:
     - cron: "1,6,11,16,21,26,31,36,41,46,51,56 * * * 1-5"
   workflow_dispatch:
     inputs:
+      initialize_etoro:
+        description: "Verify eToro in read-only mode and initialize a missing demo ledger"
+        type: boolean
+        default: false
       dry_run:
         description: "Validate fresh data and run the scanner without delivery or production state"
         type: boolean
@@ -28,7 +32,9 @@ concurrency:
 
 jobs:
   scan:
-    if: (github.ref == 'refs/heads/main' && vars.WICKLESS_SCANNER_MODE != 'docker') || inputs.dry_run
+    if: >-
+      vars.WICKLESS_DATA_FEED != 'etoro' && !inputs.initialize_etoro &&
+      ((github.ref == 'refs/heads/main' && vars.WICKLESS_SCANNER_MODE != 'docker') || inputs.dry_run)
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -207,3 +213,41 @@ jobs:
           except (urllib.error.HTTPError, urllib.error.URLError) as error:
               print(f"Discord live failure alert failed: {error}")
           PY
+
+  etoro_demo:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.WICKLESS_SCANNER_MODE != 'docker' &&
+      (vars.WICKLESS_DATA_FEED == 'etoro' || inputs.initialize_etoro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    environment:
+      name: wickless-etoro-demo
+      deployment: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            wickless_ml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r requirements-etoro.txt
+      - name: Check eToro charts, quotes and protected demo positions
+        env:
+          ETORO_MODE: demo
+          ETORO_PUBLIC_KEY: ${{ secrets.ETORO_PUBLIC_KEY }}
+          ETORO_USER_KEY: ${{ secrets.ETORO_USER_KEY }}
+          WICKLESS_STATE_KEY: ${{ secrets.WICKLESS_STATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ !inputs.dry_run && !inputs.initialize_etoro && secrets.DISCORD_WEBHOOK_URL || '' }}
+          WICKLESS_DEMO: ${{ !inputs.dry_run && !inputs.initialize_etoro && vars.WICKLESS_DATA_FEED == 'etoro' && vars.WICKLESS_DEMO == 'enabled' && 'enabled' || 'disabled' }}
+          INITIALIZE: ${{ inputs.initialize_etoro || false }}
+        run: |
+          if [[ "$INITIALIZE" == true ]]; then
+            python -u etoro_demo.py --initialize
+          else
+            python -u etoro_demo.py
+          fi
