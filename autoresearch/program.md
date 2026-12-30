@@ -13,7 +13,7 @@ You are the worker in a controlled strategy-research loop. Profitability, stabil
 
 Each nightly batch uses a fixed snapshot of the search history. Start with the 12 monthly Dukascopy folds from August 2025 through July 2026 and extend them with complete Exness months. Keep the previous and current calendar months out of selection. Each fold records a 90-day historical context window, a two-day purge gap, the test month, and a one-day post-test embargo. The deterministic Wickless engine performs no model fitting inside those context windows.
 
-Also replay the full 2025 calendar year on the verified bid and ask inputs. Use the fixed 2025 benchmark as an anchor for new proposals. Compare the same seven pairs on Exness and Dukascopy and use the weakest score in the [research comparison](README.md#research-benchmark). Keep overlapping returns separate. Require the calendar consistency check before strict review.
+Also replay the full 2025 calendar year on the verified bid and ask inputs. Use the fixed 2025 benchmark as an anchor for new proposals. Compare the same seven pairs on Exness, Dukascopy and FXOpen and use the weakest score in the [research comparison](README.md#research-benchmark). Keep overlapping returns separate. Require the calendar consistency check before strict review.
 
 After selection, compare the chosen experiment and production defaults on the reserved Exness history after the embargo. Keep gold separate from FX. Never feed the diagnostic results back into that batch, the coach, the optimizer, or live signals. Only a positive validated improvement with positive later FX results and no ambiguous later exits may pause continuous research for review.
 

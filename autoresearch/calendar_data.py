@@ -1,4 +1,4 @@
-"""Verified, complete 15-minute bid/ask bars for the paired 2025 replay."""
+"""Verified, complete 15-minute bid/ask bars for the three-feed 2025 replay."""
 from __future__ import annotations
 
 import gzip
@@ -13,7 +13,8 @@ from wickless_bot import Bar, FOREX_MAJORS, INSTRUMENTS
 
 START = date(2024, 12, 1)  # Indicator context only.
 END = date(2026, 1, 1)
-FEEDS = ("Exness", "Dukascopy")
+BASE_FEEDS = ("Exness", "Dukascopy")
+FEEDS = (*BASE_FEEDS, "FXOpen")
 FULL = tuple(sorted(k.upper() for k in FOREX_MAJORS))
 EXTRA = ("USDCAD", "USDCHF")
 MINUTE_HASHES = {
@@ -65,7 +66,7 @@ def read(root: Path, feed: str, pair: str, digest: str):
 def pinned_hashes():
     """Derive the expected policy without needing a worker's private files."""
     hashes = json.loads(Path(__file__).with_name("calendar_2025.json").read_bytes())
-    for feed in FEEDS:
+    for feed in BASE_FEEDS:
         pairs = FULL if feed == "Exness" else COMMON
         if sorted(hashes[feed]) != list(pairs):
             raise ValueError(f"Incorrect 2025 pair universe for {feed}")
@@ -75,9 +76,16 @@ def pinned_hashes():
 def manifest(root: Path):
     # Never let a broken or partial cache silently shrink the comparison.
     hashes = pinned_hashes()
-    for feed in FEEDS:
+    for feed in BASE_FEEDS:
         for pair, digest in hashes[feed].items():
             read(root, feed, pair, digest)
+    return hashes
+
+
+def fxopen_hashes():
+    hashes = json.loads(Path(__file__).with_name("fxopen_2025.json").read_bytes())
+    if sorted(hashes) != list(FULL) or any(len(bytes.fromhex(h)) != 32 for h in hashes.values()):
+        raise ValueError("Incorrect FXOpen 2025 manifest")
     return hashes
 
 
@@ -86,4 +94,7 @@ def full_manifest(root: Path):
     for pair, digest in MINUTE_HASHES.items():
         read(root, "Dukascopy", pair, digest)
         hashes["Dukascopy"][pair] = digest
+    hashes["FXOpen"] = fxopen_hashes()
+    for pair, digest in hashes["FXOpen"].items():
+        read(root, "FXOpen", pair, digest)
     return hashes

@@ -689,7 +689,7 @@ def _strict_review_line(row):
         return "Passed strict search validation. Later FX results determine review eligibility."
     metrics = row["overall"]
     details = {
-        "calendar_2025_consistency": "2025 consistency on both feeds",
+        "calendar_2025_consistency": "2025 consistency on all three feeds",
         "maximum_ambiguous_exits": f"ambiguous exits {metrics['ambiguous_exits']}",
         "maximum_overall_drawdown_r": f"drawdown {metrics['maximum_drawdown_r']:.4f}R",
         "minimum_overall_profit_factor": f"profit factor {metrics['profit_factor']:.4f}"

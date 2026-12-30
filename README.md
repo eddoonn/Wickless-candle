@@ -123,7 +123,7 @@ indicative or crossed live quote blocks that market.
 To explicitly use the old Dukascopy minute feed, set the repository variable
 `WICKLESS_DATA_FEED=dukascopy`. Use `fxopen` to revert. Switch only when no
 simulated positions are open. The scanner never mixes providers. Historical
-Exness and Dukascopy research remains independent of the live feed.
+Research uses separately verified Exness, Dukascopy and FXOpen archives. Live scans never read the research results.
 
 **Rolling three-year FXOpen validation** is an optional, separate diagnostic.
 See [ML documentation](docs/ML_LEARNING.md) for the split and controls.
@@ -213,7 +213,7 @@ The [research benchmark](autoresearch/runs/research-benchmark.json) tracks the b
 eligible result across comparable batches. The [selection rule](autoresearch/README.md#research-benchmark)
 gives the weakest comparison the most weight. Each batch prioritizes variations
 of `adapt-0c7b9f27a15eb6d1`. Every experiment also replays all of 2025 on seven
-matching pairs on Exness and Dukascopy.
+matching pairs on Exness, Dukascopy and FXOpen.
 The worker requires gains after costs in each comparison for selection. Strict
 validation also requires gains in January through July and at least seven
 profitable months in each 2025 comparison.
