@@ -58,6 +58,24 @@ class ClockTests(unittest.TestCase):
         self.assertNotIn("secrets.", workflow)
         self.assertNotIn("contents: write", workflow)
 
+    def test_research_report_identifies_the_fallback_and_all_three_feeds(self):
+        summary = json.loads((ROOT/"reports/production-backtest/latest/summary.json").read_bytes())
+        policy = json.loads((ROOT/"autoresearch/policy.json").read_bytes())
+        year = {key: {"net_r": 1, "profitable_months": 7} for key in ("exness", "dukascopy", "fxopen")}
+        year["joint_profitable_months"] = 5
+        report = {"candidate": {"name": "example"}, "validation": {"calendar_2025": year},
+                  "production_baseline_sha": summary["production_release_sha"],
+                  "folds": {}, "overall": {"net_r": 4}, "acceptance_gates": {"passed": False}}
+        leader = {"role": "research-only", "score": None, "name": "example", "report": report}
+        text = strategy_status.render(summary, policy, leader)
+        self.assertIn("No eligible research leader", text)
+        self.assertIn("2025 FXOpen", text)
+        self.assertIn("all three in 5/12", text)
+        leader["score"] = 0.5
+        self.assertIn("Research leader `example`", strategy_status.render(summary, policy, leader))
+        year.pop("fxopen")
+        self.assertIn("No comparable", strategy_status.render(summary, policy, leader))
+
     def test_backtest_and_research_are_distinct(self):
         summary = json.loads((ROOT/"reports/production-backtest/latest/summary.json").read_bytes())
         policy = json.loads((ROOT/"autoresearch/policy.json").read_bytes())
