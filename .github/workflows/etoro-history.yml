@@ -1,0 +1,40 @@
+name: Wickless eToro history
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: wickless-etoro-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WICKLESS_ETORO_RESEARCH == 'pending')
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    environment:
+      name: wickless-etoro-demo
+      deployment: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q -r requirements-etoro.txt
+      - name: Verify demo access and current eToro charts without trading
+        env:
+          ETORO_MODE: demo
+          ETORO_PUBLIC_KEY: ${{ secrets.ETORO_PUBLIC_KEY }}
+          ETORO_USER_KEY: ${{ secrets.ETORO_USER_KEY }}
+        run: python -u etoro_feed.py
+      - name: Checkpoint seven verified pairs
+        env:
+          ETORO_MODE: demo
+          ETORO_PUBLIC_KEY: ${{ secrets.ETORO_PUBLIC_KEY }}
+          ETORO_USER_KEY: ${{ secrets.ETORO_USER_KEY }}
+          WICKLESS_STATE_KEY: ${{ secrets.WICKLESS_STATE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -u -m autoresearch.etoro_archive
