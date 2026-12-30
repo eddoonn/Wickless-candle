@@ -205,12 +205,25 @@ def _api_request(
         return None if not body else json.loads(body)
 
 
-def fetch_runs(repository: str, token: str, workflow: str) -> list[dict[str, Any]]:
-    result = _api_request(
-        f"https://api.github.com/repos/{repository}/actions/workflows/{workflow}/runs?per_page=100",
-        token=token,
-    )
-    return list(result["workflow_runs"])
+def fetch_runs(repository: str, token: str, workflow: str, *, recent_only=False) -> list[dict[str, Any]]:
+    # A five-minute scanner exceeds one 100-run page before midday. Deduplicate
+    # any overlap when a new run starts between page requests.
+    rows = {}
+    cutoff = datetime.now(UTC) - timedelta(hours=24)
+    for page in range(1, 11):
+        result = _api_request(
+            f"https://api.github.com/repos/{repository}/actions/workflows/{workflow}/runs"
+            f"?branch=main&per_page=100&page={page}",
+            token=token,
+        )
+        batch = result["workflow_runs"]
+        for run in batch:
+            if (run.get("display_title") != "Scanner data check (dry run)"
+                    and run.get("conclusion") != "skipped"):
+                rows[run["id"]] = run
+        if recent_only or len(batch) < 100 or parse_timestamp(batch[-1]["created_at"]) < cutoff:
+            break
+    return _sorted_runs(list(rows.values()))
 
 
 def dispatch_workflow(repository: str, token: str, workflow: str, ref: str) -> None:
@@ -314,7 +327,7 @@ def render_message(report: dict[str, Any]) -> str:
             f"Checkpoint: `{report['checkpoint_london']}` | "
             f"heartbeat delay {report['heartbeat_delay_minutes']:.1f} minutes"
         ),
-        f"Latest scan: {latest_text}",
+        f"Latest live scan · {latest_text}",
     ]
     if latest_url:
         lines.append(f"Latest run: {latest_url}")
@@ -337,7 +350,7 @@ def render_message(report: dict[str, Any]) -> str:
         lines.append(recovery_line)
     if report["reasons"]:
         lines.append("Reason: " + "; ".join(report["reasons"][:4]))
-    lines.append("No trade signal is implied by this health message.")
+    lines.append("Scanner availability only. Research and strategy validation are reported separately.")
     message = "\n".join(lines)
     if len(message) > 2000:
         raise RuntimeError("Scanner health message exceeds Discord's 2,000-character limit")

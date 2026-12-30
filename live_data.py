@@ -209,9 +209,9 @@ def refresh(
 
     fixed_clock = now is not None
     now = (now or datetime.now(UTC)).astimezone(UTC)
-    feed = os.environ.get("WICKLESS_DATA_FEED", "dukascopy").strip().lower()
-    if feed not in {"dukascopy", "oanda"}:
-        raise ValueError("WICKLESS_DATA_FEED must be dukascopy or oanda")
+    feed = os.environ.get("WICKLESS_DATA_FEED", "fxopen").strip().lower()
+    if feed not in {"dukascopy", "fxopen"}:
+        raise ValueError("WICKLESS_DATA_FEED must be fxopen or dukascopy")
     instruments = tuple(dict.fromkeys(instruments))
     unknown = set(instruments) - set(INSTRUMENTS)
     if unknown:
@@ -227,8 +227,8 @@ def refresh(
 
     side_count = 2 * len(instruments)
     with ThreadPoolExecutor(max_workers=max(1, min(workers, side_count))) as pool:
-        if feed == "oanda":
-            from oanda_feed import fetch_market
+        if feed == "fxopen":
+            from fxopen_feed import fetch_market, finish_market, ticks
 
             futures = {
                 pool.submit(fetch_market, INSTRUMENTS[key], now, LIVE_LOOKBACK_MINUTES):
@@ -242,10 +242,8 @@ def refresh(
         for future in as_completed(futures):
             key, side = futures[future]
             try:
-                if feed == "oanda":
-                    sides, observed, bid, ask = future.result()
-                    market_rows[key] = sides
-                    quotes[key] = (observed, bid, ask, "OANDA v20 BID/ASK")
+                if feed == "fxopen":
+                    market_rows[key] = future.result()
                     continue
                 minute_rows = future.result()
                 if not minute_rows:
@@ -267,6 +265,14 @@ def refresh(
             except (OSError, ValueError, RuntimeError) as error:
                 errors[f"{key}-{side.lower()}"] = str(error)
 
+    if feed == "fxopen" and market_rows:
+        try:
+            quotes = ticks([INSTRUMENTS[key].symbol for key in market_rows])
+        except (ValueError, RuntimeError) as error:
+            for key in market_rows:
+                errors[f"{key}-market"] = str(error)
+            market_rows.clear()
+
     for key in instruments:
         sides = market_rows.get(key, {})
         if set(sides) != {"BID", "ASK"}:
@@ -276,8 +282,9 @@ def refresh(
             )
             continue
         try:
-            if feed == "oanda":
-                observed, bid_close, ask_close, source = quotes[key]
+            if feed == "fxopen":
+                observed, bid_close, ask_close = finish_market(sides, quotes.get(INSTRUMENTS[key].symbol), now)
+                source = "FXOpen TickTrader public M15 BID/ASK"
             else:
                 if observed_times[key]["BID"] != observed_times[key]["ASK"]:
                     raise RuntimeError("BID/ASK quote timestamps do not match")

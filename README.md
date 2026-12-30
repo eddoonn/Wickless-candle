@@ -37,9 +37,8 @@ execution-cost, freshness, and position safeguard passes.
   automatic GMT/BST daylight-saving conversion.
 - `no_wick_research.py` — the shared, no-lookahead engine used by both live
   Discord scanning and historical backtests.
-- `live_data.py` and `oanda_feed.py` — Dukascopy one-minute BID/ASK data
-  aggregated into 15-minute bars, or OANDA v20 paired M15 candles and a
-  separate tradeable quote.
+- `live_data.py` and `fxopen_feed.py` — separate public FXOpen M15 bid and
+  ask candles plus a timestamped live quote, with optional Dukascopy support.
 - `run_daemon.py`, `Dockerfile`, and `docker-compose.yml` — an always-on,
   candle-aligned deployment.
 - GitHub Actions for CI, five-minute live scanning, monthly trailing 30-day
@@ -101,35 +100,33 @@ signals → Run workflow** during market hours and inspect the scanned symbols i
 the diagnostics. A successful scan can find zero setups. No fresh markets after
 three attempts fails the run.
 
-GitHub requests a scan every five minutes on weekdays, starting at minute 01.
-A separate watchdog checks for missed closes during the session. Both schedules
-can be delayed. The 45-minute audit window never extends the actionable age.
-The daily heartbeat reports feed outages and gaps. See [automation](docs/AUTOMATION.md).
+The [continuous timer](.github/workflows/scanner-clock.yml) requests a fresh
+scan about every five minutes while FX markets are open. Its four-minute
+GitHub environment delay does not occupy a runner. A separate weekday schedule
+and a missed-close watchdog provide fallback coverage. GitHub can delay jobs,
+so inspect actual timestamps in [Actions](https://github.com/eddoonn/Wickless-candle/actions/workflows/live-signals.yml).
+The 45-minute audit window never extends the actionable age.
+
+For setup, stop controls and the two environment wait timers see
+[automation](docs/AUTOMATION.md). A dry run on the live workflow reads market
+data without touching delivery state or sending anything to Discord.
 
 ### Choose a market data feed
 
-Dukascopy is the default. If its public minute feed is unavailable, the scanner
-rejects the refresh. It never substitutes old prices or mixes feeds.
+The scanner defaults to [FXOpen's public TickTrader API](https://ttlivewebapi.fxopen.net/api/public/index).
+It makes unauthenticated price requests only. No broker account, API key or
+order endpoint is involved. The worker checks paired M15 bars and fresh live ticks
+for gold and seven major FX pairs. Closed candles with crossed prices require
+a complete replay of valid paired ticks from the same feed. A missing, stale,
+indicative or crossed live quote blocks that market.
 
-For [OANDA v20 pricing](https://developer.oanda.com/rest-live-v20/pricing-ep/),
-open **Settings → Secrets and variables → Actions**.
+To explicitly use the old Dukascopy minute feed, set the repository variable
+`WICKLESS_DATA_FEED=dukascopy`. Use `fxopen` to revert. Switch only when no
+simulated positions are open. The scanner never mixes providers. Historical
+Exness and Dukascopy research remains independent of the live feed.
 
-1. Add `OANDA_ACCOUNT_ID` and `OANDA_API_TOKEN` under **Secrets**. Use a practice
-   account to start. Keep the token private. Its permissions may extend beyond
-   the two market data GET requests this scanner makes.
-2. Under **Variables**, set `WICKLESS_DATA_FEED` to `oanda`. The variable
-   `OANDA_ENVIRONMENT` defaults to `practice`. Set it to `live` only for a
-   matching live account. Limit `WICKLESS_LIVE_INSTRUMENTS` to available symbols
-   using space-separated lowercase names, for example `eurusd gbpusd`.
-3. Run the live workflow during market hours and verify the feed and symbols in
-   `live-data-status.json`. Switch the variable back to `dukascopy` to revert.
-   Avoid switching with active simulated positions. Provider candles differ.
-   The research data sources are independent of the live feed selection.
-
-Once OANDA is configured, **Rolling three-year OANDA validation** adds a
-separate monthly test of the seven FX majors. Its final three months are
-reserved for evaluation. The [ML documentation](docs/ML_LEARNING.md)
-explains the split, diagnostics and why this workflow cannot deploy a model.
+**Rolling three-year FXOpen validation** is an optional, separate diagnostic.
+See [ML documentation](docs/ML_LEARNING.md) for the split and controls.
 
 ## Always-on Docker deployment
 
@@ -147,8 +144,8 @@ two-week BID/ASK reconstruction window for every market concurrently, rebuilds
 the EMA and risk state from finalized candles, and
 persists handled IDs plus active position state in a named volume. It shuts
 down cleanly on `SIGTERM`, runs as a non-root user, drops Linux capabilities,
-and makes no order requests. To use OANDA, set the same feed and credential
-names in the local untracked `.env`. The daemon writes dry-run state separately.
+and makes no order requests. The same feed choice is available in the
+untracked `.env`. The daemon writes dry-run state separately.
 Before enabling Docker delivery, set the GitHub Actions variable
 `WICKLESS_SCANNER_MODE=docker` to pause both hosted scanner jobs. The local
 volume and GitHub cache are separate. Run only one publisher at a time.

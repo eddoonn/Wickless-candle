@@ -19,7 +19,7 @@ jobs:
           docker build -t wickless-test .
           docker run --rm --network none wickless-test python run_daemon.py --help
           docker run --rm --network none wickless-test python -c '
-          import json, os, pathlib, run_daemon, oanda_feed, wickless_ml.runtime
+          import json, os, pathlib, run_daemon, fxopen_feed, wickless_ml.runtime
           assert os.getuid() != 0
           assert not pathlib.Path(".env").exists()
           for name in ["policy", "registry"]:

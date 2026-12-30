@@ -23,6 +23,11 @@ UTC = timezone.utc
 
 
 class LiveDataTests(unittest.TestCase):
+    def setUp(self):
+        feed = patch.dict("os.environ", {"WICKLESS_DATA_FEED": "dukascopy"})
+        feed.start()
+        self.addCleanup(feed.stop)
+
     def test_delta_decoder_reconstructs_prices_and_times(self) -> None:
         payload = {
             "timestamp": 0,
