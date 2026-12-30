@@ -3,7 +3,7 @@
 
 The detector is an independent implementation of the public behavior described
 for xGhozt Wickless Candles.  It intentionally uses only Python's standard
-library; Dukascopy OHLC data is supplied as CSV by ``live_data.py`` or
+library. OHLC data is supplied as CSV by ``live_data.py`` or
 ``dukascopy-node``.
 """
 
@@ -285,7 +285,7 @@ class OriginLimitSignal:
     ml_ood_score: float = 0.0
     ml_decision: str = "UNAVAILABLE"
     ml_applied: bool = False
-    price_feed: str = "Dukascopy"
+    price_feed: str = "Unspecified"
 
 
 @dataclass(frozen=True)
@@ -1159,7 +1159,10 @@ def validate_signal_actionability(
     return replace(
         signal,
         detected_time_utc=as_of.isoformat(),
-        price_feed="OANDA" if quote.source.startswith("OANDA ") else "Dukascopy",
+        price_feed=next(
+            (feed for feed in ("FXOpen", "Dukascopy") if quote.source.startswith(feed + " ")),
+            "Unspecified",
+        ),
         current_bid=_price(quote.bid, profile),
         current_ask=_price(quote.ask, profile),
         current_spread=_price(quote.spread, profile),
@@ -1372,7 +1375,7 @@ def discord_payload(signal: OriginLimitSignal) -> dict[str, object]:
                 "footer": {
                     "text": (
                         f"{signal.price_feed} BID/ASK • finalized {signal.timeframe} candles • "
-                        "finalized signal-close entry • research signal, not financial advice"
+                        "signal-close entry • informational only • no orders placed"
                     )
                 },
                 "timestamp": signal.fill_time_utc,
