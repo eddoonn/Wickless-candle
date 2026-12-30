@@ -9,7 +9,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from autoresearch import calendar_data as cal
-from scripts import calendar_supplement as supplement
+from scripts import calendar_supplement as supplement, prepare_fxopen_2025 as fx
+from wickless_bot import Bar
 
 
 class CalendarDataTest(unittest.TestCase):
@@ -23,6 +24,29 @@ class CalendarDataTest(unittest.TestCase):
             prefix = (pair[:3] + "_" + pair[3:] + "/").lower()
             for month in ["2024_12", *(f"2025_{i:02}" for i in range(1, 13))]:
                 self.assertEqual(len(bytes.fromhex(src["files"][prefix + month + ".parquet"])), 32)
+
+    def test_fxopen_prices_are_matched_and_cached_only_after_verification(self):
+        self.assertEqual(sorted(cal.fxopen_hashes()), list(cal.FULL))
+        t = datetime(2025, 1, 2, tzinfo=timezone.utc)
+        bar = Bar(t, 1.1, 1.11, 1.09, 1.1)
+        with self.assertRaises(ValueError):
+            fx.pack("EURUSD", [bar], [])
+        with self.assertRaisesRegex(ValueError, "Unpaired"):
+            fx.pack("EURUSD", [bar], [Bar(t.replace(hour=3), 1.1, 1.11, 1.09, 1.1)])
+        with self.assertRaisesRegex(ValueError, "Off-tick"):
+            fx.pack("EURUSD", [bar], [Bar(t, 1.1, 1.11, 1.09, 1.100001)])
+        digest = hashlib.sha256(fx.pack("EURUSD", [bar], [bar])).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cal, "expected_days", return_value=set()), \
+                patch.object(fx, "history", return_value=([bar], [bar])) as get:
+            root = Path(tmp)
+            with self.assertRaisesRegex(ValueError, "history changed"):
+                fx.download(root, "EURUSD", "0"*64)
+            self.assertFalse(cal.filename(root, "FXOpen", "EURUSD").exists())
+            fx.download(root, "EURUSD", digest)
+            fx.download(root, "EURUSD", digest)
+            self.assertEqual(get.call_count, 2)
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                fx.download(root, "EURUSD", "0"*64)
 
     def test_no_partial_or_modified_supplement_can_enter_a_seven_pair_comparison(self):
         self.assertEqual(set(cal.MINUTE_HASHES), set(cal.FULL) - set(cal.COMMON))

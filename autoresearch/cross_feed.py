@@ -1,7 +1,9 @@
 """Calendar-year search checks. Reserved prices never enter this module."""
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from datetime import datetime, timezone
 from functools import lru_cache
 
@@ -11,9 +13,10 @@ from autoresearch.grid0657 import ResearchConfig, backtest
 KEY = "calendar_2025"
 SEED_NAME = "adapt-0c7b9f27a15eb6d1"
 SEED_RUN = "7d7c3e2c3c9c2c36"
-# Four distinct outcomes that cleared the 2025 screen in the retrospective
-# comparison. Only these original ledger IDs are frozen. Recompute all results.
-REPLAYS = ("3093f7c377e97203", "c04ad0f3bca04245", "72784d4209766a9d", "bc19d63299074653")
+# Freeze the shortlist before seeing the third feed. Retrieve strategy parameters
+# from the verified source records and rerun each under the new profile.
+SHORTLIST = json.loads(Path(__file__).with_name("replays_2025.json").read_bytes())
+REPLAYS = tuple(key for key in SHORTLIST if key != SEED_RUN)
 SEED = {
     "ema_slope_lookback": 3, "min_efficiency": 0.1, "research_track": "grid-0657",
     "reward_risk": 1.4, "session_filter": "london", "stop_buffer_ticks": 2,
@@ -21,7 +24,7 @@ SEED = {
 }
 START = datetime(2025, 1, 1, tzinfo=timezone.utc)
 END = datetime(2026, 1, 1, tzinfo=timezone.utc)
-VIEWS = ("exness", "dukascopy")
+VIEWS = tuple(provider.lower() for provider in cal.FEEDS)
 
 
 def profile(root):
@@ -31,12 +34,15 @@ def profile(root):
 def expected_profile():
     hashes = cal.pinned_hashes()
     hashes["Dukascopy"].update(cal.MINUTE_HASHES)
+    hashes["FXOpen"] = cal.fxopen_hashes()
     return _settings(hashes)
 
 
 def _settings(hashes):
+    if set(hashes) != set(cal.FEEDS) or any(sorted(hashes[f]) != list(cal.FULL) for f in cal.FEEDS):
+        raise ValueError("2025 research requires seven matching pairs on all three feeds")
     return {
-        "method": "paired-seven-2025-v1", "hashes": hashes,
+        "method": "three-feeds-seven-pairs-2025-v1", "hashes": hashes,
         "seed": {"name": SEED_NAME, "parameters": dict(SEED), "original_run_id": SEED_RUN},
         "matched_pairs": list(cal.FULL),
         "minimum_active_months": 8, "minimum_profitable_months": 7,
@@ -89,12 +95,13 @@ def _metrics(trades):
     }
 
 
-def compare(exness, dukascopy, policy):
+def compare(exness, dukascopy, fxopen, policy):
     settings = policy[KEY]
     acceptance = policy["acceptance"]
     views = {
         "exness": _metrics(exness),
         "dukascopy": _metrics(dukascopy),
+        "fxopen": _metrics(fxopen),
     }
     covered = all(
         row["trades"] >= settings["minimum_trades"]
@@ -103,9 +110,10 @@ def compare(exness, dukascopy, policy):
         and row["max_pair_share"] <= acceptance["maximum_pair_trade_share"]
         for row in views.values()
     )
-    jointly_green = sum(a > 0 and b > 0 for a, b in zip(
-        views["exness"]["monthly_net_r"], views["dukascopy"]["monthly_net_r"]
-    ))
+    jointly_green = sum(
+        all(net > 0 for net in month)
+        for month in zip(*(r["monthly_net_r"] for r in views.values()), strict=True)
+    )
     positive = all(row["net_r"] > 0 for row in views.values())
     early = all(row["early_net_r"] > 0 for row in views.values())
     majority = all(row["profitable_months"] >= settings["minimum_profitable_months"]
@@ -119,13 +127,12 @@ def compare(exness, dukascopy, policy):
 
 def evaluate(root, policy, parameters):
     settings = policy[KEY]
-    return compare(_trades("Exness", settings, root, parameters),
-                   _trades("Dukascopy", settings, root, parameters), policy)
+    return compare(*(_trades(feed, settings, root, parameters) for feed in cal.FEEDS), policy=policy)
 
 
 def score(result, rolling_score):
     """A weak feed limits the score. Reward concurrent gains and earlier strength."""
-    if not result or not result["covered"] or not result["positive"]:
+    if not result or not all(result.get(v) for v in VIEWS) or not result["covered"] or not result["positive"]:
         return None
     floor = rolling_score
     for view in VIEWS:
@@ -141,8 +148,9 @@ def score(result, rolling_score):
 def line(result):
     if not result:
         return ""
-    exness, duka = (result[v] for v in VIEWS)
-    return (f"2025 · Same 7 pairs · Exness {exness['net_r']:+.2f}R "
-            f"({exness['profitable_months']}/12) · Dukascopy {duka['net_r']:+.2f}R "
-            f"({duka['profitable_months']}/12) · "
-            f"{result['joint_profitable_months']}/12 months positive on both")
+    if not all(v in result for v in VIEWS):
+        return "2025 · Awaiting a complete three-feed replay"
+    rows = [f"{name} {result[key]['net_r']:+.2f}R ({result[key]['profitable_months']}/12)"
+            for name, key in zip(cal.FEEDS, VIEWS)]
+    return (f"2025 · Same 7 pairs · {' · '.join(rows)} · "
+            f"{result['joint_profitable_months']}/12 months positive on all three")

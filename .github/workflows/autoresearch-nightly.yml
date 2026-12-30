@@ -196,7 +196,7 @@ jobs:
           path: .runtime-data/autoresearch-datasets/exness_check/partial
           key: wickless-exness-partial-v1-${{ env.AS_OF }}
 
-      - name: Verify 2025 market data from both providers
+      - name: Verify 2025 market data from all three providers
         if: env.RUN_MODE != 'validate' && env.RUN_MODE != 'idle'
         uses: ./.github/actions/calendar-2025
 

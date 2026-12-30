@@ -36,11 +36,11 @@ def render(summary, policy, leader):
     lines.extend(["", "🔬 **Continuous research · separate from live signals**"])
     report = (leader or {}).get("report", {})
     year = (report.get("validation") or {}).get("calendar_2025")
-    if (year and leader.get("role") == "research-only"
+    if (year and year.get("fxopen") and leader.get("role") == "research-only"
             and leader.get("name") == report["candidate"]["name"]
             and report.get("production_baseline_sha") == summary["production_release_sha"]):
         lines.append(f"Research leader `{leader['name']}`")
-        for provider in ("Exness", "Dukascopy"):
+        for provider in ("Exness", "Dukascopy", "FXOpen"):
             m = year[provider.lower()]
             lines.append(f"2025 {provider} · {m['net_r']:+.2f}R · "
                          f"{m['profitable_months']}/12 profitable months")

@@ -45,14 +45,21 @@ def _check(name: str, passed: bool, detail: str, *, warning: bool = False) -> Ch
 
 
 def verify_search_policy(phase1_policy, search):
+    # Permit the exact archived two-feed checkpoint during migration. All newly
+    # generated calendar profiles must match the three-feed manifest below.
+    digest = policy_profile_sha256(search)
     extension = search["extension"]
     expected = extend(phase1_policy, date.fromisoformat(extension["end_exclusive"]),
                       extension["minute_sha256"], expanded="research_profile" in search)
     if cross_feed.KEY in search:
-        expected[cross_feed.KEY] = cross_feed.expected_profile()
+        calendar = cross_feed.expected_profile()
+        if digest == "7bb99f06465bf6d8aa7ceb1468a8d9c191d67454e0adaa02464678f45381a144":
+            calendar["method"] = "paired-seven-2025-v1"
+            calendar["hashes"].pop("FXOpen")
+        expected[cross_feed.KEY] = calendar
     if search != expected:
         raise ValueError("Nightly policy changed protected settings or omitted a monthly fold")
-    return policy_profile_sha256(search)
+    return digest
 
 
 def audit(root: Path = ROOT) -> dict[str, Any]:

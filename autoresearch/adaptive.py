@@ -68,10 +68,10 @@ def parents(records, policy, limit=12):
         score = (failures, -obj["total_net_r"] / max(1.0, dd),
                  -obj["worst_fold_net_r"], row["run_id"])
         if cross_feed.KEY in policy:
-            paired = research_benchmark.rank(row, policy)
-            if row.get("effect") != "trade-changed" or not paired:
+            ranking = research_benchmark.rank(row, policy)
+            if row.get("effect") != "trade-changed" or not ranking:
                 continue
-            score = (-paired[0], *score)
+            score = (-ranking[0], *score)
         candidates.append((score, row))
     # Reserve the first parent slot for the best supported research result.
     # Other slots continue to favour candidates near strict validation.
@@ -226,7 +226,8 @@ def finalist(summary):
     checks = best["acceptance_gates"]
     year = (best.get("validation") or {}).get(cross_feed.KEY)
     if (year is not None or "calendar_2025_consistency" in checks["checks"]) and (
-            not year or not year["consistent"] or not checks["checks"].get("calendar_2025_consistency")):
+            not year or not all(year.get(v) for v in cross_feed.VIEWS)
+            or not year["consistent"] or not checks["checks"].get("calendar_2025_consistency")):
         return None
     fx = later["fx"]
     if (not checks["passed"] or not checks["checks"] or not all(checks["checks"].values())

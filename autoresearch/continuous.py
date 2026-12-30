@@ -177,6 +177,7 @@ def run(root: Path, argv: list[str], run_id: str, batches: int) -> dict:
             plans = [p for s in checkpoint["summaries"] for p in s["optimizer"]["planned_candidates"]]
             state[cross_feed.KEY] = {
                 "seed": cross_feed.SEED_NAME, "tested": len(results),
+                "feeds": list(cross_feed.VIEWS),
                 "seed_variations": sum(cross_feed.SEED_NAME in p["parents"] for p in plans),
                 "positive": sum(y["positive"] for y in results),
                 "consistent": sum(y["consistent"] for y in results),
@@ -214,7 +215,7 @@ if __name__ == "__main__":
                 print(f"\nResearch benchmark **{leader['name']}**", file=out)
             if year := state.get(cross_feed.KEY):
                 print(f"\n2025 · {year['seed_variations']} variations of {year['seed']} · "
-                      f"{year['positive']} net positive across feeds · "
+                      f"{year['positive']} net positive across all three feeds · "
                       f"{year['consistent']} passed the calendar consistency checks", file=out)
             if state["winner"]:
                 print(f"**Paused for review** · {state['winner']['candidate']} passed validation "

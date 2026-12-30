@@ -21,9 +21,27 @@ runs:
       shell: bash
       run: python -m scripts.prepare_calendar_2025 --verify-only --data-root .runtime-data/autoresearch-datasets --cache .runtime-data/year-inputs
 
-    - name: Save verified calendar-year bars
+    - name: Save verified Exness and Dukascopy bars
       if: steps.bars.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: .runtime-data/autoresearch-datasets/calendar-2025
         key: calendar-2025-v1-${{ hashFiles('autoresearch/calendar_2025.json') }}
+
+    - name: Restore FXOpen calendar history
+      id: fxopen
+      uses: actions/cache/restore@v4
+      with:
+        path: .runtime-data/autoresearch-datasets/calendar-2025/FXOpen-*.bin.gz
+        key: fxopen-m15-2025-v1-${{ hashFiles('autoresearch/fxopen_2025.json') }}
+
+    - name: Verify or build FXOpen M15 bid and ask history
+      shell: bash
+      run: python -m scripts.prepare_fxopen_2025 --data-root .runtime-data/autoresearch-datasets
+
+    - name: Save verified FXOpen calendar history
+      if: steps.fxopen.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .runtime-data/autoresearch-datasets/calendar-2025/FXOpen-*.bin.gz
+        key: fxopen-m15-2025-v1-${{ hashFiles('autoresearch/fxopen_2025.json') }}

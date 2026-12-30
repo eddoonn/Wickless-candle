@@ -12,7 +12,7 @@ from autoresearch.phase1_validation import policy_profile_sha256
 from scripts.system_health import verify_search_policy
 
 
-class PairedTests(unittest.TestCase):
+class CrossFeedTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -21,13 +21,14 @@ class PairedTests(unittest.TestCase):
         self.policy = rolling.extend(base, date(2026, 11, 1), dict.fromkeys(rolling.FX, "0"*64))
         hashes = json.loads(Path(cal.__file__).with_name("calendar_2025.json").read_bytes())
         hashes["Dukascopy"].update(cal.MINUTE_HASHES)
+        hashes["FXOpen"] = cal.fxopen_hashes()
         with patch.object(cal, "full_manifest", return_value=hashes):
             self.policy[cf.KEY] = cf.profile(self.root)
         self.settings = self.policy[cf.KEY]
         self.trades = [dict(pair=pair, order_id=str(i), exit_time_utc=f"2025-{month:02}-05T01:00:00+00:00",
                             net_r_after_costs=1 if month <= 9 else -1, ambiguous=False)
                        for month in range(1, 13) for i, pair in enumerate(cal.FULL)]
-        self.year = cf.compare(self.trades, self.trades, self.policy)
+        self.year = cf.compare(self.trades, self.trades, self.trades, self.policy)
 
     def test_health_verifies_generated_profile_and_catches_policy_drift(self):
         base = evaluator.load_policy(nightly_batch.HERE / "walk_forward_policy.json")
@@ -49,13 +50,20 @@ class PairedTests(unittest.TestCase):
         self.policy.pop(cf.KEY)
         self.assertEqual(verify_search_policy(base, self.policy), policy_profile_sha256(self.policy))
 
-    def test_all_fourteen_histories_are_reused_across_experiments(self):
+    def test_shortlist_includes_originals_once(self):
+        self.assertEqual(len(cf.SHORTLIST), 40)
+        self.assertEqual(cf.SHORTLIST[cf.SEED_RUN]["name"], cf.SEED_NAME)
+        self.assertEqual(len(set(cf.REPLAYS)), 39)
+        self.assertNotIn(cf.SEED_RUN, cf.REPLAYS)
+        self.assertIn("fbe0e9c98e432632", cf.REPLAYS)
+
+    def test_all_twenty_one_histories_are_reused_across_experiments(self):
         cf._prices.cache_clear()
         self.addCleanup(cf._prices.cache_clear)
         with patch.object(cal, "read", return_value=([], [])) as read:
             for _ in range(2):
                 cf.evaluate(self.root, self.policy, cf.SEED)
-            self.assertEqual(read.call_count, 14)
+            self.assertEqual(read.call_count, 21)
 
     def record(self, year, name="test"):
         return {
@@ -72,8 +80,11 @@ class PairedTests(unittest.TestCase):
 
     def test_one_strong_feed_cannot_hide_losses_or_thin_coverage(self):
         bad = [dict(t, net_r_after_costs=-1) for t in self.trades]
-        for weak in (cf.compare(bad, self.trades, self.policy), cf.compare(self.trades, bad, self.policy),
-                     cf.compare(self.trades[:8], self.trades, self.policy)):
+        for weak in (cf.compare(bad, self.trades, self.trades, self.policy),
+                     cf.compare(self.trades, bad, self.trades, self.policy),
+                     cf.compare(self.trades, self.trades, bad, self.policy),
+                     cf.compare(self.trades[:8], self.trades, self.trades, self.policy),
+                     cf.compare(self.trades, self.trades, self.trades[:8], self.policy)):
             self.assertFalse(weak["consistent"])
             self.assertIsNone(rb.pick([self.record(weak)], self.policy))
             self.assertFalse(adaptive.parents([self.record(weak)], self.policy))
@@ -84,7 +95,7 @@ class PairedTests(unittest.TestCase):
     def test_consistency_and_earlier_period_influence_ranking_without_later_prices(self):
         late = [dict(t, net_r_after_costs=-1 if t["exit_time_utc"][5:7] <= "07" else 2)
                 for t in self.trades]
-        weak = cf.compare(late, self.trades, self.policy)
+        weak = cf.compare(late, self.trades, self.trades, self.policy)
         self.assertTrue(weak["positive"] and weak["covered"])
         self.assertFalse(weak["consistent"] or weak["early_positive"])
         first = self.record(weak, "weak")
@@ -98,7 +109,27 @@ class PairedTests(unittest.TestCase):
         self.assertIsNone(rb.pick([old], self.policy))
         self.assertFalse(adaptive.parents([dict(best, effect="no-effect")], self.policy))
         with self.assertRaisesRegex(ValueError, "outside"):
-            cf.compare([dict(self.trades[0], exit_time_utc="2026-11-01T00:00:00+00:00")], [], self.policy)
+            cf.compare([dict(self.trades[0], exit_time_utc="2026-11-01T00:00:00+00:00")], [], [], self.policy)
+
+    def test_third_feed_limits_score_and_joint_months_and_must_be_verified(self):
+        # Move one positive month to October on the third feed only.
+        changed = [dict(t, net_r_after_costs=-t["net_r_after_costs"]
+                        if t["exit_time_utc"][5:7] in ("09", "10") else t["net_r_after_costs"])
+                   for t in self.trades]
+        year = cf.compare(self.trades, self.trades, changed, self.policy)
+        self.assertEqual(year["joint_profitable_months"], 8)
+        self.assertTrue(year["consistent"])
+        self.assertIn("FXOpen", cf.line(year))
+        self.assertLess(cf.score(year, 100), cf.score(self.year, 100))
+        self.assertLess(cf.score(dict(year, fxopen=dict(year["fxopen"], net_r=1)), 100),
+                        cf.score(year, 100))
+        year.pop("fxopen")
+        self.assertIsNone(cf.score(year, 100))
+        self.assertIsNone(rb.pick([self.record(year)], self.policy))
+        self.settings["hashes"].pop("FXOpen")
+        with self.assertRaisesRegex(ValueError, "protected settings"):
+            verify_search_policy(evaluator.load_policy(nightly_batch.HERE / "walk_forward_policy.json"),
+                                 self.policy)
 
     def test_new_profile_seeds_first_batch_and_retains_exploration(self):
         old = dict(self.record(self.year), validation_profile_sha256="old")

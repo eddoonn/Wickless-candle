@@ -161,7 +161,7 @@ def markdown(summary):
                 chosen = next(r for r in summary["experiments"] if r["research_pick"])
                 lines.extend(["", "Batch pick · " + cross_feed.line(chosen["validation"][cross_feed.KEY])])
             else:
-                lines.extend(["", "No candidate qualified across both feeds."])
+                lines.extend(["", "No candidate qualified across all three feeds."])
     lines.extend([
         "", "The search used Dukascopy through July 2026 and Exness from August onward.",
         f"The separate Exness check starts {check['start_utc']} and uses complete candles before "
