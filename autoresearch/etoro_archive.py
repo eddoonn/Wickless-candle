@@ -81,6 +81,8 @@ def main():
             raise
         msg = f"Waiting for eToro paired history ({exc}). No experiments run. Automatic hourly retry."
         print("::warning::" + msg)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as stream:
+            print("waiting=true", file=stream)
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as stream:
             print(msg, file=stream)
         return

@@ -19,7 +19,7 @@ class ResearchTests(unittest.TestCase):
                     patch.object(archive, "Store"), patch.object(archive, "Feed"), \
                     patch.object(archive, "prepare", side_effect=Failure("eToro HTTP 503")):
                 archive.main()
-            self.assertEqual(output.read_text(), "")
+            self.assertEqual(output.read_text().strip(), "waiting=true")
             self.assertIn("No experiments", summary.read_text())
 
     def test_first_batch_and_refill(self):

@@ -52,7 +52,7 @@ Disabling the job does not close existing demo positions.
 paired bid and ask history from December 2024 for warm-up through December 2025.
 Only calendar 2025 contributes trades. Each of seven FX pairs must pass date,
 side, price, monthly coverage and integrity checks. A provider outage leaves the
-study waiting for the next hourly schedule. Check the job summary for readiness.
+study on a one-hour GitHub retry timer with an hourly cron backup. Check the job summary for readiness.
 The legacy study continues separately until the first eToro batch publishes.
 To pause eToro research, set `WICKLESS_ETORO_RESEARCH=false`. To stop automatic
 batch handoffs, set `WICKLESS_CONTINUOUS_RESEARCH=false`.

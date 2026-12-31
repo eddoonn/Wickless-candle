@@ -27,6 +27,7 @@ jobs:
       deployment: false
     outputs:
       advance: ${{ steps.publish.outputs.advance }}
+      waiting: ${{ steps.history.outputs.waiting }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,6 +85,29 @@ jobs:
             git rebase origin/main
           done
           exit 1
+  retry:
+    needs: research
+    if: >-
+      needs.research.outputs.waiting == 'true' && vars.WICKLESS_ETORO_RESEARCH == 'true' &&
+      vars.WICKLESS_CONTINUOUS_RESEARCH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: etoro-import-retry
+      deployment: false
+    permissions:
+      actions: write
+    steps:
+      - name: Retry after the one-hour GitHub environment timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          created="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+          if (( $(date +%s) - $(date -d "$created" +%s) < 3500 )); then
+            echo "::error::Missing eToro retry timer. Leaving recovery to cron."
+            exit 1
+          fi
+          gh workflow run etoro-history.yml --repo "$GITHUB_REPOSITORY" --ref main
   successor:
     needs: research
     if: >-
