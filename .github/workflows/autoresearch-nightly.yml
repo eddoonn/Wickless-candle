@@ -70,6 +70,7 @@ jobs:
       BASE_POLICY: autoresearch/walk_forward_policy.json
       RESEARCH_POLICY: autoresearch/runs/search-policy.json
       EXNESS_CACHE: .runtime-data/exness-months
+      ETORO_RESEARCH: ${{ vars.WICKLESS_ETORO_RESEARCH }}
       AFTER_RUN: ${{ inputs.after_run }}
       CONTINUOUS: ${{ (inputs.continuous || github.event_name == 'schedule') && vars.WICKLESS_CONTINUOUS_RESEARCH == 'true' && !github.event.repository.private }}
       BATCH_SIZE: ${{ github.event.inputs.batch_size || '12' }}
@@ -102,7 +103,12 @@ jobs:
         shell: bash
         run: |
           mode=nightly
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+          # Keep the former study available for manual comparison. Hand over only
+          # once the independent eToro worker has published a complete first batch.
+          if [[ "$ETORO_RESEARCH" == "true" && -s autoresearch/etoro/leaderboard.json &&
+                ( "$GITHUB_EVENT_NAME" == "schedule" || "$CONTINUOUS" == "true" ) ]]; then
+            mode=idle
+          elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
             changed="$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")"
             if grep -qx 'autoresearch/bootstrap-benchmark.request' <<<"$changed"; then
               mode=bootstrap

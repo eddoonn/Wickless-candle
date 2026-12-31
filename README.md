@@ -23,6 +23,47 @@ London open is included. Discord
 receives the executable signal-close entry after every spread, stop-distance,
 execution-cost, freshness, and position safeguard passes.
 
+## GitHub eToro demo and research
+
+The hosted scanner uses eToro when `WICKLESS_DATA_FEED=etoro`. It runs on
+the existing scan timer with a cron backup. The separate eToro job accepts only
+the main branch. The `wickless-etoro-demo` environment holds the public key,
+demo user key and an independent encryption key. Never put these in a checkout.
+Only `WICKLESS_DEMO=enabled` allows new orders. Dry runs and initialization
+cannot trade. No real account, cancellation or position editing route exists.
+
+The eToro job detects production setups on the latest closed M15 chart bar and
+uses an executable real-time ask for buys or bid for sells. A signal can be at
+most five minutes old, a quote at most 30 seconds old, and entry drift at most
+0.25R. An order includes its own stop and target. The scanner checks broker
+eligibility and uses the lowest eligible leverage up to 30x. It splits a shared
+$100 planned stop-risk budget equally among simultaneous qualifying setups,
+including reservations for outstanding Wickless orders. Actual losses may differ
+after slippage, gaps or fees. Existing account trades on a symbol block entries.
+
+The encrypted journal on the `etoro-state` branch reserves risk before submission.
+A lost response is reconciled by its request reference. Missing or conflicting
+journal state blocks new trades. Never initialize over lost state or rotate its
+key without reconciling existing orders. Discord reports confirmed Wickless fills,
+spread, slippage, realized results, and UTC day/month totals on trading days.
+Disabling the job does not close existing demo positions.
+
+[The eToro research workflow](.github/workflows/etoro-history.yml) requests
+paired bid and ask history from December 2024 for warm-up through December 2025.
+Only calendar 2025 contributes trades. Each of seven FX pairs must pass date,
+side, price, monthly coverage and integrity checks. A provider outage leaves the
+study on a one-hour GitHub retry timer with an hourly cron backup. Check the job summary for readiness.
+The legacy study continues separately until the first eToro batch publishes.
+To pause eToro research, set `WICKLESS_ETORO_RESEARCH=false`. To stop automatic
+batch handoffs, set `WICKLESS_CONTINUOUS_RESEARCH=false`.
+
+The eToro worker starts with 41 frozen strategies including
+`adapt-bbe0cbc8c130aea6`, a production comparison and new variants. It searches
+only eToro data and publishes monthly performance, parameters, failed checks
+and a separate leaderboard under `autoresearch/etoro/`. Repeated selection on
+2025 is in-sample research. Passing these checks requires independent forward
+testing before any deployment. Research never changes demo execution.
+
 ## What is included
 
 - `Wickless_Candles_v1_0.pine` — Pine Script v6 overlay with opening-side
@@ -113,7 +154,7 @@ data without touching delivery state or sending anything to Discord.
 
 ### Choose a market data feed
 
-The scanner defaults to [FXOpen's public TickTrader API](https://ttlivewebapi.fxopen.net/api/public/index).
+The standalone alert-only scanner defaults to [FXOpen's public TickTrader API](https://ttlivewebapi.fxopen.net/api/public/index).
 It makes unauthenticated price requests only. No broker account, API key or
 order endpoint is involved. The worker checks paired M15 bars and fresh live ticks
 for gold and seven major FX pairs. Closed candles with crossed prices require
@@ -122,8 +163,7 @@ indicative or crossed live quote blocks that market.
 
 To explicitly use the old Dukascopy minute feed, set the repository variable
 `WICKLESS_DATA_FEED=dukascopy`. Use `fxopen` to revert. Switch only when no
-simulated positions are open. The scanner never mixes providers. Historical
-Research uses separately verified Exness, Dukascopy and FXOpen archives. Live scans never read the research results.
+simulated positions are open. The scanner never mixes providers. The legacy comparison study uses separately verified Exness, Dukascopy and FXOpen archives. Live scans never read the research results.
 
 **Rolling three-year FXOpen validation** is an optional, separate diagnostic.
 See [ML documentation](docs/ML_LEARNING.md) for the split and controls.
@@ -212,7 +252,7 @@ new experiment counts, the fixed queue, the last run and any finalist awaiting r
 The [research benchmark](autoresearch/runs/research-benchmark.json) tracks the best
 eligible result across comparable batches. The [selection rule](autoresearch/README.md#research-benchmark)
 gives the weakest comparison the most weight. Each batch prioritizes variations
-of `adapt-0c7b9f27a15eb6d1`. Every experiment also replays all of 2025 on seven
+of `adapt-0c7b9f27a15eb6d1`. Each legacy experiment also replays all of 2025 on seven
 matching pairs on Exness, Dukascopy and FXOpen.
 The worker requires gains after costs in each comparison for selection. Strict
 validation also requires gains in January through July and at least seven

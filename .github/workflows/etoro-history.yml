@@ -1,36 +1,63 @@
-name: Wickless eToro history
+name: Wickless eToro research
 on:
   workflow_dispatch:
+    inputs:
+      after_run:
+        description: "Automatic handoff only. Leave blank for an initial import."
+        required: false
+        type: string
   schedule:
     - cron: '23 * * * *'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: wickless-etoro-import
   cancel-in-progress: false
 jobs:
-  import:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.WICKLESS_ETORO_RESEARCH == 'pending')
+  research:
+    if: >-
+      github.ref == 'refs/heads/main' && !github.event.repository.private &&
+      vars.WICKLESS_ETORO_RESEARCH == 'true'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 95
     environment:
       name: wickless-etoro-demo
       deployment: false
+    outputs:
+      advance: ${{ steps.publish.outputs.advance }}
+      waiting: ${{ steps.history.outputs.waiting }}
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          ref: main
+          fetch-depth: 2
+          sparse-checkout: |
+            autoresearch/etoro
+            scripts
+            wickless_ml
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -q -r requirements-etoro.txt
-      - name: Verify demo access and current eToro charts without trading
+      - name: Ignore outdated handoffs
+        id: start
         env:
-          ETORO_MODE: demo
-          ETORO_PUBLIC_KEY: ${{ secrets.ETORO_PUBLIC_KEY }}
-          ETORO_USER_KEY: ${{ secrets.ETORO_USER_KEY }}
-        run: python -u etoro_feed.py
-      - name: Checkpoint seven verified pairs
+          AFTER_RUN: ${{ inputs.after_run }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from pathlib import Path
+          path = Path("autoresearch/etoro/leaderboard.json")
+          last = json.loads(path.read_bytes())["run_id"] if path.exists() else ""
+          if not os.environ["AFTER_RUN"] or os.environ["AFTER_RUN"] == last:
+              print("start=true")
+          PY
+      - if: steps.start.outputs.start == 'true'
+        run: python -m pip install -q -r requirements-etoro.txt
+      - name: Verify or resume the encrypted seven-pair calendar
+        id: history
+        if: steps.start.outputs.start == 'true'
         env:
           ETORO_MODE: demo
           ETORO_PUBLIC_KEY: ${{ secrets.ETORO_PUBLIC_KEY }}
@@ -38,3 +65,60 @@ jobs:
           WICKLESS_STATE_KEY: ${{ secrets.WICKLESS_STATE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: python -u -m autoresearch.etoro_archive
+      - name: Run eToro experiments without broker credentials
+        if: steps.history.outputs.ready == 'true'
+        run: python -u -m autoresearch.etoro_worker
+      - name: Publish the eToro research ledger and monthly results
+        id: publish
+        if: steps.history.outputs.ready == 'true'
+        run: |
+          git config user.name "wickless-autoresearch[bot]"
+          git config user.email "wickless-autoresearch[bot]@users.noreply.github.com"
+          git add -- autoresearch/etoro/{README.md,coverage.json,leaderboard.json,results-*.jsonl}
+          git commit -m "autoresearch: publish eToro-only 2025 experiments"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo 'advance=true' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
+          exit 1
+  retry:
+    needs: research
+    if: >-
+      needs.research.outputs.waiting == 'true' && vars.WICKLESS_ETORO_RESEARCH == 'true' &&
+      vars.WICKLESS_CONTINUOUS_RESEARCH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: etoro-import-retry
+      deployment: false
+    permissions:
+      actions: write
+    steps:
+      - name: Retry after the one-hour GitHub environment timer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          created="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)"
+          if (( $(date +%s) - $(date -d "$created" +%s) < 3500 )); then
+            echo "::error::Missing eToro retry timer. Leaving recovery to cron."
+            exit 1
+          fi
+          gh workflow run etoro-history.yml --repo "$GITHUB_REPOSITORY" --ref main
+  successor:
+    needs: research
+    if: >-
+      needs.research.outputs.advance == 'true' && vars.WICKLESS_ETORO_RESEARCH == 'true' &&
+      vars.WICKLESS_CONTINUOUS_RESEARCH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run etoro-history.yml --repo "$GITHUB_REPOSITORY" \
+            --ref main -f after_run="$GITHUB_RUN_ID"

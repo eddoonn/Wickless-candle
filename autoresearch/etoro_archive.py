@@ -3,10 +3,11 @@ from datetime import datetime, time, timedelta
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from autoresearch import calendar_data as cal
-from etoro_feed import Feed, UTC
+from etoro_feed import Failure, Feed, UTC
 from etoro_store import Store
 
 ROOT = Path(".runtime-data/etoro")
@@ -71,5 +72,24 @@ def prepare(store, feed):
     (ROOT / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
 
 
+def main():
+    try:
+        prepare(Store(), Feed())
+    except Failure as exc:
+        if not os.getenv("GITHUB_OUTPUT") or str(exc) not in {
+                "eToro HTTP 503", "eToro HTTP 502", "eToro HTTP 504", "eToro HTTP 429"}:
+            raise
+        msg = f"Waiting for eToro paired history ({exc}). No experiments run. Automatic hourly retry."
+        print("::warning::" + msg)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as stream:
+            print("waiting=true", file=stream)
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as stream:
+            print(msg, file=stream)
+        return
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as stream:
+            print("ready=true", file=stream)
+
+
 if __name__ == "__main__":
-    prepare(Store(), Feed())
+    main()
