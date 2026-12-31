@@ -1,0 +1,892 @@
+{
+  "run_id": "53006430784",
+  "trials": 80,
+  "distinct_outcomes": 74,
+  "profitable": 45,
+  "passed_2025": 0,
+  "benchmark": {
+    "parameters": {
+      "ema_slope_lookback": 6,
+      "min_efficiency": 0.175,
+      "research_track": "grid-0657",
+      "reward_risk": 1.45,
+      "session_filter": "london",
+      "stop_buffer_ticks": 3,
+      "tolerance_ticks": 0.5
+    },
+    "parent": null,
+    "name": "adapt-bbe0cbc8c130aea6",
+    "metrics": {
+      "trades": 26,
+      "net_r": -1.7902,
+      "drawdown_r": 4.775532,
+      "profit_factor": 0.8893656210372676,
+      "distinct_pairs": 5,
+      "max_pair_share": 0.6153846153846154,
+      "ambiguous_exits": 0,
+      "monthly_net_r": [
+        0.423803,
+        -1.008163,
+        -0.579447,
+        -0.579385,
+        1.708908,
+        0.42947,
+        -1.009091,
+        -1.012048,
+        1.865838,
+        -1.016,
+        -1.014085,
+        0.0
+      ],
+      "monthly_trades": [
+        2,
+        1,
+        3,
+        3,
+        8,
+        2,
+        1,
+        1,
+        3,
+        1,
+        1,
+        0
+      ],
+      "early_net_r": -0.613905,
+      "active_months": 6,
+      "profitable_months": 4
+    },
+    "issues": [
+      "positive year",
+      "positive first seven months",
+      "7 profitable months",
+      "8 active months",
+      "48 trades",
+      "pair share <= 60%",
+      "drawdown <= 4R",
+      "profit factor >= 1.5",
+      "single month share <= 35%",
+      "worst rolling quarter >= -2R",
+      "bootstrap positive >= 80%",
+      "bootstrap lower bound >= -0.25R"
+    ],
+    "signature": "60538f83813ef389b4093ecf1aa65121ba72fe53ecedc210be2d1aa7f9f14539",
+    "neighbour_net_r": [],
+    "bootstrap": {
+      "method": "deterministic-circular-moving-block",
+      "samples": 2000,
+      "block_size": 3,
+      "confidence_level": 0.9,
+      "mean_fold_net_r_lower": -0.4479869166666667,
+      "mean_fold_net_r_upper": 0.17209933333333335,
+      "probability_mean_positive": 0.226
+    },
+    "selection": {
+      "prior_candidate_trials": 0,
+      "trials_including_current": 1,
+      "raw_probability_mean_positive": 0.226,
+      "bonferroni_adjusted_confidence": 0.22599999999999998,
+      "selection_bias_risk": "high",
+      "promotion_gate": false
+    }
+  },
+  "leaders": [
+    {
+      "parameters": {},
+      "parent": null,
+      "name": "production-baseline",
+      "metrics": {
+        "trades": 68,
+        "net_r": 3.208414,
+        "drawdown_r": 8.194136,
+        "profit_factor": 1.0720768925263053,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.4852941176470588,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          -2.103099,
+          -1.046183,
+          7.930062,
+          -1.102909,
+          2.819464,
+          -1.045142,
+          0.940502,
+          -0.035626,
+          0.941906,
+          0.970495,
+          -3.034242,
+          -2.026814
+        ],
+        "monthly_trades": [
+          8,
+          4,
+          7,
+          10,
+          15,
+          4,
+          5,
+          3,
+          5,
+          2,
+          3,
+          2
+        ],
+        "early_net_r": 6.392695,
+        "active_months": 12,
+        "profitable_months": 5
+      },
+      "issues": [
+        "7 profitable months",
+        "drawdown <= 4R",
+        "profit factor >= 1.5",
+        "single month share <= 35%",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "5043f2a5ae53ae75c2dadfde3df9c3e0927c401b99bed4bddbde2d34b0ee15ed",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.9754286666666666,
+        "mean_fold_net_r_upper": 1.5049002583333333,
+        "probability_mean_positive": 0.6475
+      },
+      "selection": {
+        "prior_candidate_trials": 41,
+        "trials_including_current": 42,
+        "raw_probability_mean_positive": 0.6475,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "ema_slope_lookback": 4,
+        "min_efficiency": 0.275,
+        "research_track": "grid-0657",
+        "reward_risk": 1.2,
+        "session_filter": "london",
+        "stop_buffer_ticks": 2,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-d60919f2850b3467",
+      "metrics": {
+        "trades": 23,
+        "net_r": 7.539569,
+        "drawdown_r": 4.036016,
+        "profit_factor": 1.8276488500127832,
+        "distinct_pairs": 5,
+        "max_pair_share": 0.6086956521739131,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.173619,
+          -1.008197,
+          0.360405,
+          0.177477,
+          3.919913,
+          1.188095,
+          1.190868,
+          1.187879,
+          1.365639,
+          -1.016129,
+          0.0,
+          0.0
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          4,
+          2,
+          7,
+          1,
+          1,
+          1,
+          3,
+          1,
+          0,
+          0
+        ],
+        "early_net_r": 6.00218,
+        "active_months": 5,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "pair share <= 60%",
+        "drawdown <= 4R",
+        "single month share <= 35%"
+      ],
+      "signature": "a42cbfe29d690bd5b0ea46014c6d4a207fdddf68a98459f1ef272dcb1ebbbaa1",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.08013359166666667,
+        "mean_fold_net_r_upper": 1.3513145833333333,
+        "probability_mean_positive": 0.927
+      },
+      "selection": {
+        "prior_candidate_trials": 30,
+        "trials_including_current": 31,
+        "raw_probability_mean_positive": 0.927,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.35,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-113036281320353c",
+      "metrics": {
+        "trades": 24,
+        "net_r": 5.938658,
+        "drawdown_r": 3.03618,
+        "profit_factor": 1.5859788180978125,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.323432,
+          -1.00823,
+          0.320255,
+          1.6697,
+          3.321957,
+          1.338024,
+          1.340826,
+          1.339071,
+          0.325008,
+          0.0,
+          -2.019956,
+          -1.011429
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          3,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 7.305964,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "worst rolling quarter >= -2R",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "92bf1afcfff13b81b2596e85dd3de04000df806ec75ca3566a7ebf365acd8cd3",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.3960668333333333,
+        "mean_fold_net_r_upper": 1.4671963333333333,
+        "probability_mean_positive": 0.8155
+      },
+      "selection": {
+        "prior_candidate_trials": 3,
+        "trials_including_current": 4,
+        "raw_probability_mean_positive": 0.8155,
+        "bonferroni_adjusted_confidence": 0.262,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.3,
+        "stop_buffer_ticks": 4,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-215f726946c1619c",
+      "metrics": {
+        "trades": 24,
+        "net_r": 5.343098,
+        "drawdown_r": 3.035692,
+        "profit_factor": 1.5273362006158164,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.273984,
+          -1.00813,
+          0.2707,
+          1.570168,
+          3.123347,
+          1.288235,
+          1.29095,
+          1.289247,
+          0.275469,
+          0.0,
+          -2.019636,
+          -1.011236
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          3,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 6.809254,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "34d2106210c39ad1048acc0b49b46afae8f0a60f1e8340df0a5f021ef4c1d028",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.41337283333333336,
+        "mean_fold_net_r_upper": 1.3108655124999995,
+        "probability_mean_positive": 0.78
+      },
+      "selection": {
+        "prior_candidate_trials": 6,
+        "trials_including_current": 7,
+        "raw_probability_mean_positive": 0.78,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.3,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-767054c211b09887",
+      "metrics": {
+        "trades": 24,
+        "net_r": 5.338658,
+        "drawdown_r": 3.03618,
+        "profit_factor": 1.5267756629643314,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.273432,
+          -1.00823,
+          0.270255,
+          1.5697,
+          3.121957,
+          1.288024,
+          1.290826,
+          1.289071,
+          0.275008,
+          0.0,
+          -2.019956,
+          -1.011429
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          3,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 6.805964,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "91d6bcf3e500923557f2a161a092d2e765e9f1b33b8a5b35a7c51abb185e7297",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.41320675,
+        "mean_fold_net_r_upper": 1.2805931666666668,
+        "probability_mean_positive": 0.78
+      },
+      "selection": {
+        "prior_candidate_trials": 24,
+        "trials_including_current": 25,
+        "raw_probability_mean_positive": 0.78,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "half_be",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.35,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-fa141ca30a285c95",
+      "metrics": {
+        "trades": 24,
+        "net_r": 4.838658,
+        "drawdown_r": 3.031385,
+        "profit_factor": 1.4783767615252308,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.148432,
+          -1.00823,
+          0.645255,
+          1.3197,
+          3.121957,
+          1.163024,
+          1.165826,
+          1.164071,
+          0.150008,
+          0.0,
+          -2.019956,
+          -1.011429
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          3,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 6.555964,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "profit factor >= 1.5",
+        "single month share <= 35%",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "ebadb407adc8ff941064def892d0f6b9ef80289346585256e6788a7fad100f10",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.45452595416666663,
+        "mean_fold_net_r_upper": 1.2377355083333332,
+        "probability_mean_positive": 0.776
+      },
+      "selection": {
+        "prior_candidate_trials": 33,
+        "trials_including_current": 34,
+        "raw_probability_mean_positive": 0.776,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "half_be",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.45,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-12c4f4f11f0c31eb",
+      "metrics": {
+        "trades": 24,
+        "net_r": 4.713658,
+        "drawdown_r": 3.031385,
+        "profit_factor": 1.466018563200271,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.198432,
+          -1.00823,
+          0.695255,
+          1.4197,
+          3.321957,
+          1.213024,
+          0.490826,
+          1.214071,
+          0.200008,
+          0.0,
+          -2.019956,
+          -1.011429
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          3,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 6.330964,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "profit factor >= 1.5",
+        "single month share <= 35%",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "e055ba76da792ace63d7b239eefd330f9299bf822480c46d530a5480b907ffde",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.4638195833333334,
+        "mean_fold_net_r_upper": 1.23289325,
+        "probability_mean_positive": 0.7615
+      },
+      "selection": {
+        "prior_candidate_trials": 4,
+        "trials_including_current": 5,
+        "raw_probability_mean_positive": 0.7615,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.35,
+        "session_filter": "london",
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-22076b07c9c5a3aa",
+      "metrics": {
+        "trades": 23,
+        "net_r": 4.597169,
+        "drawdown_r": 3.03618,
+        "profit_factor": 1.4536115158030487,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5217391304347826,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.323432,
+          -1.00823,
+          0.320255,
+          0.328211,
+          3.321957,
+          1.338024,
+          1.340826,
+          1.339071,
+          0.325008,
+          0.0,
+          -2.019956,
+          -1.011429
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          2,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 5.964475,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "profit factor >= 1.5",
+        "single month share <= 35%",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "7d552fc85f0820c27970017d46f4851585404c65d0852047857e03595ffe418e",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.42737391666666663,
+        "mean_fold_net_r_upper": 1.2205963333333334,
+        "probability_mean_positive": 0.766
+      },
+      "selection": {
+        "prior_candidate_trials": 7,
+        "trials_including_current": 8,
+        "raw_probability_mean_positive": 0.766,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 3,
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.35,
+        "stop_buffer_ticks": 2,
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-c4e68ce2a83bda95",
+      "metrics": {
+        "trades": 25,
+        "net_r": 5.280158,
+        "drawdown_r": 4.036016,
+        "profit_factor": 1.4351611560402475,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.52,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.323619,
+          -1.008197,
+          0.660405,
+          1.669858,
+          2.322428,
+          1.338095,
+          1.340868,
+          1.33913,
+          0.325163,
+          0.0,
+          -2.019847,
+          -1.011364
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          4,
+          3,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 6.647076,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "drawdown <= 4R",
+        "profit factor >= 1.5",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "ae60a24f15e2678a2af299b5da170f1cce4d68cae2fd2b897acf63b72c8dd6f8",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.39610025,
+        "mean_fold_net_r_upper": 1.2495200833333333,
+        "probability_mean_positive": 0.7935
+      },
+      "selection": {
+        "prior_candidate_trials": 27,
+        "trials_including_current": 28,
+        "raw_probability_mean_positive": 0.7935,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 4,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.2,
+        "session_filter": "london",
+        "tolerance_ticks": 0.5
+      },
+      "parent": null,
+      "name": "adapt-73d78bfd0fd4e197",
+      "metrics": {
+        "trades": 23,
+        "net_r": 4.147169,
+        "drawdown_r": 3.03618,
+        "profit_factor": 1.4096133228045171,
+        "distinct_pairs": 6,
+        "max_pair_share": 0.5217391304347826,
+        "ambiguous_exits": 0,
+        "monthly_net_r": [
+          0.173432,
+          -1.00823,
+          0.170255,
+          0.178211,
+          3.921957,
+          1.188024,
+          1.190826,
+          1.189071,
+          0.175008,
+          0.0,
+          -2.019956,
+          -1.011429
+        ],
+        "monthly_trades": [
+          2,
+          1,
+          3,
+          2,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          2,
+          1
+        ],
+        "early_net_r": 5.814475,
+        "active_months": 6,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "profit factor >= 1.5",
+        "single month share <= 35%",
+        "worst rolling quarter >= -2R",
+        "bootstrap positive >= 80%",
+        "bootstrap lower bound >= -0.25R"
+      ],
+      "signature": "fb666244209a36aa46a37bd56a0ee73bb6ea6fed004ecd5d8cd72818f5b36f28",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.5168340791666666,
+        "mean_fold_net_r_upper": 1.2666381666666666,
+        "probability_mean_positive": 0.7195
+      },
+      "selection": {
+        "prior_candidate_trials": 23,
+        "trials_including_current": 24,
+        "raw_probability_mean_positive": 0.7195,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    }
+  ],
+  "status": "2025 search only. Independent forward validation required. No deployment."
+}
