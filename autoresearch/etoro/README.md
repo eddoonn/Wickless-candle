@@ -2,7 +2,7 @@
 
 2025 search only. Independent forward validation required. No deployment.
 
-25520 trials, 19288 profitable, 0 passed the 2025 screen.
+25600 trials, 19350 profitable, 0 passed the 2025 screen.
 
 Strategy | Trades | Net R | Drawdown R | Profitable months | Outstanding checks
 ---|---:|---:|---:|---:|---
