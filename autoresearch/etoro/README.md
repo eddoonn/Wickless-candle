@@ -2,7 +2,7 @@
 
 2025 search only. Independent forward validation required. No deployment.
 
-77680 trials, 58534 profitable, 0 passed the 2025 screen.
+77760 trials, 58592 profitable, 0 passed the 2025 screen.
 
 Strategy | Trades | Net R | Drawdown R | Profitable months | Outstanding checks
 ---|---:|---:|---:|---:|---
@@ -12,10 +12,10 @@ etoro-65fc9c7b44e1380a | 48 | +4.14 | 7.02 | 7/12 | drawdown <= 4R, profit facto
 etoro-66b28fb19d7f9b03 | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-8314e087a7eca04d | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-89b2cd5219e2355c | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
+etoro-76ee1f62a8533daf | 48 | +1.34 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
+etoro-6a34ec75a7150114 | 48 | +0.99 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-351997e5ad97ebcb | 48 | +0.79 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-812b2734fc7b2729 | 48 | +0.79 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
-etoro-3e278ab044637346 | 48 | +0.79 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
-etoro-0a7b4ab2acdc04cf | 48 | +0.64 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 
 ## Monthly net R
 
