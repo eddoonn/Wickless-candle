@@ -2,7 +2,7 @@
 
 2025 search only. Independent forward validation required. No deployment.
 
-78080 trials, 58823 profitable, 0 passed the 2025 screen.
+78160 trials, 58892 profitable, 0 passed the 2025 screen.
 
 Strategy | Trades | Net R | Drawdown R | Profitable months | Outstanding checks
 ---|---:|---:|---:|---:|---
@@ -12,10 +12,10 @@ etoro-65fc9c7b44e1380a | 48 | +4.14 | 7.02 | 7/12 | drawdown <= 4R, profit facto
 etoro-66b28fb19d7f9b03 | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-8314e087a7eca04d | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-89b2cd5219e2355c | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
+etoro-51ffa9a0e4e01962 | 48 | +1.69 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-76ee1f62a8533daf | 48 | +1.34 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-db175ff96654b895 | 48 | +1.34 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-98be15b0284bc11c | 48 | +1.34 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
-etoro-6a34ec75a7150114 | 48 | +0.99 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 
 ## Monthly net R
 
