@@ -2,7 +2,7 @@
 
 2025 search only. Independent forward validation required. No deployment.
 
-77440 trials, 58378 profitable, 0 passed the 2025 screen.
+77520 trials, 58447 profitable, 0 passed the 2025 screen.
 
 Strategy | Trades | Net R | Drawdown R | Profitable months | Outstanding checks
 ---|---:|---:|---:|---:|---
@@ -11,11 +11,11 @@ etoro-2e616e8cbe202885 | 48 | +4.14 | 7.02 | 7/12 | drawdown <= 4R, profit facto
 etoro-65fc9c7b44e1380a | 48 | +4.14 | 7.02 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-66b28fb19d7f9b03 | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-8314e087a7eca04d | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
+etoro-89b2cd5219e2355c | 48 | +3.29 | 7.07 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-351997e5ad97ebcb | 48 | +0.79 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-812b2734fc7b2729 | 48 | +0.79 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
+etoro-3e278ab044637346 | 48 | +0.79 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 etoro-0a7b4ab2acdc04cf | 48 | +0.64 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
-etoro-cb2fede0cbb8227a | 48 | +0.64 | 6.08 | 7/12 | drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
-etoro-fb06a6ea191ab535 | 48 | +3.84 | 6.08 | 6/12 | 7 profitable months, drawdown <= 4R, profit factor >= 1.5, worst rolling quarter >= -2R, bootstrap positive >= 80%, bootstrap lower bound >= -0.25R
 
 ## Monthly net R
 
