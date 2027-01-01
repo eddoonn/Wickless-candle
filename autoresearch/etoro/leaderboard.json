@@ -1,8 +1,8 @@
 {
-  "run_id": "53059134531",
-  "trials": 26720,
-  "distinct_outcomes": 10012,
-  "profitable": 20219,
+  "run_id": "53059318551",
+  "trials": 26800,
+  "distinct_outcomes": 10055,
+  "profitable": 20285,
   "passed_2025": 0,
   "benchmark": {
     "bootstrap": {
@@ -559,21 +559,100 @@
         "ema_slope_lookback": 9,
         "tolerance_ticks": 0.5,
         "min_efficiency": 0.1,
-        "stop_buffer_ticks": 3,
+        "stop_buffer_ticks": 4,
         "confirm_tf": "h1",
-        "reward_risk": 1.3,
+        "reward_risk": 1.2,
         "exit_rule": "breakeven"
       },
-      "parent": "etoro-f3659539959f4c02",
-      "name": "etoro-14d14a92672565b2",
+      "parent": "etoro-a8bed7ee92feb06e",
+      "name": "etoro-6c5b6b3d607f0013",
       "metrics": {
         "trades": 21,
-        "net_r": 8.37094,
-        "drawdown_r": 2.026049,
-        "profit_factor": 2.1783893859450685,
+        "net_r": 8.372251,
+        "drawdown_r": 2.025936,
+        "profit_factor": 2.1803145728811826,
         "distinct_pairs": 5,
         "max_pair_share": 0.5238095238095238,
         "ambiguous_exits": 0,
+        "monthly_net_r": [
+          1.18374,
+          -1.00813,
+          0.1707,
+          2.382668,
+          3.923347,
+          1.188235,
+          1.19095,
+          1.189247,
+          0.175469,
+          0.0,
+          -1.012739,
+          -1.011236
+        ],
+        "monthly_trades": [
+          1,
+          1,
+          3,
+          2,
+          7,
+          1,
+          1,
+          1,
+          2,
+          0,
+          1,
+          1
+        ],
+        "early_net_r": 9.03151,
+        "active_months": 4,
+        "profitable_months": 8
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "worst rolling quarter >= -2R"
+      ],
+      "signature": "ad4f66ddba4a692809033c501d1dba0f157b4862224525476e12891e052b647f",
+      "neighbour_net_r": [],
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.09609866666666668,
+        "mean_fold_net_r_upper": 1.575871,
+        "probability_mean_positive": 0.919
+      },
+      "selection": {
+        "prior_candidate_trials": 26770,
+        "trials_including_current": 26771,
+        "raw_probability_mean_positive": 0.919,
+        "bonferroni_adjusted_confidence": 0.0,
+        "selection_bias_risk": "high",
+        "promotion_gate": false
+      }
+    },
+    {
+      "bootstrap": {
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.054114275,
+        "mean_fold_net_r_upper": 1.4731049999999999,
+        "method": "deterministic-circular-moving-block",
+        "probability_mean_positive": 0.9365,
+        "samples": 2000
+      },
+      "issues": [
+        "8 active months",
+        "48 trades",
+        "worst rolling quarter >= -2R"
+      ],
+      "metrics": {
+        "active_months": 4,
+        "ambiguous_exits": 0,
+        "distinct_pairs": 5,
+        "drawdown_r": 2.026049,
+        "early_net_r": 8.830554,
+        "max_pair_share": 0.5238095238095238,
         "monthly_net_r": [
           1.283607,
           -1.008163,
@@ -602,34 +681,33 @@
           1,
           1
         ],
-        "early_net_r": 8.830554,
-        "active_months": 4,
-        "profitable_months": 8
+        "net_r": 8.37094,
+        "profit_factor": 2.1783893859450685,
+        "profitable_months": 8,
+        "trades": 21
       },
-      "issues": [
-        "8 active months",
-        "48 trades",
-        "worst rolling quarter >= -2R"
-      ],
-      "signature": "081c8c7d127dd654ef8a4297c7f9f87c5af5ece5f27b6f9e379ec9f947da979a",
+      "name": "etoro-14d14a92672565b2",
       "neighbour_net_r": [],
-      "bootstrap": {
-        "method": "deterministic-circular-moving-block",
-        "samples": 2000,
-        "block_size": 3,
-        "confidence_level": 0.9,
-        "mean_fold_net_r_lower": -0.054114275,
-        "mean_fold_net_r_upper": 1.4731049999999999,
-        "probability_mean_positive": 0.9365
+      "parameters": {
+        "confirm_tf": "h1",
+        "ema_slope_lookback": 9,
+        "exit_rule": "breakeven",
+        "min_efficiency": 0.1,
+        "research_track": "grid-0657",
+        "reward_risk": 1.3,
+        "stop_buffer_ticks": 3,
+        "tolerance_ticks": 0.5
       },
+      "parent": "etoro-f3659539959f4c02",
       "selection": {
-        "prior_candidate_trials": 26676,
-        "trials_including_current": 26677,
-        "raw_probability_mean_positive": 0.9365,
         "bonferroni_adjusted_confidence": 0.0,
+        "prior_candidate_trials": 26676,
+        "promotion_gate": false,
+        "raw_probability_mean_positive": 0.9365,
         "selection_bias_risk": "high",
-        "promotion_gate": false
-      }
+        "trials_including_current": 26677
+      },
+      "signature": "081c8c7d127dd654ef8a4297c7f9f87c5af5ece5f27b6f9e379ec9f947da979a"
     },
     {
       "bootstrap": {
@@ -710,46 +788,44 @@
       "signature": "8858f56cecc2c540d197aadad236ac8bceba96ed4353f0d15120aba8078f532e"
     },
     {
-      "bootstrap": {
-        "block_size": 3,
-        "confidence_level": 0.9,
-        "mean_fold_net_r_lower": -0.09043016666666669,
-        "mean_fold_net_r_upper": 1.4135725833333335,
-        "method": "deterministic-circular-moving-block",
-        "probability_mean_positive": 0.9185,
-        "samples": 2000
+      "parameters": {
+        "research_track": "grid-0657",
+        "ema_slope_lookback": 9,
+        "tolerance_ticks": 0.5,
+        "min_efficiency": 0.1,
+        "confirm_tf": "h1",
+        "reward_risk": 1.3,
+        "exit_rule": "breakeven"
       },
-      "issues": [
-        "8 active months",
-        "48 trades",
-        "worst rolling quarter >= -2R"
-      ],
+      "parent": "etoro-e6365e3aeb0f3101",
+      "name": "etoro-9fd5781bc3577a1b",
       "metrics": {
-        "active_months": 4,
-        "ambiguous_exits": 0,
+        "trades": 21,
+        "net_r": 8.368267,
+        "drawdown_r": 2.026279,
+        "profit_factor": 2.1778020393002886,
         "distinct_pairs": 5,
-        "drawdown_r": 2.025936,
-        "early_net_r": 8.31901,
-        "max_pair_share": 0.5,
+        "max_pair_share": 0.5238095238095238,
+        "ambiguous_exits": 0,
         "monthly_net_r": [
-          1.33374,
-          -1.00813,
-          0.3207,
-          1.670168,
-          3.323347,
-          1.338235,
-          1.34095,
-          1.339247,
-          0.325469,
+          1.283333,
+          -1.00823,
+          0.270255,
+          2.582439,
+          3.121957,
+          1.288024,
+          1.290826,
+          1.289071,
+          0.275008,
           0.0,
-          -1.012739,
-          -1.011236
+          -1.012987,
+          -1.011429
         ],
         "monthly_trades": [
           1,
           1,
           3,
-          3,
+          2,
           7,
           1,
           1,
@@ -759,111 +835,34 @@
           1,
           1
         ],
-        "net_r": 7.959751,
-        "profit_factor": 1.9807976968769612,
-        "profitable_months": 8,
-        "trades": 22
-      },
-      "name": "etoro-754dedb49acba4f7",
-      "neighbour_net_r": [],
-      "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 10,
-        "exit_rule": "breakeven",
-        "min_efficiency": 0.1,
-        "research_track": "grid-0657",
-        "reward_risk": 1.35,
-        "stop_buffer_ticks": 4,
-        "tolerance_ticks": 0.5
-      },
-      "parent": "etoro-43c9736ba6e50743",
-      "selection": {
-        "bonferroni_adjusted_confidence": 0.0,
-        "prior_candidate_trials": 26460,
-        "promotion_gate": false,
-        "raw_probability_mean_positive": 0.9185,
-        "selection_bias_risk": "high",
-        "trials_including_current": 26461
-      },
-      "signature": "f6a3caa0be262f10a8706a9df25ec3ded7b7e3adc4b06e9b525ed2c6eaf83e76"
-    },
-    {
-      "bootstrap": {
-        "block_size": 3,
-        "confidence_level": 0.9,
-        "mean_fold_net_r_lower": -0.09051941666666666,
-        "mean_fold_net_r_upper": 1.4203256666666666,
-        "method": "deterministic-circular-moving-block",
-        "probability_mean_positive": 0.912,
-        "samples": 2000
+        "early_net_r": 8.828604,
+        "active_months": 4,
+        "profitable_months": 8
       },
       "issues": [
         "8 active months",
         "48 trades",
         "worst rolling quarter >= -2R"
       ],
-      "metrics": {
-        "active_months": 4,
-        "ambiguous_exits": 0,
-        "distinct_pairs": 5,
-        "drawdown_r": 2.026049,
-        "early_net_r": 8.317975,
-        "max_pair_share": 0.5,
-        "monthly_net_r": [
-          1.333607,
-          -1.008163,
-          0.320553,
-          1.670013,
-          3.32289,
-          1.338166,
-          1.340909,
-          1.339189,
-          0.325317,
-          0.0,
-          -1.012821,
-          -1.011299
-        ],
-        "monthly_trades": [
-          1,
-          1,
-          3,
-          3,
-          7,
-          1,
-          1,
-          1,
-          2,
-          0,
-          1,
-          1
-        ],
-        "net_r": 7.958361,
-        "profit_factor": 1.9805414837218767,
-        "profitable_months": 8,
-        "trades": 22
-      },
-      "name": "etoro-8cf72504d2c0e28b",
+      "signature": "7ffaab679adf9a7e8ffb05804e62a5f29e4d33ae844d9ffe3e3a38e81639710f",
       "neighbour_net_r": [],
-      "parameters": {
-        "confirm_tf": "h1",
-        "ema_slope_lookback": 10,
-        "exit_rule": "breakeven",
-        "min_efficiency": 0.1,
-        "research_track": "grid-0657",
-        "reward_risk": 1.35,
-        "stop_buffer_ticks": 3,
-        "tolerance_ticks": 0.5
+      "bootstrap": {
+        "method": "deterministic-circular-moving-block",
+        "samples": 2000,
+        "block_size": 3,
+        "confidence_level": 0.9,
+        "mean_fold_net_r_lower": -0.05442641666666668,
+        "mean_fold_net_r_upper": 1.51037,
+        "probability_mean_positive": 0.9215
       },
-      "parent": "etoro-f6c01f6be2e3abc4",
       "selection": {
+        "prior_candidate_trials": 26778,
+        "trials_including_current": 26779,
+        "raw_probability_mean_positive": 0.9215,
         "bonferroni_adjusted_confidence": 0.0,
-        "prior_candidate_trials": 26464,
-        "promotion_gate": false,
-        "raw_probability_mean_positive": 0.912,
         "selection_bias_risk": "high",
-        "trials_including_current": 26465
-      },
-      "signature": "2aa9d38b75032bf4eb3b70599183f9d5429d6125f8fb1950c369fcb1be602efd"
+        "promotion_gate": false
+      }
     }
   ],
   "status": "2025 search only. Independent forward validation required. No deployment."
