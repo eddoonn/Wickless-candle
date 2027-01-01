@@ -2,7 +2,7 @@
 
 2025 search only. Independent forward validation required. No deployment.
 
-74080 trials, 55783 profitable, 0 passed the 2025 screen.
+74160 trials, 55850 profitable, 0 passed the 2025 screen.
 
 Strategy | Trades | Net R | Drawdown R | Profitable months | Outstanding checks
 ---|---:|---:|---:|---:|---
@@ -12,10 +12,10 @@ etoro-abc76fc52f686451 | 29 | +14.08 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, 
 etoro-f39e94e6762e3b6b | 29 | +14.07 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
 etoro-bd177683e0143077 | 29 | +14.07 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
 etoro-1dd036e3b59776c2 | 29 | +13.38 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
+etoro-34669fa8ef8f6dd8 | 29 | +13.38 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
 etoro-f03b4d2b7505b867 | 29 | +13.37 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
+etoro-fb160e978aeea22a | 29 | +13.37 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
 etoro-39b11b829d1185af | 30 | +13.06 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
-etoro-403c1182e5fac2a8 | 29 | +12.92 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
-etoro-1119e138858e5c87 | 29 | +12.92 | 4.05 | 8/12 | 48 trades, drawdown <= 4R, worst rolling quarter >= -2R
 
 ## Monthly net R
 
